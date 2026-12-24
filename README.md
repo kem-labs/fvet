@@ -15,6 +15,41 @@ package to add:
 
 Documentation: **https://kem-labs.github.io/fvet/**
 
+## Performance
+
+fvet 1.0.0 with its 181 `recommended` rules, on eight open-source projects:
+
+| Project | Dart files | First run | Nothing changed | One file edited | Peak memory |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| [immich](https://github.com/immich-app/immich/tree/25b561540/mobile) (mobile app) | 966 | 2.2 s | 41 ms | 123 ms | 3.2 GiB |
+| [lichess](https://github.com/lichess-org/mobile/tree/11c717f2b) (mobile app) | 770 | 1.8 s | 35 ms | 281 ms | 2.3 GiB |
+| [flame](https://github.com/flame-engine/flame/tree/ebe248a6d) (all packages) | 2,122 | 1.6 s | 48 ms | 301 ms | 2.7 GiB |
+| [riverpod](https://github.com/rrousselGit/riverpod/tree/5ae81c3b2) (all packages) | 1,564 | 1.4 s | 37 ms | 223 ms | 1.7 GiB |
+| [localsend](https://github.com/localsend/localsend/tree/c9c3e3fc0/app) | 261 | 0.89 s | 18 ms | 142 ms | 1.6 GiB |
+| [wonderous](https://github.com/gskinnerTeam/flutter-wonderous-app/tree/30ccc36a2) | 194 | 0.81 s | 16 ms | 132 ms | 1.3 GiB |
+| [go_router](https://github.com/flutter/packages/tree/d97b6c393/packages/go_router) | 124 | 0.87 s | 16 ms | 174 ms | 787 MiB |
+| [flutter_bloc](https://pub.dev/packages/flutter_bloc/versions/9.1.1) | 24 | 0.44 s | 12 ms | 82 ms | 843 MiB |
+
+`fvet run --all`, every command in one pass (rules, metrics, unused code and files, duplicated
+code, dependencies and the other project-wide checks):
+
+| Project | First run | Nothing changed | One file edited | Peak memory |
+| --- | ---: | ---: | ---: | ---: |
+| immich | 2.8 s | 270 ms | 407 ms | 3.8 GiB |
+| lichess | 2.1 s | 158 ms | 740 ms | 3.5 GiB |
+| flame | 2.3 s | 451 ms | 892 ms | 2.8 GiB |
+| riverpod | 2.1 s | 285 ms | 553 ms | 2.1 GiB |
+| localsend | 0.97 s | 58 ms | 300 ms | 1.5 GiB |
+| wonderous | 0.86 s | 42 ms | 165 ms | 1.4 GiB |
+| go_router | 0.91 s | 32 ms | 216 ms | 846 MiB |
+| flutter_bloc | 0.45 s | 19 ms | 91 ms | 814 MiB |
+
+Measured on an Apple M4 Max (16 cores, 48 GB) with the released macOS executable; each time is
+the median of 5 runs. *First run* starts with an empty cache; *nothing changed* runs again on
+fvet's cache; *one file edited* adds a statement to a function in one file under `lib` first.
+Peak memory is that of the first run; after editing a file, `analyze` peaks at 200–900 MiB.
+Your times depend on your machine and project.
+
 ## Install
 
 fvet runs on macOS and Linux, on x86-64 and ARM64. Windows is not supported yet.
