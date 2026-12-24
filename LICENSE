@@ -1,0 +1,84 @@
+fvet Software Licence
+
+Copyright (c) 2026 Karem Ebrahim Mansour. All rights reserved.
+
+fvet (the "Software") is proprietary, closed-source software. It is
+licensed, not sold. This licence is an agreement between you and Karem
+Ebrahim Mansour, the owner of fvet (the "Licensor"). By installing, copying
+or using the Software you accept it; if you do not accept it, do not install
+or use the Software.
+
+1. Licence to use. The Licensor grants you a free, non-exclusive,
+   non-transferable, non-sublicensable, revocable licence to install and use
+   the Software, in the form the Licensor publishes it, for personal and for
+   commercial purposes: to analyze, check, fix and format your own code and
+   code you are allowed to work on, on your own machines and in your own
+   continuous integration systems.
+
+2. Restrictions. Except as this licence expressly allows, you may not, and
+   may not let anyone else:
+   a. copy the Software, except as needed to install and run it under
+      section 1 (including a CI system downloading it from the Licensor's
+      official release locations);
+   b. distribute, sell, rent, lease, lend, publish, sublicense, host or
+      otherwise make the Software available to anyone else, in whole or in
+      part, modified or not, including by bundling it with other software or
+      placing it in a container image, package or mirror that others can
+      download;
+   c. reverse engineer, decompile, disassemble or otherwise try to derive the
+      source code, algorithms, rules or data of the Software, or modify,
+      translate or create derivative works of it, except where applicable
+      law expressly permits this despite this restriction, and then only to
+      the extent it does;
+   d. benchmark the Software, test it to compare it with other software, or
+      publish or share the results of such benchmarks or tests, without the
+      Licensor's written permission; using the Software on your own code,
+      including in your own tests and continuous integration, is allowed;
+   e. use the Software, its output or its documentation to build, train or
+      improve a competing product or service;
+   f. remove, change or hide any copyright, licence or other notice in the
+      Software or its documentation, or circumvent any technical measure in
+      it.
+
+3. Ownership. The Software, including its code, rules, documentation and
+   every copy of it, is and remains the property of the Licensor and its
+   licensors, and is protected by copyright and other laws. All rights not
+   expressly granted in this licence are reserved.
+
+4. Third-party components. The Software includes components from open-source
+   projects, listed in the NOTICES file and printed by `fvet licenses`. Those
+   components are under their own licences, which apply to them in place of
+   this one; nothing in this licence restricts the rights those licences
+   give.
+
+5. Feedback. If you send ideas, suggestions or reports about the Software,
+   the Licensor may use them freely, without any obligation to you.
+
+6. No warranty. THE SOFTWARE IS PROVIDED "AS IS" AND "AS AVAILABLE", WITHOUT
+   WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE
+   WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE, TITLE
+   AND NON-INFRINGEMENT, AND ANY WARRANTY THAT THE SOFTWARE OR ITS FIXES ARE
+   ERROR-FREE OR WILL NOT CHANGE THE MEANING OF YOUR CODE. YOU ARE
+   RESPONSIBLE FOR REVIEWING ANY CHANGE THE SOFTWARE MAKES TO YOUR CODE.
+
+7. Limitation of liability. TO THE FULLEST EXTENT PERMITTED BY LAW, IN NO
+   EVENT SHALL THE LICENSOR OR ITS LICENSORS BE LIABLE FOR ANY CLAIM,
+   DAMAGES OR OTHER LIABILITY, WHETHER DIRECT, INDIRECT, INCIDENTAL, SPECIAL,
+   EXEMPLARY OR CONSEQUENTIAL (INCLUDING LOSS OF DATA, PROFITS OR BUSINESS),
+   WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF
+   OR IN CONNECTION WITH THE SOFTWARE OR ITS USE, EVEN IF ADVISED OF THE
+   POSSIBILITY OF SUCH DAMAGE.
+
+8. Termination. This licence ends automatically if you break any of its
+   terms. The Licensor may also end it, or stop offering the Software, at
+   any time. When it ends you must stop using the Software and delete every
+   copy of it. Sections 2, 3 and 5 to 9 survive its end.
+
+9. General. The Licensor may publish new versions of this licence; a new
+   version applies to the versions of the Software released with it. If a
+   provision of this licence cannot be enforced, the rest remains in effect.
+   Failing to enforce a provision is not a waiver of it.
+
+Permissions. For any use this licence does not allow, such as
+redistribution, bundling, benchmarking or publishing test results, ask for
+written permission first: karimabdelazizmansour@gmail.com

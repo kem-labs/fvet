@@ -1,0 +1,188 @@
+name: fvet
+description: Run fvet, the Dart and Flutter analyzer, on a GitHub Actions runner, with annotations, code scanning and a cache.
+author: fvet
+branding:
+  icon: check-circle
+  color: blue
+
+# A composite action: install fvet, restore its cache, run the command (and
+# the extra reports asked for), save the cache, upload the SARIF report to
+# code scanning, then fail as the command's exit code says. See docs/ci.md.
+# The Dart or Flutter SDK must be set up and `pub get` run before this
+# action (fvet reads the package config).
+
+inputs:
+  # A release sets the version's default to its own version in the copy of
+  # this file it publishes on kem-labs/fvet (tools/release/public.sh), so
+  # that kem-labs/fvet@v1 installs the newest 1.x release and
+  # kem-labs/fvet@v1.2.3 installs 1.2.3.
+  version:
+    description: The fvet version to install (the {version} of download-url). Default the version of this action's release.
+    required: false
+    default: '1.0.0'
+  download-url:
+    description: >-
+      URL template of fvet's release archive (.tar.gz, .zip or the bare executable), with
+      {version}, {os} (linux, darwin) and {arch} (amd64, arm64). Default fvet's releases on GitHub.
+    required: false
+    default: https://github.com/kem-labs/fvet/releases/download/v{version}/fvet_{version}_{os}_{arch}.tar.gz
+  checksums-url:
+    description: >-
+      URL template (same placeholders) of a checksums file of "<sha256>  <archive name>" lines;
+      the archive must be listed with its SHA-256. Default the release's checksums.txt; empty to
+      skip the check.
+    required: false
+    default: https://github.com/kem-labs/fvet/releases/download/v{version}/checksums.txt
+  fvet-path:
+    description: Use this fvet executable instead of downloading one (for example one built in an earlier step).
+    required: false
+    default: ''
+  command:
+    description: >-
+      The fvet command: analyze, calculate-metrics, a check-* command, run, or any other
+      (for example "init baseline"), which is run with args and paths only.
+    required: false
+    default: analyze
+  args:
+    description: The command's options, as shell words (for example "--all --fatal-style"). Quotes group words; nothing is expanded.
+    required: false
+    default: ''
+  paths:
+    description: The folders or files to analyze, as shell words.
+    required: false
+    default: .
+  working-directory:
+    description: The folder fvet runs in (its root folder unless args give --root-folder), relative to the workspace.
+    required: false
+    default: .
+  reporter:
+    description: >-
+      The report the command writes: console (to the log), github (annotations, to the log), or
+      json, codeclimate, gitlab, checkstyle, sonar, sarif, junit to the output file, or html to
+      the output folder.
+    required: false
+    default: console
+  output:
+    description: Where the report goes when the reporter is not console (a file; a folder for html), relative to working-directory. Default fvet-report.<extension> (fvet-report for html).
+    required: false
+    default: ''
+  fail-level:
+    description: >-
+      When the step fails. Empty: as the command decides (exit code 2). none: never for issues.
+      analyze: error, warning or style (the lowest severity that fails). calculate-metrics:
+      near, high or very-high. run: error, warning or style (for analyze's issues; the other
+      commands fail on any issue unless none).
+    required: false
+    default: ''
+  annotations:
+    description: For analyze, calculate-metrics, the check-* commands and run, also print the issues as workflow commands (--reporter=github), which GitHub shows as annotations on the pull request's files.
+    required: false
+    default: 'true'
+  sarif-file:
+    description: Also write a SARIF report to this file (relative to working-directory).
+    required: false
+    default: ''
+  upload-sarif:
+    description: Upload a SARIF report to GitHub code scanning (needs the security-events write permission, and GitHub Advanced Security on private repositories).
+    required: false
+    default: 'false'
+  category:
+    description: >-
+      The code scanning category of the upload. Default fvet/<command>/<working-directory>, so that
+      several fvet uploads do not replace each other. run's report has a category per command it
+      ran, <category>/<command>.
+    required: false
+    default: ''
+  cache:
+    description: Restore and save fvet's cache (actions/cache), which makes a run on unchanged files nearly free.
+    required: false
+    default: 'true'
+  cache-key:
+    description: Extra text in the cache key, for jobs whose caches should not mix.
+    required: false
+    default: ''
+
+outputs:
+  exit-code:
+    description: The command's exit code (0 no fatal issue, 2 fatal issues, 1 an error, 64 a usage error).
+    value: ${{ steps.run.outputs.exit-code }}
+  report:
+    description: The report file (or folder), when the reporter is not console.
+    value: ${{ steps.run.outputs.report }}
+  sarif:
+    description: The SARIF report file, when one was written.
+    value: ${{ steps.run.outputs.sarif }}
+  fvet-path:
+    description: The fvet executable the action ran.
+    value: ${{ steps.install.outputs.fvet-path }}
+
+runs:
+  using: composite
+  steps:
+    - id: install
+      shell: bash
+      env:
+        FVET_VERSION: ${{ inputs.version }}
+        FVET_DOWNLOAD_URL: ${{ inputs.download-url }}
+        FVET_CHECKSUMS_URL: ${{ inputs.checksums-url }}
+        FVET_GIVEN_PATH: ${{ inputs.fvet-path }}
+      run: '"$GITHUB_ACTION_PATH/tools/action/install.sh"'
+
+    - id: cache-dir
+      if: inputs.cache == 'true'
+      shell: bash
+      run: echo "dir=$RUNNER_TEMP/fvet-cache" >> "$GITHUB_OUTPUT"
+
+    # fvet's cache is keyed by file content, so any earlier cache is valid:
+    # each run saves a new entry (run, job and command in the key, so that
+    # two uses of the action in a job do not collide) and restores the
+    # newest one of the same lock files, else of the same fvet version.
+    - id: restore
+      if: inputs.cache == 'true'
+      uses: actions/cache/restore@v5
+      with:
+        path: ${{ steps.cache-dir.outputs.dir }}
+        key: fvet-${{ runner.os }}-${{ runner.arch }}-${{ inputs.version }}-${{ inputs.cache-key }}-${{ hashFiles(format('{0}/**/pubspec.lock', inputs.working-directory)) }}-${{ github.run_id }}-${{ github.run_attempt }}-${{ github.job }}-${{ strategy.job-index }}-${{ inputs.command }}
+        restore-keys: |
+          fvet-${{ runner.os }}-${{ runner.arch }}-${{ inputs.version }}-${{ inputs.cache-key }}-${{ hashFiles(format('{0}/**/pubspec.lock', inputs.working-directory)) }}-
+          fvet-${{ runner.os }}-${{ runner.arch }}-${{ inputs.version }}-${{ inputs.cache-key }}-
+
+    - id: run
+      shell: bash
+      working-directory: ${{ inputs.working-directory }}
+      env:
+        FVET: ${{ steps.install.outputs.fvet-path }}
+        FVET_CACHE_DIR: ${{ steps.cache-dir.outputs.dir }}
+        FVET_COMMAND: ${{ inputs.command }}
+        FVET_ARGS: ${{ inputs.args }}
+        FVET_PATHS: ${{ inputs.paths }}
+        FVET_REPORTER: ${{ inputs.reporter }}
+        FVET_OUTPUT: ${{ inputs.output }}
+        FVET_FAIL_LEVEL: ${{ inputs.fail-level }}
+        FVET_ANNOTATIONS: ${{ inputs.annotations }}
+        FVET_SARIF_FILE: ${{ inputs.sarif-file }}
+        FVET_UPLOAD_SARIF: ${{ inputs.upload-sarif }}
+        FVET_CATEGORY: ${{ inputs.category }}
+        FVET_WORKING_DIRECTORY: ${{ inputs.working-directory }}
+      run: '"$GITHUB_ACTION_PATH/tools/action/run.sh"'
+
+    - if: always() && inputs.cache == 'true' && steps.run.outcome == 'success'
+      uses: actions/cache/save@v5
+      with:
+        path: ${{ steps.cache-dir.outputs.dir }}
+        key: ${{ steps.restore.outputs.cache-primary-key }}
+
+    # The report with URIs relative to the repository (tools/action/sarif_relative.py).
+    - if: inputs.upload-sarif == 'true' && steps.run.outputs.upload != ''
+      uses: github/codeql-action/upload-sarif@v4
+      with:
+        sarif_file: ${{ steps.run.outputs.upload }}
+        category: ${{ steps.run.outputs.category }}
+
+    - if: steps.run.outputs.fail == 'true'
+      shell: bash
+      env:
+        CODE: ${{ steps.run.outputs.exit-code }}
+      run: |
+        echo "::error title=fvet::fvet exited with $CODE"
+        exit 1
