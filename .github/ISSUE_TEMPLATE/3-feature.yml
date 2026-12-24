@@ -1,0 +1,38 @@
+name: Feature or new rule
+description: Suggest a new rule or metric, an option, a command, or an integration.
+labels: [enhancement]
+body:
+  - type: dropdown
+    id: kind
+    attributes:
+      label: What would you like
+      options:
+        - A new rule
+        - A new metric
+        - An option for a rule or metric
+        - A command, option or report format
+        - CI or editor integration
+        - Something else
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: What you want to do, and why
+      description: The problem it solves for you or your team.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: How it could work
+  - type: textarea
+    id: example
+    attributes:
+      label: Example
+      description: For a rule, code it should report and code it should leave alone.
+      render: dart
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: What you do today instead

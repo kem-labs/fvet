@@ -1,0 +1,57 @@
+name: Rule or metric problem
+description: A rule reports code it shouldn't, misses code it should report, or its fix is wrong.
+labels: [rule]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        A short piece of Dart code that fvet gets wrong is the most useful thing you can share. Please don't paste code you can't share.
+  - type: input
+    id: rule
+    attributes:
+      label: Rule or metric
+      description: Its name, as fvet prints it.
+      placeholder: avoid-dynamic
+    validations:
+      required: true
+  - type: dropdown
+    id: kind
+    attributes:
+      label: What's wrong
+      options:
+        - It reports code that is fine (false positive)
+        - It misses code it should report (false negative)
+        - Its fix breaks or changes the code
+        - Its message or documentation is unclear
+        - A metric value looks wrong
+    validations:
+      required: true
+  - type: textarea
+    id: code
+    attributes:
+      label: Code
+      description: A short Dart file that shows it.
+      render: dart
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What fvet did and what you expected
+      description: For a fix, the code before and after `fvet fix`.
+    validations:
+      required: true
+  - type: textarea
+    id: config
+    attributes:
+      label: Settings
+      description: The rule's or metric's entry in `analysis_options.yaml`, if you changed it.
+      render: yaml
+  - type: input
+    id: version
+    attributes:
+      label: fvet version
+      description: "`fvet --version`"
+      placeholder: "1.0.0"
+    validations:
+      required: true

@@ -1,0 +1,10 @@
+# Blank issues stay on: `fvet share-feedback` in v1.0.0 links to a blank
+# issue with the version and system filled in.
+blank_issues_enabled: true
+contact_links:
+  - name: Documentation
+    url: https://kem-labs.github.io/fvet/
+    about: Every rule, metric and command, with examples and options.
+  - name: Licensing and permissions
+    url: https://github.com/kem-labs/fvet/blob/main/LICENSE
+    about: For anything the licence doesn't allow, ask by email at karimabdelazizmansour@gmail.com.

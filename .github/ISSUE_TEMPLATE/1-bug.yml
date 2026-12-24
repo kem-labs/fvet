@@ -1,0 +1,66 @@
+name: Bug report
+description: fvet crashes, prints something wrong, or doesn't install or run.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting a problem. If a rule reports code it shouldn't, misses code, or its fix is wrong, use **Rule or metric problem** instead.
+
+        fvet's source is closed, so a short piece of Dart code that shows the problem helps most. Please don't paste code you can't share.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What you did, what fvet did, and what you expected instead.
+    validations:
+      required: true
+  - type: input
+    id: command
+    attributes:
+      label: Command
+      description: The fvet command line you ran.
+      placeholder: fvet analyze lib
+    validations:
+      required: true
+  - type: textarea
+    id: output
+    attributes:
+      label: Output
+      description: What fvet printed, including any error.
+      render: text
+  - type: textarea
+    id: code
+    attributes:
+      label: Code that shows it
+      description: A short Dart file, and the part of `analysis_options.yaml` that matters, if any.
+      render: dart
+  - type: input
+    id: version
+    attributes:
+      label: fvet version
+      description: "`fvet --version`. `fvet share-feedback` prints it with your system."
+      placeholder: "1.0.0"
+    validations:
+      required: true
+  - type: input
+    id: system
+    attributes:
+      label: System
+      placeholder: macOS, Apple silicon
+    validations:
+      required: true
+  - type: dropdown
+    id: install
+    attributes:
+      label: Installed with
+      options:
+        - Homebrew
+        - install.sh
+        - GitHub Action
+        - Downloaded archive
+  - type: input
+    id: sdk
+    attributes:
+      label: Dart or Flutter version
+      placeholder: Flutter 3.50.3 (Dart 3.14.3)

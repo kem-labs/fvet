@@ -1,0 +1,48 @@
+name: Speed or memory
+description: fvet is slower or uses more memory than you expect.
+labels: [performance]
+body:
+  - type: input
+    id: command
+    attributes:
+      label: Command
+      placeholder: fvet analyze lib
+    validations:
+      required: true
+  - type: textarea
+    id: timings
+    attributes:
+      label: Times and memory
+      description: |
+        The first run (empty cache), a run with nothing changed, and one after editing a file. `/usr/bin/time -l fvet ...` (macOS) or `/usr/bin/time -v fvet ...` (Linux) also shows peak memory.
+    validations:
+      required: true
+  - type: textarea
+    id: project
+    attributes:
+      label: Project
+      description: How many files fvet scanned (its "Scanned files" line), how many packages, and a link if the project is public.
+    validations:
+      required: true
+  - type: input
+    id: machine
+    attributes:
+      label: Machine
+      placeholder: Apple M2, 16 GB
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: fvet version
+      description: "`fvet --version`"
+      placeholder: "1.0.0"
+    validations:
+      required: true
+  - type: input
+    id: system
+    attributes:
+      label: System
+      placeholder: macOS, Apple silicon
+    validations:
+      required: true
