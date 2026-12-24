@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en" data-root="../../">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>avoid-non-null-assertion · fvet</title>
+<meta name="description" content="Reports the null assertion operator ! (value!, a!.b, call()!) and the null-assert pattern (case final x!, final (a!, b) = ...).">
+<link rel="canonical" href="https://kem-labs.github.io/fvet/rules/avoid-non-null-assertion/">
+<link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/site.css">
+<script>try{var t=localStorage.getItem("fvet-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the content</a>
+<header class="top">
+<button class="menu" aria-label="Menu" aria-expanded="false"></button>
+<a class="brand" href="../../"><svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="var(--brand)"/><path d="M9 16.5l4.5 4.5L23 11.5" fill="none" stroke="var(--brand-fg)" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>fvet</span></a>
+<nav class="main" aria-label="Sections"><a href="../../rules/">Rules</a><a href="../../metrics/">Metrics</a><a href="../../commands/">Commands</a><a href="../../configuration/">Configuration</a><a href="../../ci/">CI</a></nav>
+<div class="search" role="search"><input type="search" id="q" placeholder="Search" aria-label="Search the documentation" autocomplete="off" spellcheck="false"><kbd>/</kbd><div class="results" id="results" role="listbox" hidden></div></div>
+<a class="gh" href="https://github.com/kem-labs/fvet" aria-label="fvet on GitHub" title="fvet on GitHub"><svg viewBox="0 0 16 16" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></a>
+<button class="theme" aria-label="Switch between light and dark" title="Light or dark"></button>
+</header>
+<div class="page">
+<nav class="side" aria-label="Documentation"><h2>Get started</h2><ul><li><a href="../../">Overview</a></li><li><a href="../../install/">Install</a></li><li><a href="../../quick-start/">Quick start</a></li></ul><h2>Guides</h2><ul><li><a href="../../configuration/">Configuration</a></li><li><a href="../../presets/">Presets</a></li><li><a href="../../baselines/">Baselines</a></li><li><a href="../../reporters/">Reporters</a></li><li><a href="../../ci/">CI</a></li><li><a href="../../custom-rules/">Custom rules</a></li></ul><h2>Reference</h2><ul><li><a href="../../rules/" aria-current="page">Rules</a></li><li><a href="../../metrics/">Metrics</a></li><li><a href="../../commands/">Commands</a></li></ul><h2>Help</h2><ul><li><a href="../../feedback/">Feedback</a></li></ul></nav>
+<main id="main">
+<article>
+<p class="crumbs"><a href="../../rules/">Rules</a> / <a href="../../rules/#common">common</a></p><h1 class="rule-id">avoid-non-null-assertion</h1><dl class="facts"><div><dt>Category</dt><dd><a href="../../rules/#common">common</a></dd></div><div><dt>Severity</dt><dd><span class="sev sev-warning">warning</span></dd></div><div><dt>Fix</dt><dd>no</dd></div><div><dt>In <code>recommended</code></dt><dd>no</dd></div><div><dt>Tags</dt><dd><a class="tag" href="../../presets/#correctness">correctness</a> <a class="tag" href="../../presets/#cwe">cwe</a> <a class="tag" href="../../presets/#nullability">nullability</a></dd></div><div><dt>Effort</dt><dd>2 min</dd></div><div><dt>Since</dt><dd>fvet 1.0.0</dd></div></dl><p>Reports the null assertion operator <code>!</code> (<code>value!</code>, <code>a!.b</code>, <code>call()!</code>) and the null-assert pattern (<code>case final x!</code>, <code>final (a!, b) = ...</code>). Each one throws when the value is null, which the type system was meant to rule out; a null check, a <code>?.</code>, a default with <code>??</code> or a pattern that binds only non-null values says what happens instead.</p>
+<p>A <code>!</code> right after an index of a map (<code>map[key]!</code>, also <code>maybe?[key]!</code>) is not reported: <code>Map</code>&#39;s <code>[]</code> returns a nullable value even for a key known to be there, and the <code>!</code> is the usual way to read it. The target&#39;s static type must be a <code>Map</code> or a class implementing one; an index in parentheses (<code>(map[key])!</code>), a cascade&#39;s <code>..[key]!</code>, and the index of a type parameter bounded by <code>Map</code> are reported, as are the indexes of other classes, <code>dynamic</code> values and lists.</p>
+<p>Each <code>!</code> is reported on its own, so <code>a!.b!</code> gives two issues, the outer one covering the inner.</p>
+<h2 id="options"><a class="anchor" href="#options" aria-hidden="true">#</a>Options</h2><div class="table"><table class="options"><thead><tr><th>Option</th><th>Type</th><th>Default</th><th>Meaning</th></tr></thead><tbody><tr><td><code>skip-checked-fields</code></td><td>boolean</td><td><code>false</code></td><td>Don&#39;t report a <code>!</code> whose operand the condition around it checks against null.</td></tr></tbody></table></div><p>With <code>skip-checked-fields</code>, only the nearest <code>if</code> statement, collection <code>if</code> or conditional expression around the <code>!</code> counts, and only when the <code>!</code> is in one of its branches (not its condition), with no closure or local function in between; loops, <code>switch</code> and <code>try</code> in between don&#39;t matter. An <code>if (x == null) return;</code> before the <code>!</code>, an outer <code>if</code>, an if-case, and an assignment in the branch don&#39;t count: the check reads the condition, it doesn&#39;t follow the flow. Null-assert patterns are reported all the same.</p>
+<p>The condition must be one of these, not wrapped in parentheses or negated:</p>
+<ul>
+<li><code>x != null</code> or <code>null != x</code>, for the <code>then</code> branch, and <code>x == null</code> or <code>null == x</code>, for the <code>else</code> branch;</li>
+<li><code>a &amp;&amp; b</code>, where either operand (parentheses allowed) checks the operand for that branch; <code>||</code> checks nothing, so <code>x == null &amp;&amp; y == null</code> covers <code>x!</code> in the <code>else</code> branch and <code>x == null || y == null</code> doesn&#39;t;</li>
+<li><code>chain ?? false</code>, for both branches, which covers every receiver along the chain: <code>x?.isEmpty ?? false</code> covers <code>x!</code>, <code>a.x?.isEmpty ?? false</code> covers <code>a.x!</code>, <code>a.b?.c ?? false</code> covers <code>a!</code> and <code>a.b!</code>. Arguments of calls in the chain don&#39;t count.</li>
+</ul>
+<p>For <code>!=</code> and <code>==</code>, the checked expression and the operand must have the same shape and refer to the same elements: a name (<code>x</code>), a prefixed name (<code>a.x</code>, <code>Class.x</code>), or <code>this.x</code> or <code>super.x</code> (one stands for the other). <code>x != null</code> doesn&#39;t cover <code>this.x!</code>, nor the other way round, and longer chains (<code>a.b.x</code>, <code>this.a.x</code>, <code>a!.x</code>), calls and indexes are never covered. For <code>?? false</code>, <code>this.</code> and <code>super.</code> are dropped, so <code>this.x?.isEmpty ?? false</code> covers <code>x!</code>, <code>this.x!</code> and <code>super.x!</code>. In both cases the operand of the <code>!</code> must be a name, a prefixed name, or <code>this.x</code> or <code>super.x</code>, without parentheses.</p>
+<p class="note">Every rule also takes the <a href="../../configuration/#rule-options">common options</a> <code>severity</code>, <code>exclude</code> and <code>include</code>.</p><h2 id="examples"><a class="anchor" href="#examples" aria-hidden="true">#</a>Examples</h2><figure class="example bad"><figcaption>Reported</figcaption><pre class="lang-dart"><code><span class="k">class</span> Test {
+  String? field;
+  Test? object;
+  Map&lt;String, String&gt; map = {};
+  List&lt;String&gt;? list;
+
+  <span class="k">void</span> method() {
+<span class="hit">    <mark title="Avoid non-null assertions. Try rewriting the code without it.">field!</mark>.contains(<span class="s">&#39;other&#39;</span>);</span>
+<span class="hit">    <mark title="Avoid non-null assertions. Try rewriting the code without it.">object!.field!</mark>.contains(<span class="s">&#39;other&#39;</span>);</span>
+<span class="hit">    <mark title="Avoid non-null assertions. Try rewriting the code without it.">object!</mark>.method();</span>
+    map[<span class="s">&#39;key&#39;</span>]!.contains(<span class="s">&#39;other&#39;</span>);
+<span class="hit">    <mark title="Avoid non-null assertions. Try rewriting the code without it.">list!</mark>[<span class="n">0</span>];</span>
+<span class="hit">    <span class="k">final</span> f = <mark title="Avoid non-null assertions. Try rewriting the code without it.">field!</mark>;</span>
+<span class="hit">    print(<mark title="Avoid non-null assertions. Try rewriting the code without it.">field!</mark>);</span>
+<span class="hit">    <span class="k">if</span> (object <span class="k">case</span> <mark title="Avoid non-null assertions. Try rewriting the code without it.">Test _!</mark>) {}</span>
+<span class="hit">    <mark title="Avoid non-null assertions. Try rewriting the code without it.">field!</mark>.length;</span>
+<span class="hit">    <mark title="Avoid non-null assertions. Try rewriting the code without it.">object!</mark>.field = <span class="s">&#39;a&#39;</span>;</span>
+  }
+}</code></pre><ul class="messages"><li>Avoid non-null assertions. Try rewriting the code without it.</li></ul></figure><figure class="example good"><figcaption>Not reported</figcaption><pre class="lang-dart"><code><span class="k">class</span> MyMap <span class="k">extends</span> MapBase&lt;String, int?&gt; {
+  <span class="a">@override</span>
+  int? <span class="k">operator</span> [](Object? key) =&gt; <span class="k">null</span>;
+  <span class="a">@override</span>
+  <span class="k">void</span> <span class="k">operator</span> []=(String key, int? value) {}
+  <span class="a">@override</span>
+  <span class="k">void</span> clear() {}
+  <span class="a">@override</span>
+  Iterable&lt;String&gt; <span class="k">get</span> keys =&gt; [];
+  <span class="a">@override</span>
+  int? remove(Object? key) =&gt; <span class="k">null</span>;
+}</code></pre></figure><h2 id="configuration"><a class="anchor" href="#configuration" aria-hidden="true">#</a>Configuration</h2><p>Enable it in the <code>fvet:</code> section of <code>analysis_options.yaml</code>, shown with its options' defaults:</p><pre class="lang-yaml"><code><span class="a">fvet</span>:
+  <span class="a">rules</span>:
+    - <span class="a">avoid-non-null-assertion</span>:
+        <span class="a">skip-checked-fields</span>: <span class="k">false</span></code></pre>
+<p>To ignore an issue: <code>// ignore: avoid-non-null-assertion</code> on the line or the line before, or <code>// ignore_for_file: avoid-non-null-assertion</code> in the file (<a href="../../configuration/#ignore-comments">ignore comments</a>). Run only this rule with <code>fvet analyze --only-rules=avoid-non-null-assertion .</code></p>
+</article>
+</main>
+</div>
+<footer><span>fvet 1.0.0 · free for personal and commercial use · closed source</span><span><a href="../../feedback/">Feedback</a> · <a href="https://github.com/kem-labs/fvet/issues">Issues</a> · <a href="https://github.com/kem-labs/fvet/releases">Releases</a></span></footer>
+<script src="../../search-index.js" defer></script>
+<script src="../../assets/site.js" defer></script>
+</body>
+</html>

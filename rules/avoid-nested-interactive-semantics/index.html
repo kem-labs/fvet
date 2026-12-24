@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en" data-root="../../">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>avoid-nested-interactive-semantics · fvet</title>
+<meta name="description" content="Reports an interactive widget, such as a button, a switch or an InkWell, that is created inside another interactive widget.">
+<link rel="canonical" href="https://kem-labs.github.io/fvet/rules/avoid-nested-interactive-semantics/">
+<link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/site.css">
+<script>try{var t=localStorage.getItem("fvet-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the content</a>
+<header class="top">
+<button class="menu" aria-label="Menu" aria-expanded="false"></button>
+<a class="brand" href="../../"><svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="var(--brand)"/><path d="M9 16.5l4.5 4.5L23 11.5" fill="none" stroke="var(--brand-fg)" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>fvet</span></a>
+<nav class="main" aria-label="Sections"><a href="../../rules/">Rules</a><a href="../../metrics/">Metrics</a><a href="../../commands/">Commands</a><a href="../../configuration/">Configuration</a><a href="../../ci/">CI</a></nav>
+<div class="search" role="search"><input type="search" id="q" placeholder="Search" aria-label="Search the documentation" autocomplete="off" spellcheck="false"><kbd>/</kbd><div class="results" id="results" role="listbox" hidden></div></div>
+<a class="gh" href="https://github.com/kem-labs/fvet" aria-label="fvet on GitHub" title="fvet on GitHub"><svg viewBox="0 0 16 16" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></a>
+<button class="theme" aria-label="Switch between light and dark" title="Light or dark"></button>
+</header>
+<div class="page">
+<nav class="side" aria-label="Documentation"><h2>Get started</h2><ul><li><a href="../../">Overview</a></li><li><a href="../../install/">Install</a></li><li><a href="../../quick-start/">Quick start</a></li></ul><h2>Guides</h2><ul><li><a href="../../configuration/">Configuration</a></li><li><a href="../../presets/">Presets</a></li><li><a href="../../baselines/">Baselines</a></li><li><a href="../../reporters/">Reporters</a></li><li><a href="../../ci/">CI</a></li><li><a href="../../custom-rules/">Custom rules</a></li></ul><h2>Reference</h2><ul><li><a href="../../rules/" aria-current="page">Rules</a></li><li><a href="../../metrics/">Metrics</a></li><li><a href="../../commands/">Commands</a></li></ul><h2>Help</h2><ul><li><a href="../../feedback/">Feedback</a></li></ul></nav>
+<main id="main">
+<article>
+<p class="crumbs"><a href="../../rules/">Rules</a> / <a href="../../rules/#flutter">flutter</a></p><h1 class="rule-id">avoid-nested-interactive-semantics</h1><dl class="facts"><div><dt>Category</dt><dd><a href="../../rules/#flutter">flutter</a></dd></div><div><dt>Severity</dt><dd><span class="sev sev-warning">warning</span></dd></div><div><dt>Fix</dt><dd>no</dd></div><div><dt>In <code>recommended</code></dt><dd>no</dd></div><div><dt>Tags</dt><dd><a class="tag" href="../../presets/#correctness">correctness</a> <a class="tag" href="../../presets/#accessibility">accessibility</a></dd></div><div><dt>Effort</dt><dd>8 min</dd></div><div><dt>Since</dt><dd>fvet 1.0.0</dd></div></dl><p>Reports an interactive widget, such as a button, a switch or an <code>InkWell</code>, that is created inside another interactive widget. Screen readers give each of them its own node, and with one inside the other it is unclear which one a tap or a focus belongs to, so the inner control may be skipped or activated by mistake.</p>
+<p>The interactive widgets are <code>ElevatedButton</code>, <code>TextButton</code>, <code>OutlinedButton</code>, <code>IconButton</code>, <code>FilledButton</code>, <code>GestureDetector</code>, <code>RawGestureDetector</code>, <code>InkWell</code>, <code>InkResponse</code>, <code>Switch</code>, <code>RangeSlider</code>, <code>Slider</code>, <code>Radio</code>, <code>Checkbox</code> and <code>SegmentedButton</code>, plus the names given in <code>additional-widgets</code>. A widget is recognized by the class name written in the constructor call, with any named constructor (<code>ElevatedButton.icon</code>, <code>IconButton.filled</code>) and ignoring an import prefix. The package does not matter, nor whether the class is a widget at all; a subclass or a type alias with another name does not count.</p>
+<p>The inner widget can be anywhere inside the outer widget&#39;s arguments: deep in its <code>child</code>, in a collection, or in a closure such as a <code>builder</code> or even an <code>onPressed</code> callback that opens a dialog. A widget built by a helper function or kept in a variable is not looked into. Every nested widget is reported once, at its constructor name, also when several interactive widgets surround it.</p>
+<p>As for the other Flutter rules that look at widgets, only code in a function, method or getter whose return type gives widgets is checked (closures and local functions in it included), and the outer widget must be in such code.</p>
+<p>A nested widget is reported once, even in a local function of a <code>build</code> method.</p>
+<h2 id="options"><a class="anchor" href="#options" aria-hidden="true">#</a>Options</h2><div class="table"><table class="options"><thead><tr><th>Option</th><th>Type</th><th>Default</th><th>Meaning</th></tr></thead><tbody><tr><td><code>additional-widgets</code></td><td>list of strings</td><td><code>[&#34;ElevatedButton&#34;, &#34;TextButton&#34;, &#34;OutlinedButton&#34;, &#34;IconButton&#34;, &#34;FilledButton&#34;, &#34;GestureDetector&#34;, &#34;RawGestureDetector&#34;, &#34;InkWell&#34;, &#34;InkResponse&#34;, &#34;Switch&#34;, &#34;RangeSlider&#34;, &#34;Slider&#34;, &#34;Radio&#34;, &#34;Checkbox&#34;, &#34;SegmentedButton&#34;]</code></td><td>More class names to treat as interactive, besides the built-in ones, which are always checked.</td></tr></tbody></table></div><p class="note">Every rule also takes the <a href="../../configuration/#rule-options">common options</a> <code>severity</code>, <code>exclude</code> and <code>include</code>.</p><h2 id="examples"><a class="anchor" href="#examples" aria-hidden="true">#</a>Examples</h2><figure class="example bad"><figcaption>Reported</figcaption><pre class="lang-dart"><code><span class="hit">Widget direct() =&gt; IconButton(onPressed: tap, icon: <mark title="Avoid nesting interactive widgets inside each other. Try moving this widget out.">Checkbox</mark>(value: <span class="k">true</span>, onChanged: (_) {}));</span></code></pre><ul class="messages"><li>Avoid nesting interactive widgets inside each other. Try moving this widget out.</li></ul></figure><figure class="example good"><figcaption>Not reported</figcaption><pre class="lang-dart"><code>Widget alone() =&gt; Column(children: [
+      IconButton(onPressed: tap, icon: <span class="k">const</span> Icon(Icons.add)),
+      Checkbox(value: <span class="k">true</span>, onChanged: (_) {}),
+    ]);</code></pre></figure><h2 id="configuration"><a class="anchor" href="#configuration" aria-hidden="true">#</a>Configuration</h2><p>Enable it in the <code>fvet:</code> section of <code>analysis_options.yaml</code>, shown with its options' defaults:</p><pre class="lang-yaml"><code><span class="a">fvet</span>:
+  <span class="a">rules</span>:
+    - <span class="a">avoid-nested-interactive-semantics</span>:
+        <span class="a">additional-widgets</span>: [&#34;ElevatedButton&#34;, &#34;TextButton&#34;, &#34;OutlinedButton&#34;, &#34;IconButton&#34;, &#34;FilledButton&#34;, &#34;GestureDetector&#34;, &#34;RawGestureDetector&#34;, &#34;InkWell&#34;, &#34;InkResponse&#34;, &#34;Switch&#34;, &#34;RangeSlider&#34;, &#34;Slider&#34;, &#34;Radio&#34;, &#34;Checkbox&#34;, &#34;SegmentedButton&#34;]</code></pre>
+<p>To ignore an issue: <code>// ignore: avoid-nested-interactive-semantics</code> on the line or the line before, or <code>// ignore_for_file: avoid-nested-interactive-semantics</code> in the file (<a href="../../configuration/#ignore-comments">ignore comments</a>). Run only this rule with <code>fvet analyze --only-rules=avoid-nested-interactive-semantics .</code></p>
+</article>
+</main>
+</div>
+<footer><span>fvet 1.0.0 · free for personal and commercial use · closed source</span><span><a href="../../feedback/">Feedback</a> · <a href="https://github.com/kem-labs/fvet/issues">Issues</a> · <a href="https://github.com/kem-labs/fvet/releases">Releases</a></span></footer>
+<script src="../../search-index.js" defer></script>
+<script src="../../assets/site.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en" data-root="../../">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>avoid-passing-default-values · fvet</title>
+<meta name="description" content="Reports an argument whose value is the same as the default value of its parameter, such as sink.writeln(&#39;&#39;) or ListView(shrinkWrap: false, children: items), where shrinkWrap already defaults to false.">
+<link rel="canonical" href="https://kem-labs.github.io/fvet/rules/avoid-passing-default-values/">
+<link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/site.css">
+<script>try{var t=localStorage.getItem("fvet-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the content</a>
+<header class="top">
+<button class="menu" aria-label="Menu" aria-expanded="false"></button>
+<a class="brand" href="../../"><svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="var(--brand)"/><path d="M9 16.5l4.5 4.5L23 11.5" fill="none" stroke="var(--brand-fg)" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>fvet</span></a>
+<nav class="main" aria-label="Sections"><a href="../../rules/">Rules</a><a href="../../metrics/">Metrics</a><a href="../../commands/">Commands</a><a href="../../configuration/">Configuration</a><a href="../../ci/">CI</a></nav>
+<div class="search" role="search"><input type="search" id="q" placeholder="Search" aria-label="Search the documentation" autocomplete="off" spellcheck="false"><kbd>/</kbd><div class="results" id="results" role="listbox" hidden></div></div>
+<a class="gh" href="https://github.com/kem-labs/fvet" aria-label="fvet on GitHub" title="fvet on GitHub"><svg viewBox="0 0 16 16" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></a>
+<button class="theme" aria-label="Switch between light and dark" title="Light or dark"></button>
+</header>
+<div class="page">
+<nav class="side" aria-label="Documentation"><h2>Get started</h2><ul><li><a href="../../">Overview</a></li><li><a href="../../install/">Install</a></li><li><a href="../../quick-start/">Quick start</a></li></ul><h2>Guides</h2><ul><li><a href="../../configuration/">Configuration</a></li><li><a href="../../presets/">Presets</a></li><li><a href="../../baselines/">Baselines</a></li><li><a href="../../reporters/">Reporters</a></li><li><a href="../../ci/">CI</a></li><li><a href="../../custom-rules/">Custom rules</a></li></ul><h2>Reference</h2><ul><li><a href="../../rules/" aria-current="page">Rules</a></li><li><a href="../../metrics/">Metrics</a></li><li><a href="../../commands/">Commands</a></li></ul><h2>Help</h2><ul><li><a href="../../feedback/">Feedback</a></li></ul></nav>
+<main id="main">
+<article>
+<p class="crumbs"><a href="../../rules/">Rules</a> / <a href="../../rules/#common">common</a></p><h1 class="rule-id">avoid-passing-default-values</h1><dl class="facts"><div><dt>Category</dt><dd><a href="../../rules/#common">common</a></dd></div><div><dt>Severity</dt><dd><span class="sev sev-warning">warning</span></dd></div><div><dt>Fix</dt><dd><span class="badge fix">fix</span></dd></div><div><dt>In <code>recommended</code></dt><dd>no</dd></div><div><dt>Tags</dt><dd><a class="tag" href="../../presets/#readability">readability</a> <a class="tag" href="../../presets/#maintainability">maintainability</a> <a class="tag" href="../../presets/#assignments">assignments</a></dd></div><div><dt>Effort</dt><dd>2 min</dd></div><div><dt>Since</dt><dd>fvet 1.0.0</dd></div></dl><p>Reports an argument whose value is the same as the default value of its parameter, such as <code>sink.writeln(&#39;&#39;)</code> or <code>ListView(shrinkWrap: false, children: items)</code>, where <code>shrinkWrap</code> already defaults to <code>false</code>. Writing out the default adds noise to the call and hides which arguments actually change something; and when the default changes later, the call keeps the old value without anyone meaning it to.</p>
+<p>Every argument list is checked: calls of functions, methods and closures, constructor calls, <code>super(...)</code> and <code>this(...)</code> initializers, annotations and enum constants. Only optional parameters count. The two values are equal when:</p>
+<ul>
+<li>both are string literals with the same value (<code>&#39;x&#39;</code>, <code>&#34;x&#34;</code> and <code>&#39;&#39; &#39;x&#39;</code> are equal);</li>
+<li>both are number, boolean, <code>null</code>, collection, record or symbol literals (or a negative number) written the same way: <code>16</code> and <code>0x10</code> are not equal, nor <code>const [1]</code> and <code>const &lt;int&gt;[1]</code>;</li>
+<li>in the default, and in a constant&#39;s initializer, a double literal is written as Dart prints its value: a default of <code>.1</code> equals <code>0.1</code> (and not <code>.1</code>), <code>1e3</code> equals <code>1000.0</code>, <code>1.50</code> equals <code>1.5</code>, while integers keep their form (<code>0x10</code>, <code>1_000</code>, and <code>1</code> for a <code>double</code>);</li>
+<li>both name the same enum constant (<code>Mode.a</code> and <code>.a</code>);</li>
+<li>one of them names a constant variable whose initializer is such a literal, which then counts as written out (<code>K.limit</code> declared as <code>static const limit = 7</code> equals <code>7</code>).</li>
+</ul>
+<p>Anything else, such as a constant object, a static constant initialized with another constant, or an expression like <code>0 + 1</code>, is never equal. A parameter without a default value has the default <code>null</code>, and passing <code>null</code> written out is reported. A positional argument is reported only when every positional argument after it is too, since only arguments at the end can be left out.</p>
+<p>Two kinds of calls are handled apart. A call of a function or method (not a constructor) whose result is a class annotated with a constant named <code>freezed</code>, such as <code>state.copyWith(error: null)</code> of a freezed class, is not checked: freezed&#39;s <code>copyWith</code> tells an argument left out from <code>null</code> apart. And for a method whose signature mentions a type parameter of its class, mixin or extension, such as <code>List&lt;E&gt; toList({bool growable = true})</code>, the defaults are taken to be <code>null</code>: an argument <code>null</code> to an optional parameter is reported whatever the default, and nothing else is.</p>
+<p>The fix removes the argument with its comma; the comments around it stay.</p>
+<p>Arguments whose value isn&#39;t quite the default are reported without a fix: a list literal that isn&#39;t constant, where the default is a constant list (the function then gets an unmodifiable list instead of a new one); <code>null</code> passed to a super parameter without a default of its own, which takes the super constructor&#39;s default when left out; a value whose type differs from the default&#39;s, such as <code>const []</code> passed as a <code>List&lt;int&gt;</code> where a generic default is a <code>List&lt;Never&gt;</code>; <code>null</code> passed to one of the generic methods above when the default isn&#39;t <code>null</code>; and an argument that alone gives the call a type argument, such as the <code>null</code> of <code>Future.value(null)</code> in a list, a <code>Future&lt;Null&gt;</code>, where <code>Future.value()</code> is a <code>Future&lt;dynamic&gt;</code> and the code using the result may no longer compile (where the context gives the type, as in <code>Future&lt;void&gt; f() =&gt; Future.value(null);</code>, the fix removes it). Named arguments are removed too when <code>fvet fix</code> formats the code, as it does by default.</p>
+<h2 id="options"><a class="anchor" href="#options" aria-hidden="true">#</a>Options</h2><div class="table"><table class="options"><thead><tr><th>Option</th><th>Type</th><th>Default</th><th>Meaning</th></tr></thead><tbody><tr><td><code>ignored-parameters</code></td><td>list of strings</td><td><code>[]</code></td><td>Names of named parameters whose arguments are never reported.</td></tr><tr><td><code>ignored-values</code></td><td>list of strings</td><td><code>[]</code></td><td>Values that are never reported, written as they are compared: a string without its quotes (<code>x</code> for <code>&#39;x&#39;</code>), an enum constant as <code>Enum.value</code>, other literals as written (<code>false</code>, <code>1</code>, <code>null</code>, <code>const [1]</code>). Each entry must be a YAML string, so quote values such as <code>&#34;false&#34;</code> or <code>&#34;1&#34;</code>.</td></tr></tbody></table></div><p class="note">Every rule also takes the <a href="../../configuration/#rule-options">common options</a> <code>severity</code>, <code>exclude</code> and <code>include</code>.</p><h2 id="examples"><a class="anchor" href="#examples" aria-hidden="true">#</a>Examples</h2><figure class="example bad"><figcaption>Reported</figcaption><pre class="lang-dart"><code><span class="k">void</span> run(StringSink sink) {
+<span class="hit">  positional(<span class="n">0</span>, <mark title="Avoid explicitly passing values equal to the parameter&#39;s default value. Try removing the passed argument."><span class="n">1</span></mark>);</span>
+<span class="hit">  positional(<span class="n">0</span>, <mark title="Avoid explicitly passing values equal to the parameter&#39;s default value. Try removing the passed argument."><span class="n">1</span></mark>, <mark title="Avoid explicitly passing values equal to the parameter&#39;s default value. Try removing the passed argument."><span class="n">2</span></mark>);</span>
+  positional(<span class="n">0</span>, <span class="n">1</span>, <span class="n">3</span>);
+<span class="hit">  positional(<span class="n">0</span>, <span class="n">2</span>, <mark title="Avoid explicitly passing values equal to the parameter&#39;s default value. Try removing the passed argument."><span class="n">2</span></mark>);</span>
+<span class="hit">  positional(<span class="n">0</span>, <mark title="Avoid explicitly passing values equal to the parameter&#39;s default value. Try removing the passed argument."><span class="n">1</span></mark>, <mark title="Avoid explicitly passing values equal to the parameter&#39;s default value. Try removing the passed argument."><span class="n">2</span></mark>, <mark title="Avoid explicitly passing values equal to the parameter&#39;s default value. Try removing the passed argument."><span class="k">null</span></mark>);</span>
+<span class="hit">  positional(<span class="n">0</span>, <span class="n">2</span>, <span class="n">3</span>, <mark title="Avoid explicitly passing values equal to the parameter&#39;s default value. Try removing the passed argument."><span class="k">null</span></mark>);</span>
+<span class="hit">  sink.writeln(<mark title="Avoid explicitly passing values equal to the parameter&#39;s default value. Try removing the passed argument."><span class="s">&#39;&#39;</span></mark>);</span>
+  sink.write(<span class="s">&#39;&#39;</span>);
+<span class="hit">  print([<span class="n">1</span>].join(<mark title="Avoid explicitly passing values equal to the parameter&#39;s default value. Try removing the passed argument."><span class="s">&#39;&#39;</span></mark>));</span>
+  print(int.parse(<span class="s">&#39;1&#39;</span>, radix: <span class="n">10</span>));
+}</code></pre><ul class="messages"><li>Avoid explicitly passing values equal to the parameter&#39;s default value. Try removing the passed argument.</li></ul></figure><figure class="example fixed"><figcaption>After <code>fvet fix</code></figcaption><pre class="lang-dart"><code><span class="k">void</span> run(StringSink sink) {
+  positional(<span class="n">0</span>);
+  positional(<span class="n">0</span>);
+  positional(<span class="n">0</span>, <span class="n">1</span>, <span class="n">3</span>);
+  positional(<span class="n">0</span>, <span class="n">2</span>);
+  positional(<span class="n">0</span>);
+  positional(<span class="n">0</span>, <span class="n">2</span>, <span class="n">3</span>);
+  sink.writeln();
+  sink.write(<span class="s">&#39;&#39;</span>);
+  print([<span class="n">1</span>].join());
+  print(int.parse(<span class="s">&#39;1&#39;</span>, radix: <span class="n">10</span>));
+}</code></pre></figure><figure class="example good"><figcaption>Not reported</figcaption><pre class="lang-dart"><code><span class="k">class</span> K {
+  <span class="k">static</span> <span class="k">const</span> int i = <span class="n">7</span>;
+  <span class="k">static</span> <span class="k">const</span> ab = <span class="s">&#39;ab&#39;</span>;
+  <span class="k">static</span> <span class="k">const</span> neg = -<span class="n">1</span>;
+  <span class="k">static</span> <span class="k">const</span> kTrue = <span class="k">true</span>;
+  <span class="k">static</span> <span class="k">const</span> Mode def = Mode.a;
+  <span class="k">static</span> <span class="k">const</span> hex = <span class="n">0x10</span>;
+  <span class="k">static</span> <span class="k">const</span> K inst = K();
+  <span class="k">static</span> <span class="k">const</span> nul = <span class="k">null</span>;
+  <span class="k">const</span> K();
+}</code></pre></figure><h2 id="configuration"><a class="anchor" href="#configuration" aria-hidden="true">#</a>Configuration</h2><p>Enable it in the <code>fvet:</code> section of <code>analysis_options.yaml</code>, shown with its options' defaults:</p><pre class="lang-yaml"><code><span class="a">fvet</span>:
+  <span class="a">rules</span>:
+    - <span class="a">avoid-passing-default-values</span>:
+        <span class="a">ignored-parameters</span>: []
+        <span class="a">ignored-values</span>: []</code></pre>
+<p>To ignore an issue: <code>// ignore: avoid-passing-default-values</code> on the line or the line before, or <code>// ignore_for_file: avoid-passing-default-values</code> in the file (<a href="../../configuration/#ignore-comments">ignore comments</a>). Run only this rule with <code>fvet analyze --only-rules=avoid-passing-default-values .</code></p>
+</article>
+</main>
+</div>
+<footer><span>fvet 1.0.0 · free for personal and commercial use · closed source</span><span><a href="../../feedback/">Feedback</a> · <a href="https://github.com/kem-labs/fvet/issues">Issues</a> · <a href="https://github.com/kem-labs/fvet/releases">Releases</a></span></footer>
+<script src="../../search-index.js" defer></script>
+<script src="../../assets/site.js" defer></script>
+</body>
+</html>

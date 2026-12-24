@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en" data-root="../../">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>map-keys-ordering · fvet</title>
+<meta name="description" content="Reports an entry of a map literal with String keys whose key sorts before the one before it.">
+<link rel="canonical" href="https://kem-labs.github.io/fvet/rules/map-keys-ordering/">
+<link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/site.css">
+<script>try{var t=localStorage.getItem("fvet-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the content</a>
+<header class="top">
+<button class="menu" aria-label="Menu" aria-expanded="false"></button>
+<a class="brand" href="../../"><svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="var(--brand)"/><path d="M9 16.5l4.5 4.5L23 11.5" fill="none" stroke="var(--brand-fg)" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>fvet</span></a>
+<nav class="main" aria-label="Sections"><a href="../../rules/">Rules</a><a href="../../metrics/">Metrics</a><a href="../../commands/">Commands</a><a href="../../configuration/">Configuration</a><a href="../../ci/">CI</a></nav>
+<div class="search" role="search"><input type="search" id="q" placeholder="Search" aria-label="Search the documentation" autocomplete="off" spellcheck="false"><kbd>/</kbd><div class="results" id="results" role="listbox" hidden></div></div>
+<a class="gh" href="https://github.com/kem-labs/fvet" aria-label="fvet on GitHub" title="fvet on GitHub"><svg viewBox="0 0 16 16" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></a>
+<button class="theme" aria-label="Switch between light and dark" title="Light or dark"></button>
+</header>
+<div class="page">
+<nav class="side" aria-label="Documentation"><h2>Get started</h2><ul><li><a href="../../">Overview</a></li><li><a href="../../install/">Install</a></li><li><a href="../../quick-start/">Quick start</a></li></ul><h2>Guides</h2><ul><li><a href="../../configuration/">Configuration</a></li><li><a href="../../presets/">Presets</a></li><li><a href="../../baselines/">Baselines</a></li><li><a href="../../reporters/">Reporters</a></li><li><a href="../../ci/">CI</a></li><li><a href="../../custom-rules/">Custom rules</a></li></ul><h2>Reference</h2><ul><li><a href="../../rules/" aria-current="page">Rules</a></li><li><a href="../../metrics/">Metrics</a></li><li><a href="../../commands/">Commands</a></li></ul><h2>Help</h2><ul><li><a href="../../feedback/">Feedback</a></li></ul></nav>
+<main id="main">
+<article>
+<p class="crumbs"><a href="../../rules/">Rules</a> / <a href="../../rules/#common">common</a></p><h1 class="rule-id">map-keys-ordering</h1><dl class="facts"><div><dt>Category</dt><dd><a href="../../rules/#common">common</a></dd></div><div><dt>Severity</dt><dd><span class="sev sev-style">style</span></dd></div><div><dt>Fix</dt><dd><span class="badge fix">fix</span></dd></div><div><dt>In <code>recommended</code></dt><dd>no</dd></div><div><dt>Tags</dt><dd><a class="tag" href="../../presets/#consistency">consistency</a> <a class="tag" href="../../presets/#readability">readability</a> <a class="tag" href="../../presets/#pedantic">pedantic</a></dd></div><div><dt>Effort</dt><dd>2 min</dd></div><div><dt>Since</dt><dd>fvet 1.0.0</dd></div></dl><p>Reports an entry of a map literal with <code>String</code> keys whose key sorts before the one before it. Only keys written as a string literal without interpolation, or as the name of a constant initialized with one, are compared: the check runs from the start of the map (past one leading <code>if</code>, <code>for</code> or spread) up to the first element that is something else.</p>
+<p>The fix sorts those entries. The fix sorts the list in place: items keep their comments (those on lines of their own before an item, and one after it on its line), the line breaks and blank lines between places stay where they were, and a comma is added after an item that moves away from the end of a list without a trailing comma. The map&#39;s iteration order changes with it.</p>
+<p>Keys and values run in the order they are written, so there is no fix when entries that may have effects, or one that may and one that reads state, would change places: <code>{&#39;b&#39;: next(), &#39;a&#39;: next()}</code> would give the values to the other keys. Nor is there one when an entry that names a variable would move before one that promotes it: <code>{&#39;b&#39;: site!.url, &#39;a&#39;: site.name}</code>.</p>
+<h2 id="examples"><a class="anchor" href="#examples" aria-hidden="true">#</a>Examples</h2><figure class="example bad"><figcaption>Reported</figcaption><pre class="lang-dart"><code><span class="hit"><span class="k">const</span> swapped = {<span class="s">&#39;beta&#39;</span>: <span class="n">2</span>, <mark title="Map keys do not match the alphabetical order. Try sorting them."><span class="s">&#39;alpha&#39;</span></mark><mark title="Map keys do not match the alphabetical order. Try sorting them.">: </mark><mark title="Map keys do not match the alphabetical order. Try sorting them."><span class="n">1</span></mark>};</span></code></pre><ul class="messages"><li>Map keys do not match the alphabetical order. Try sorting them.</li></ul></figure><figure class="example fixed"><figcaption>After <code>fvet fix</code></figcaption><pre class="lang-dart"><code><span class="k">const</span> swapped = {<span class="s">&#39;alpha&#39;</span>: <span class="n">1</span>, <span class="s">&#39;beta&#39;</span>: <span class="n">2</span>};</code></pre></figure><figure class="example good"><figcaption>Not reported</figcaption><pre class="lang-dart"><code><span class="k">class</span> Keys {
+  <span class="k">static</span> <span class="k">const</span> middle = <span class="s">&#39;m&#39;</span>;
+  <span class="k">static</span> <span class="k">const</span> derived = first;
+}</code></pre></figure><h2 id="configuration"><a class="anchor" href="#configuration" aria-hidden="true">#</a>Configuration</h2><p>Enable it in the <code>fvet:</code> section of <code>analysis_options.yaml</code>:</p><pre class="lang-yaml"><code><span class="a">fvet</span>:
+  <span class="a">rules</span>:
+    - map-keys-ordering</code></pre>
+<p>To ignore an issue: <code>// ignore: map-keys-ordering</code> on the line or the line before, or <code>// ignore_for_file: map-keys-ordering</code> in the file (<a href="../../configuration/#ignore-comments">ignore comments</a>). Run only this rule with <code>fvet analyze --only-rules=map-keys-ordering .</code></p>
+</article>
+</main>
+</div>
+<footer><span>fvet 1.0.0 · free for personal and commercial use · closed source</span><span><a href="../../feedback/">Feedback</a> · <a href="https://github.com/kem-labs/fvet/issues">Issues</a> · <a href="https://github.com/kem-labs/fvet/releases">Releases</a></span></footer>
+<script src="../../search-index.js" defer></script>
+<script src="../../assets/site.js" defer></script>
+</body>
+</html>

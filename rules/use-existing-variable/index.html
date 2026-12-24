@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en" data-root="../../">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>use-existing-variable · fvet</title>
+<meta name="description" content="Reports an expression written exactly as the initializer of a final local variable above it.">
+<link rel="canonical" href="https://kem-labs.github.io/fvet/rules/use-existing-variable/">
+<link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/site.css">
+<script>try{var t=localStorage.getItem("fvet-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the content</a>
+<header class="top">
+<button class="menu" aria-label="Menu" aria-expanded="false"></button>
+<a class="brand" href="../../"><svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="var(--brand)"/><path d="M9 16.5l4.5 4.5L23 11.5" fill="none" stroke="var(--brand-fg)" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>fvet</span></a>
+<nav class="main" aria-label="Sections"><a href="../../rules/">Rules</a><a href="../../metrics/">Metrics</a><a href="../../commands/">Commands</a><a href="../../configuration/">Configuration</a><a href="../../ci/">CI</a></nav>
+<div class="search" role="search"><input type="search" id="q" placeholder="Search" aria-label="Search the documentation" autocomplete="off" spellcheck="false"><kbd>/</kbd><div class="results" id="results" role="listbox" hidden></div></div>
+<a class="gh" href="https://github.com/kem-labs/fvet" aria-label="fvet on GitHub" title="fvet on GitHub"><svg viewBox="0 0 16 16" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></a>
+<button class="theme" aria-label="Switch between light and dark" title="Light or dark"></button>
+</header>
+<div class="page">
+<nav class="side" aria-label="Documentation"><h2>Get started</h2><ul><li><a href="../../">Overview</a></li><li><a href="../../install/">Install</a></li><li><a href="../../quick-start/">Quick start</a></li></ul><h2>Guides</h2><ul><li><a href="../../configuration/">Configuration</a></li><li><a href="../../presets/">Presets</a></li><li><a href="../../baselines/">Baselines</a></li><li><a href="../../reporters/">Reporters</a></li><li><a href="../../ci/">CI</a></li><li><a href="../../custom-rules/">Custom rules</a></li></ul><h2>Reference</h2><ul><li><a href="../../rules/" aria-current="page">Rules</a></li><li><a href="../../metrics/">Metrics</a></li><li><a href="../../commands/">Commands</a></li></ul><h2>Help</h2><ul><li><a href="../../feedback/">Feedback</a></li></ul></nav>
+<main id="main">
+<article>
+<p class="crumbs"><a href="../../rules/">Rules</a> / <a href="../../rules/#common">common</a></p><h1 class="rule-id">use-existing-variable</h1><dl class="facts"><div><dt>Category</dt><dd><a href="../../rules/#common">common</a></dd></div><div><dt>Severity</dt><dd><span class="sev sev-warning">warning</span></dd></div><div><dt>Fix</dt><dd><span class="badge fix">fix</span></dd></div><div><dt>In <code>recommended</code></dt><dd>no</dd></div><div><dt>Tags</dt><dd><a class="tag" href="../../presets/#consistency">consistency</a> <a class="tag" href="../../presets/#maintainability">maintainability</a> <a class="tag" href="../../presets/#assignments">assignments</a></dd></div><div><dt>Effort</dt><dd>2 min</dd></div><div><dt>Since</dt><dd>fvet 1.0.0</dd></div></dl><p>Reports an expression written exactly as the initializer of a final local variable above it. After <code>final user = session.currentUser;</code>, a later <code>session.currentUser</code> could read <code>user</code>, which says that both mean the same value and computes it once.</p>
+<p>The variable is <code>final</code>, <code>late final</code> or <code>const</code>, declared in a block or a switch case, and its initializer is a method call (<code>f()</code>, <code>a.f(1)</code>), a prefixed name or a property access (<code>a.b</code>, <code>a?.b.c</code>, <code>this.a</code>), or an <code>==</code>, <code>!=</code> or <code>??</code> expression. A field of a <code>final</code> object pattern counts too: after <code>final Point(:x, y: top) = p;</code>, <code>p.x</code> and <code>p.y</code> are reported, the message naming the field. <code>var</code> variables, other initializers (literals, names, constructor calls, other operators, conditionals, <code>await</code>, casts) and case or loop patterns don&#39;t count.</p>
+<p>The expressions reported come after the declaration in its block or switch case, nested blocks, loops and closures included, and in the initializers of the variables declared after it in the same list. They must be written exactly as the initializer, spaces included, and have a type of the variable&#39;s class (<code>int?</code> for an <code>int</code>; not <code>Object</code>, and not a generic call whose type argument the context infers differently). When several variables match, the one declared last counts. Not reported:</p>
+<ul>
+<li>the whole initializer of another variable, either side of an assignment, the operand of <code>++</code> or <code>--</code>, a method call that is a statement on its own, the target of a cascade;</li>
+<li>an operand of a binary expression whose other operand is the variable (<code>expect(counter.value != before)</code>);</li>
+<li>a method call whose type is <code>dynamic</code>, <code>Null</code>, <code>Never</code>, or a <code>Future</code> or <code>FutureOr</code> of these or of <code>void</code>, and a method call on a variable assigned before it in the same member, before the declaration included (a <code>late</code> test variable set in <code>setUp</code>);</li>
+<li>in a loop or a closure, an expression whose first name means something else than in the initializer (a parameter or a variable of that name declared there), or is a getter of a generic class whose type mentions the class&#39;s type parameters.</li>
+</ul>
+<p>Writing the variable&#39;s name in place of the expression changes what the code does when the expression may give another value the second time: a call, a getter, a field that can change, an iterator&#39;s <code>moveNext()</code>, a State&#39;s <code>widget</code> after an <code>await</code>. It may not compile: a final variable in a constant expression, a test (<code>!= null</code>, <code>is</code>, <code>as</code>, <code>!</code>, an if-case) replaced by a variable so the code after it no longer promotes, an expression after a test of the variable, which now promotes the variable and changes the types Dart infers from it, a pattern field&#39;s name that is not a variable. Or it may read another variable, when a parameter or a local of that name hides it. So fvet fixes only an expression that gives the same value, with exactly the variable&#39;s type, where the variable&#39;s name still means it, outside constant expressions and patterns, where it is not tested nor read after a test of the variable: a chain of reads that is stable</p>
+<ul>
+<li>by what the language guarantees: a local or parameter never assigned, <code>this</code>, a type or an import prefix, static or top-level finals, record fields, extension type representations, private final fields Dart can promote, the final fields of an enum, and those of a class of another package that is <code>final</code> or <code>sealed</code> with only <code>final</code> or <code>sealed</code> subtypes, whose implementations are all in its library (not the platform&#39;s classes, which libraries older than Dart 3 may still implement);</li>
+<li>by what the analyzed project shows: a final field or an abstract getter read from a value whose type is a class or mixin of the file&#39;s own package, when no class of the package of that type implements it with something else (a getter, a field that can change, a mixin&#39;s getter, <code>noSuchMethod</code>); a class that implements the same interface without being of that type doesn&#39;t count. As for the other fixes that rely on the whole project, a run on some files only doesn&#39;t see the classes of the others, and packages that depend on this one aren&#39;t seen at all; members of other packages&#39; other classes are not fixed, since their subclasses can be anywhere;</li>
+<li>by a documented contract: Flutter sets a <code>State</code>&#39;s <code>widget</code> and <code>context</code> only while it builds a frame, so their reads in the same synchronous run (no <code>await</code>, <code>yield</code> or closure between the variable and the read, and no <code>await</code> in a loop around both) give the same value.</li>
+</ul>
+<p>Calls are not fixed. A <code>BuildContext</code> lookup of an inherited widget gives the same widget twice in a synchronous run, but the <code>of</code> methods built on it may build a new value each time (<code>Theme.of</code>). fvet reports the others without a fix.</p>
+<h2 id="examples"><a class="anchor" href="#examples" aria-hidden="true">#</a>Examples</h2><figure class="example bad"><figcaption>Reported</figcaption><pre class="lang-dart"><code><span class="k">void</span> basic(Foo foo) {
+  <span class="k">final</span> a = foo.bar;
+<span class="hit">  print(<mark title="This expression can be replaced with an existing variable &#39;a&#39; that has the same initializer.">foo.bar</mark>);</span>
+  print(a);
+}</code></pre><ul class="messages"><li>This expression can be replaced with an existing variable &#39;a&#39; that has the same initializer.</li></ul></figure><figure class="example good"><figcaption>Not reported</figcaption><pre class="lang-dart"><code><span class="k">class</span> Foo {
+  int bar = <span class="n">1</span>;
+  Foo? next;
+  int <span class="k">get</span> getter =&gt; bar;
+  int method() =&gt; bar;
+  int call2(int a) =&gt; a;
+}</code></pre></figure><h2 id="configuration"><a class="anchor" href="#configuration" aria-hidden="true">#</a>Configuration</h2><p>Enable it in the <code>fvet:</code> section of <code>analysis_options.yaml</code>:</p><pre class="lang-yaml"><code><span class="a">fvet</span>:
+  <span class="a">rules</span>:
+    - use-existing-variable</code></pre>
+<p>To ignore an issue: <code>// ignore: use-existing-variable</code> on the line or the line before, or <code>// ignore_for_file: use-existing-variable</code> in the file (<a href="../../configuration/#ignore-comments">ignore comments</a>). Run only this rule with <code>fvet analyze --only-rules=use-existing-variable .</code></p>
+</article>
+</main>
+</div>
+<footer><span>fvet 1.0.0 · free for personal and commercial use · closed source</span><span><a href="../../feedback/">Feedback</a> · <a href="https://github.com/kem-labs/fvet/issues">Issues</a> · <a href="https://github.com/kem-labs/fvet/releases">Releases</a></span></footer>
+<script src="../../search-index.js" defer></script>
+<script src="../../assets/site.js" defer></script>
+</body>
+</html>

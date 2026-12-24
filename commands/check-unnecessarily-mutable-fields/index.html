@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en" data-root="../../">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>fvet check-unnecessarily-mutable-fields · fvet</title>
+<meta name="description" content="Check for unnecessarily mutable fields and top-level variables in *.dart files.">
+<link rel="canonical" href="https://kem-labs.github.io/fvet/commands/check-unnecessarily-mutable-fields/">
+<link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/site.css">
+<script>try{var t=localStorage.getItem("fvet-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the content</a>
+<header class="top">
+<button class="menu" aria-label="Menu" aria-expanded="false"></button>
+<a class="brand" href="../../"><svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="var(--brand)"/><path d="M9 16.5l4.5 4.5L23 11.5" fill="none" stroke="var(--brand-fg)" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>fvet</span></a>
+<nav class="main" aria-label="Sections"><a href="../../rules/">Rules</a><a href="../../metrics/">Metrics</a><a href="../../commands/">Commands</a><a href="../../configuration/">Configuration</a><a href="../../ci/">CI</a></nav>
+<div class="search" role="search"><input type="search" id="q" placeholder="Search" aria-label="Search the documentation" autocomplete="off" spellcheck="false"><kbd>/</kbd><div class="results" id="results" role="listbox" hidden></div></div>
+<a class="gh" href="https://github.com/kem-labs/fvet" aria-label="fvet on GitHub" title="fvet on GitHub"><svg viewBox="0 0 16 16" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></a>
+<button class="theme" aria-label="Switch between light and dark" title="Light or dark"></button>
+</header>
+<div class="page">
+<nav class="side" aria-label="Documentation"><h2>Get started</h2><ul><li><a href="../../">Overview</a></li><li><a href="../../install/">Install</a></li><li><a href="../../quick-start/">Quick start</a></li></ul><h2>Guides</h2><ul><li><a href="../../configuration/">Configuration</a></li><li><a href="../../presets/">Presets</a></li><li><a href="../../baselines/">Baselines</a></li><li><a href="../../reporters/">Reporters</a></li><li><a href="../../ci/">CI</a></li><li><a href="../../custom-rules/">Custom rules</a></li></ul><h2>Reference</h2><ul><li><a href="../../rules/">Rules</a></li><li><a href="../../metrics/">Metrics</a></li><li><a href="../../commands/" aria-current="page">Commands</a></li></ul><h2>Help</h2><ul><li><a href="../../feedback/">Feedback</a></li></ul></nav>
+<main id="main">
+<article>
+<p class="crumbs"><a href="../../commands/">Commands</a></p><h1><code>fvet check-unnecessarily-mutable-fields</code></h1><p class="lead">Check for unnecessarily mutable fields and top-level variables in *.dart files.</p><h2 id="usage"><a class="anchor" href="#usage" aria-hidden="true">#</a>Usage</h2><pre class="lang-shell"><code>fvet check-unnecessarily-mutable-fields [arguments] &lt;directories&gt;</code></pre>
+<div class="table"><table class="cli"><thead><tr><th>Option</th><th>Meaning</th></tr></thead><tbody><tr><td><code>-h, --help</code></td><td>Print this usage information.</td></tr><tr class="group"><td><code>--exclude-public-api</code></td><td>Exclude publicly exported code from the analysis output.</td></tr><tr class="group"><td><code>-r, --reporter=&#34;console&#34;</code></td><td>Analysis output format.<br>[console (default), json, codeclimate, gitlab, checkstyle, sonar, github, sarif, junit]</td></tr><tr><td><code>-a, --absolute-path</code></td><td>Show absolute paths in console reporter output.</td></tr><tr><td><code>-c, --concise</code></td><td>A single-line per-violation format for console reporter output.</td></tr><tr><td><code>--output-to=&#34;path/to/file&#34;</code></td><td>Path to the file with the analysis output.</td></tr><tr class="group"><td><code>--print-config</code></td><td>Print resolved config.</td></tr><tr class="group"><td><code>--root-folder=&#34;./&#34;</code></td><td>Root folder.<br>(defaults to the current folder)</td></tr><tr><td><code>-s, --sdk-path</code></td><td>The path to the Dart SDK directory.</td></tr><tr><td><code>-e, --exclude=&#34;{**/*.g.dart}&#34;</code></td><td>Files to exclude (in Glob syntax).<br>(defaults to &#34;{**/*.g.dart,**/*.freezed.dart,**/*.mapper.dart}&#34;)</td></tr><tr><td><code>--root-exclude</code></td><td>Files to exclude, relative to the root folder (in Glob syntax).</td></tr><tr class="group"><td><code>--[no-]congratulate</code></td><td>Show output even when there are no issues.</td></tr><tr class="group"><td><code>--verbose</code></td><td>Show verbose logs.</td></tr><tr class="group"><td><code>--[no-]fatal-found</code></td><td>Treat unnecessarily mutable fields as fatal.<br>(defaults to on)</td></tr><tr class="group"><td><code>--no-cache</code></td><td>Do not read or write fvet&#39;s cache (also FVET_NO_CACHE=1).</td></tr><tr><td><code>--cache-dir=&#34;folder&#34;</code></td><td>fvet&#39;s cache folder (also FVET_CACHE_DIR).<br>(defaults to the user cache folder)</td></tr><tr><td><code>--timings</code></td><td>Print phase timings and peak memory to stderr.</td></tr><tr><td><code>--workers=&#34;n&#34;</code></td><td>Worker goroutines (default: one per CPU).</td></tr></tbody></table></div><p>Reports the fields and top-level variables, neither final nor const, that no code assigns a value to after their declaration, which could be final. One kind of issue:</p>
+<div class="table"><table>
+<thead><tr><th>id</th><th>message</th><th>effort</th></tr></thead>
+<tbody>
+<tr><td><code>unnecessarily-mutable-issue</code></td><td><code>The &#39;x&#39; field is not reassigned and can be declared as final</code></td><td>2</td></tr>
+</tbody></table></div>
+<p>The console says it in lower case (<code>the &#39;x&#39; field ...</code>). Each issue&#39;s JSON has <code>declarationName</code> and <code>declarationType</code> (&#34;field&#34;, &#34;top level variable&#34;, &#34;parameter&#34; for a primary constructor&#39;s <code>var</code> declaring parameter). The exit code is 2 when there are issues, unless <code>--no-fatal-found</code>.</p>
+<h2 id="what-counts-as-an-assignment"><a class="anchor" href="#what-counts-as-an-assignment" aria-hidden="true">#</a>What counts as an assignment</h2>
+<p>An assignment, a compound one (<code>+=</code>), <code>??=</code>, <code>++</code> or <code>--</code>, from anywhere: another library, a test, an assert, a file the analyzer&#39;s excludes leave out, through a subclass or <code>super</code>. A <code>this.x</code> parameter and a constructor&#39;s initializer give a field its first value: a field only they set is reported, and so are <code>late</code> variables and variables without an initializer that nothing assigns.</p>
+<h2 id="what-is-not-reported"><a class="anchor" href="#what-is-not-reported" aria-hidden="true">#</a>What is not reported</h2>
+<ul>
+<li>the fields of mixins, enums, extensions and extension types (static ones too), and external fields (not external top-level variables);</li>
+<li>a class&#39;s field annotated <code>@override</code> that overrides a field, neither final nor const, of a supertype, and that field (the subclass&#39;s field overrides its setter); without the annotation both are reported;</li>
+<li>a field a mixin&#39;s field overrides when the code assigns the mixin&#39;s;</li>
+<li>variables in files <code>--exclude</code>, <code>--root-exclude</code> or <code>fvet: exclude: unnecessarily-mutable-fields:</code> leave out, in files with <code>// ignore_for_file: unnecessarily-mutable-fields</code>, or after <code>// ignore: unnecessarily-mutable-fields</code>.</li>
+</ul>
+<h2 id="report-and-options"><a class="anchor" href="#report-and-options" aria-hidden="true">#</a>Report and options</h2>
+<p>As <a href="../../commands/check-unnecessarily-public-code/">check-unnecessarily-public-code</a>&#39;s: the same report (with its hint about <code>--exclude-public-api</code>) and the same options, <code>--exclude-public-api</code> and <code>--[no-]fatal-found</code> included.</p>
+<h2 id="sarif-junit-and-github-reporters"><a class="anchor" href="#sarif-junit-and-github-reporters" aria-hidden="true">#</a>SARIF, JUnit and GitHub reporters</h2>
+<p><code>-r/--reporter</code> also takes <code>github</code>, <code>sarif</code> and <code>junit</code> (<a href="../../reporters/#sarif-junit-and-github-annotations">reporters</a>). <code>github</code> here writes one GitHub Actions annotation, a warning, per issue, at its location (the file alone when it has none).</p>
+<h2 id="fix"><a class="anchor" href="#fix" aria-hidden="true">#</a>Fix</h2>
+<p><code>fix --type=unnecessarily-mutable-fields</code> makes each variable reported final: <code>var</code> becomes <code>final</code>, and otherwise <code>final</code> goes before the type (<code>late final int</code>, <code>abstract final int</code>), before the comments the type has before it (<code>final // c</code> on the line before the type). A declaring parameter&#39;s <code>var</code> becomes <code>final</code>. Then the files with an issue are formatted, changed or not. <code>--apply-to</code> limits the files changed; <code>--dry-run</code> prints each changed file&#39;s new text after <code>File: PATH</code>, as the fix leaves it (<code>dry_run</code>). It leaves:</p>
+<ul>
+<li>a declaration of more than one variable (<code>int a = 0, b = 1;</code>);</li>
+<li>a top-level variable with annotations or a doc comment, and an external one;</li>
+<li>a variable that would then have no value: a top-level or static one without an initializer, a field a constructor leaves out or of a class without constructors (<code>final int? x;</code>); a field without an initializer is made final only when every generative constructor that does not redirect sets it;</li>
+<li>a covariant field; the rest of the file is still fixed (<code>covariant</code>).</li>
+</ul>
+<p>With the <code>sonar</code> reporter, stdout has the report alone, without progress lines.</p>
+
+</article>
+</main>
+</div>
+<footer><span>fvet 1.0.0 · free for personal and commercial use · closed source</span><span><a href="../../feedback/">Feedback</a> · <a href="https://github.com/kem-labs/fvet/issues">Issues</a> · <a href="https://github.com/kem-labs/fvet/releases">Releases</a></span></footer>
+<script src="../../search-index.js" defer></script>
+<script src="../../assets/site.js" defer></script>
+</body>
+</html>

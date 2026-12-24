@@ -1,0 +1,471 @@
+<!doctype html>
+<html lang="en" data-root="../">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CI · fvet</title>
+<meta name="description" content="How to run fvet in a CI pipeline, with a template for each of GitHub Actions, GitLab CI/CD, Bitbucket Pipelines, Azure Pipelines and Jenkins in ci/, and fvet&#39;s GitHub Action (action.yml at the repository&#39;s root). | CI | template | where the issues show | reporters | |---|---|---|---| | GitHub Actions | ci/github-actions.yml | annotations on the pull request&#39;s lines; code scanning alerts | github, sarif, junit | | GitLab CI/CD | ci/gitlab-ci.yml | the merge request&#39;s code quality widget and diff; the Tests tab | gitlab, junit | | Bitbucket Pipelines | ci/bitbucket-pipelines.yml | the pipeline&#39;s Tests tab (it reads test-results/) | junit | | Azure Pipelines | ci/azure-pipelines.yml | the run&#39;s Tests tab; the Scans tab (SARIF SAST Scans Tab extension) | junit, sarif | | Jenkins | ci/Jenkinsfile | test results (junit step); Warnings Next Generation (recordIssues) | junit, sarif | Each template has the same parts: fvet installed, the SDK and pub get, fvet&#39;s cache, fvet run --all (every command over one analysis) writing the reports the CI shows, and a baseline job run by hand.">
+<link rel="canonical" href="https://kem-labs.github.io/fvet/ci/">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/site.css">
+<script>try{var t=localStorage.getItem("fvet-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the content</a>
+<header class="top">
+<button class="menu" aria-label="Menu" aria-expanded="false"></button>
+<a class="brand" href="../"><svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="var(--brand)"/><path d="M9 16.5l4.5 4.5L23 11.5" fill="none" stroke="var(--brand-fg)" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>fvet</span></a>
+<nav class="main" aria-label="Sections"><a href="../rules/">Rules</a><a href="../metrics/">Metrics</a><a href="../commands/">Commands</a><a href="../configuration/">Configuration</a><a href="../ci/">CI</a></nav>
+<div class="search" role="search"><input type="search" id="q" placeholder="Search" aria-label="Search the documentation" autocomplete="off" spellcheck="false"><kbd>/</kbd><div class="results" id="results" role="listbox" hidden></div></div>
+<a class="gh" href="https://github.com/kem-labs/fvet" aria-label="fvet on GitHub" title="fvet on GitHub"><svg viewBox="0 0 16 16" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></a>
+<button class="theme" aria-label="Switch between light and dark" title="Light or dark"></button>
+</header>
+<div class="page">
+<nav class="side" aria-label="Documentation"><h2>Get started</h2><ul><li><a href="../">Overview</a></li><li><a href="../install/">Install</a></li><li><a href="../quick-start/">Quick start</a></li></ul><h2>Guides</h2><ul><li><a href="../configuration/">Configuration</a></li><li><a href="../presets/">Presets</a></li><li><a href="../baselines/">Baselines</a></li><li><a href="../reporters/">Reporters</a></li><li><a href="../ci/" aria-current="page">CI</a></li><li><a href="../custom-rules/">Custom rules</a></li></ul><h2>Reference</h2><ul><li><a href="../rules/">Rules</a></li><li><a href="../metrics/">Metrics</a></li><li><a href="../commands/">Commands</a></li></ul><h2>Help</h2><ul><li><a href="../feedback/">Feedback</a></li></ul></nav>
+<main id="main">
+<article>
+<h1 id="ci"><a class="anchor" href="#ci" aria-hidden="true">#</a>CI</h1>
+<p>How to run fvet in a CI pipeline, with a template for each of GitHub Actions, GitLab CI/CD, Bitbucket Pipelines, Azure Pipelines and Jenkins in <a href="#templates">ci/</a>, and fvet&#39;s GitHub Action (<code>action.yml</code> at the repository&#39;s root).</p>
+<div class="table"><table>
+<thead><tr><th>CI</th><th>template</th><th>where the issues show</th><th>reporters</th></tr></thead>
+<tbody>
+<tr><td>GitHub Actions</td><td><a href="#github-actions-yml">ci/github-actions.yml</a></td><td>annotations on the pull request&#39;s lines; code scanning alerts</td><td><code>github</code>, <code>sarif</code>, <code>junit</code></td></tr>
+<tr><td>GitLab CI/CD</td><td><a href="#gitlab-ci-yml">ci/gitlab-ci.yml</a></td><td>the merge request&#39;s code quality widget and diff; the Tests tab</td><td><code>gitlab</code>, <code>junit</code></td></tr>
+<tr><td>Bitbucket Pipelines</td><td><a href="#bitbucket-pipelines-yml">ci/bitbucket-pipelines.yml</a></td><td>the pipeline&#39;s Tests tab (it reads <code>test-results/</code>)</td><td><code>junit</code></td></tr>
+<tr><td>Azure Pipelines</td><td><a href="#azure-pipelines-yml">ci/azure-pipelines.yml</a></td><td>the run&#39;s Tests tab; the Scans tab (SARIF SAST Scans Tab extension)</td><td><code>junit</code>, <code>sarif</code></td></tr>
+<tr><td>Jenkins</td><td><a href="#jenkinsfile">ci/Jenkinsfile</a></td><td>test results (<code>junit</code> step); Warnings Next Generation (<code>recordIssues</code>)</td><td><code>junit</code>, <code>sarif</code></td></tr>
+</tbody></table></div>
+<p>Each template has the same parts: fvet installed, the SDK and <code>pub get</code>, fvet&#39;s cache, <code>fvet run --all</code> (every command over one analysis) writing the reports the CI shows, and a baseline job run by hand. The reporters are described in <a href="../reporters/">Reporters</a>.</p>
+<h2 id="what-a-job-needs"><a class="anchor" href="#what-a-job-needs" aria-hidden="true">#</a>What a job needs</h2>
+<ul>
+<li><strong>fvet.</strong> fvet&#39;s releases are on kem-labs/fvet&#39;s GitHub Releases (release.md): <code>fvet_&lt;version&gt;_&lt;os&gt;_&lt;arch&gt;.tar.gz</code> for macOS and Linux on amd64 and arm64, with <code>checksums.txt</code> (no Windows build yet: run fvet on a Linux or macOS runner). The GitHub Action downloads the release its own tag names (<code>kem-labs/fvet@v1</code>: the newest 1.x), the other templates run the release&#39;s install script for the version in a CI variable, <code>FVET_VERSION</code>, which checks the archive&#39;s SHA-256.</li>
+<li><strong>The Dart or Flutter SDK, and <code>pub get</code>.</strong> fvet reads the package configuration (<code>.dart_tool/package_config.json</code>) and the SDK&#39;s libraries, as <code>dart analyze</code> does: set up the SDK the project uses (the templates use the <code>ghcr.io/cirruslabs/flutter</code> image, or <code>subosito/flutter-action</code> on GitHub; <code>dart:stable</code> and <code>dart pub get</code> for a Dart package) and run <code>pub get</code> before fvet. fvet finds the SDK of the <code>dart</code> on the <code>PATH</code> (or <code>--sdk-path</code>, <code>FVET_SDK</code>, an fvm pin, <code>FLUTTER_ROOT</code>, the Flutter <code>pub get</code> recorded).</li>
+</ul>
+<h2 id="the-cache"><a class="anchor" href="#the-cache" aria-hidden="true">#</a>The cache</h2>
+<p>fvet keeps what it computed per library in its cache folder (<code>--cache-dir</code>, <code>FVET_CACHE_DIR</code>; by default the user&#39;s cache folder, <code>~/.cache/fvet/v1</code> on Linux). Entries are keyed by the content of what they depend on (the files, the SDK, the options, fvet&#39;s version), so <strong>any older cache is valid</strong>: a stale entry is never read, only not used. A CI cache therefore needs no exact key: restore the newest cache there is (of the branch, else of the default branch, else any) and save a new one after the run.</p>
+<p>The templates put the cache in the project&#39;s <code>.fvet-cache</code> (GitLab and Bitbucket cache only paths inside the project; fvet skips hidden folders, so it is never analyzed) or outside it (GitHub: <code>$RUNNER_TEMP/fvet-cache</code>; Azure: <code>$(Pipeline.Workspace)/.fvet-cache</code>; Jenkins: a Docker volume kept on the agent).</p>
+<h2 id="several-reports-from-one-analysis"><a class="anchor" href="#several-reports-from-one-analysis" aria-hidden="true">#</a>Several reports from one analysis</h2>
+<p>One fvet run writes one report. The run whose exit code decides the job comes last, or its status is kept (<code>|| status=$?</code>).</p>
+<h2 id="failing-the-job"><a class="anchor" href="#failing-the-job" aria-hidden="true">#</a>Failing the job</h2>
+<p>fvet exits with 0 when nothing is fatal, 2 on fatal issues, 1 on an error, 64 on a usage error. What is fatal is the command&#39;s to decide: <code>analyze</code> fails on errors and warnings (<code>--fatal-style</code>, <code>--no-fatal-warnings</code>), <code>calculate-metrics</code> on <code>--fatal-level</code> (unset by default), the check commands on any issue (<code>--no-fatal-found</code>, or <code>--no-fatal-unused</code> for the three unused-code checks, turns it off), and <code>run</code> on any issue of any command (<code>--fatal-found</code>, default on; <code>--fatal-level</code> for analyze&#39;s). To report without failing, add <code>|| true</code> (or <code>allow_failure</code> on GitLab, <code>continueOnError</code> on Azure).</p>
+<h2 id="the-baseline"><a class="anchor" href="#the-baseline" aria-hidden="true">#</a>The baseline</h2>
+<p><code>fvet init baseline --all</code> records the issues the project has now in <code>fvet_baseline.json</code> files (one per folder with an <code>analysis_options.yaml</code>, see <a href="../commands/init-baseline/"><code>fvet init baseline</code></a>); once they are committed, every command reports only the issues that come after. Each template has a job run by hand that writes the files and keeps them as an artifact to commit. Later, <code>fvet init baseline --all --update</code> drops the issues fixed since and adds none.</p>
+<h2 id="the-github-action"><a class="anchor" href="#the-github-action" aria-hidden="true">#</a>The GitHub Action</h2>
+<p><code>action.yml</code> is a composite action: it installs fvet, restores the cache, runs a command, prints its issues as annotations, writes and uploads a SARIF report, saves the cache, and fails as the command&#39;s exit code says.</p>
+<pre class="lang-yaml"><code><span class="a">permissions</span>:
+  <span class="a">contents</span>: read
+  <span class="a">security-events</span>: write   <span class="c"># only for upload-sarif</span>
+<span class="a">steps</span>:
+  - <span class="a">uses</span>: actions/checkout@v6
+  - <span class="a">uses</span>: subosito/flutter-action@v2
+    <span class="a">with</span>: {channel: stable}
+  - <span class="a">run</span>: flutter pub get
+  - <span class="a">uses</span>: kem-labs/fvet@v1       <span class="c"># the newest 1.x; @v1.2.3 pins a version</span>
+    <span class="a">with</span>:
+      <span class="a">command</span>: run
+      <span class="a">args</span>: --all
+      <span class="a">upload-sarif</span>: <span class="s">&#39;true&#39;</span></code></pre>
+<div class="table"><table>
+<thead><tr><th>input</th><th>default</th><th></th></tr></thead>
+<tbody>
+<tr><td><code>version</code></td><td>the action&#39;s release</td><td>the fvet version, the <code>{version}</code> of <code>download-url</code>; each release publishes <code>action.yml</code> with its own version as the default, so <code>@v1.2.3</code> installs 1.2.3 and <code>@v1</code> the release <code>v1</code> points at</td></tr>
+<tr><td><code>download-url</code></td><td>kem-labs/fvet&#39;s releases</td><td>URL template of the release archive (<code>.tar.gz</code>, <code>.zip</code> or the executable), with <code>{version}</code>, <code>{os}</code> (<code>linux</code>, <code>darwin</code>) and <code>{arch}</code> (<code>amd64</code>, <code>arm64</code>): <code>https://github.com/kem-labs/fvet/releases/download/v{version}/fvet_{version}_{os}_{arch}.tar.gz</code></td></tr>
+<tr><td><code>checksums-url</code></td><td>the release&#39;s <code>checksums.txt</code></td><td>URL template of a file of <code>&lt;sha256&gt;  &lt;archive name&gt;</code> lines; the archive must be listed and match. Empty skips the check</td></tr>
+<tr><td><code>fvet-path</code></td><td></td><td>an fvet executable to use instead (built in an earlier step)</td></tr>
+<tr><td><code>command</code></td><td><code>analyze</code></td><td>any command: <code>analyze</code>, <code>calculate-metrics</code>, <code>check-*</code>, <code>run</code>, or another (<code>init baseline</code>, run with <code>args</code> and <code>paths</code> only)</td></tr>
+<tr><td><code>args</code></td><td></td><td>the command&#39;s options, as shell words (quotes group words; nothing is expanded)</td></tr>
+<tr><td><code>paths</code></td><td><code>.</code></td><td>the folders or files to analyze</td></tr>
+<tr><td><code>working-directory</code></td><td><code>.</code></td><td>the folder fvet runs in, relative to the workspace</td></tr>
+<tr><td><code>reporter</code></td><td><code>console</code></td><td><code>console</code> or <code>github</code> (the log), <code>json</code>, <code>codeclimate</code>, <code>gitlab</code>, <code>checkstyle</code>, <code>sonar</code>, <code>sarif</code>, <code>junit</code> (to <code>output</code>), <code>html</code> (to the <code>output</code> folder)</td></tr>
+<tr><td><code>output</code></td><td><code>fvet-report.&lt;ext&gt;</code></td><td>the report&#39;s file (folder for html), relative to <code>working-directory</code></td></tr>
+<tr><td><code>fail-level</code></td><td></td><td>empty: the command&#39;s exit code decides; <code>none</code>: issues never fail the step; analyze <code>error</code>, <code>warning</code> or <code>style</code> (the lowest severity that fails); calculate-metrics <code>near</code>, <code>high</code> or <code>very-high</code>; run <code>error</code>, <code>warning</code> or <code>style</code> (analyze&#39;s; the other commands fail on any issue unless <code>none</code>)</td></tr>
+<tr><td><code>annotations</code></td><td><code>true</code></td><td>for analyze, calculate-metrics, the check commands and run, also print the issues as workflow commands (<code>--reporter=github</code>), which GitHub shows on the pull request&#39;s lines</td></tr>
+<tr><td><code>sarif-file</code></td><td></td><td>also write a SARIF report there</td></tr>
+<tr><td><code>upload-sarif</code></td><td><code>false</code></td><td>upload a SARIF report to code scanning (<code>github/codeql-action/upload-sarif</code>; needs <code>security-events: write</code>, and GitHub Advanced Security on a private repository)</td></tr>
+<tr><td><code>category</code></td><td><code>fvet/&lt;command&gt;/&lt;working-directory&gt;</code></td><td>the code scanning category: two uploads of the same category replace each other&#39;s alerts; <code>run</code>&#39;s report has one per command, <code>&lt;category&gt;/&lt;command&gt;</code></td></tr>
+<tr><td><code>cache</code></td><td><code>true</code></td><td>restore and save fvet&#39;s cache (<code>actions/cache</code>)</td></tr>
+<tr><td><code>cache-key</code></td><td></td><td>extra text in the cache key, to keep jobs&#39; caches apart</td></tr>
+</tbody></table></div>
+<p>Outputs: <code>exit-code</code>, <code>report</code>, <code>sarif</code>, <code>fvet-path</code>.</p>
+<p>How it behaves:</p>
+<ul>
+<li><strong>Install.</strong> <code>install.sh</code> fills the URL template, downloads the archive (and checks it against <code>checksums-url</code>), and installs <code>fvet</code> in the runner&#39;s tool cache (<code>$RUNNER_TOOL_CACHE/fvet/&lt;version&gt;/&lt;os&gt;-&lt;arch&gt;</code>), where a self-hosted runner finds it the next time without downloading.</li>
+<li><strong>Cache.</strong> <code>actions/cache/restore</code> then <code>actions/cache/save</code> (saved even when fvet found issues, which a plain <code>actions/cache</code> would not do), of <code>$RUNNER_TEMP/fvet-cache</code>. The key has the runner&#39;s system and architecture, the version, <code>cache-key</code>, the hash of the <code>pubspec.lock</code> files, and the run, job and command, so each run saves a new entry; the restore keys fall back to the newest of the same lock files, then of the same version.</li>
+<li><strong>Run.</strong> <code>run.sh</code> runs the command with <code>args</code>, the <code>fail-level</code>&#39;s options, the reporter and <code>paths</code>; then the annotations, and the SARIF report when asked for, each one more run that the cache makes cheap. It always lets the following steps run (cache, upload) and a last step fails the job when the exit code is an error, or 2 unless <code>fail-level</code> is <code>none</code>.</li>
+<li>GitHub shows at most 10 error, 10 warning and 10 notice annotations a step (50 a job): the rest are in the log, and code scanning has them all.</li>
+<li><strong>Code scanning.</strong> GitHub reads a SARIF URI as relative to the repository&#39;s root, and fvet&#39;s are relative to its root folder: when that is a subfolder (a package of a monorepo), the uploaded copy gets the subfolder in front of each URI (<code>sarif_relative.py</code>, which needs <code>python3</code>, on every GitHub-hosted runner). fvet&#39;s fingerprints (<code>primaryLocationLineHash</code>) keep an alert when its code moves. Each command and folder has its own category, so the uploads of several jobs or steps do not replace each other: <code>run</code>&#39;s report has a run per command with its own category (GitHub rejects a file whose runs share one), which the action makes <code>&lt;category&gt;/&lt;command&gt;</code>.</li>
+<li>Adopt a baseline first on a large project, so that the report has only new issues.</li>
+<li><strong>Versions</strong>: the action and the templates pin other actions by major version; a workflow that wants commit SHAs can pin them in its copy, and fvet&#39;s own action by a SHA too.</li>
+</ul>
+<p>The templates other than GitHub&#39;s install fvet with the release&#39;s own <code>install.sh</code>, pinned to <code>FVET_VERSION</code>; that script was run against a local stand-in of the releases (the latest release through the <code>releases/latest/download</code> redirect, a given version, a corrupt archive, no release, Linux through a stand-in <code>uname</code>, wget in place of curl). Running the action and the templates on real runners waits for the first release.</p>
+<h2 id="templates"><a class="anchor" href="#templates" aria-hidden="true">#</a>Templates</h2>
+<p>Copy the template of your CI system into your repository and adjust it: each runs <code>fvet run --all</code> with the reports the CI shows, keeps fvet&#39;s cache, and has a baseline job run by hand.</p>
+<h3 id="github-actions-yml"><a class="anchor" href="#github-actions-yml" aria-hidden="true">#</a>github-actions.yml</h3>
+<p>GitHub Actions: copy it to <code>.github/workflows/fvet.yml</code>.</p>
+<pre class="lang-yaml"><code><span class="c"># fvet on GitHub Actions (docs/ci.md): every command&#39;s issues as annotations</span>
+<span class="c"># on pull requests and in code scanning, a JUnit report, fvet&#39;s cache, and a</span>
+<span class="c"># baseline job.</span>
+<span class="c">#</span>
+<span class="c"># Copy to .github/workflows/fvet.yml. kem-labs/fvet@v1 installs the newest</span>
+<span class="c"># fvet 1.x; kem-labs/fvet@v1.2.3 pins a version.</span>
+<span class="c"># For a Dart package, use dart-lang/setup-dart@v1 and `dart pub get`.</span>
+<span class="a">name</span>: fvet
+
+<span class="a">on</span>:
+  <span class="a">push</span>:
+    <span class="a">branches</span>: [main]
+  <span class="a">pull_request</span>:
+  <span class="a">workflow_dispatch</span>:
+    <span class="a">inputs</span>:
+      <span class="a">baseline</span>:
+        <span class="a">description</span>: Write fvet&#39;s baseline files (fvet_baseline.json) as an artifact to commit
+        <span class="a">type</span>: boolean
+        <span class="a">default</span>: <span class="k">false</span>
+
+<span class="a">permissions</span>:
+  <span class="a">contents</span>: read
+
+<span class="a">concurrency</span>:
+  <span class="a">group</span>: fvet-${{ github.ref }}
+  <span class="a">cancel-in-progress</span>: <span class="k">true</span>
+
+<span class="a">jobs</span>:
+  <span class="a">fvet</span>:
+    <span class="a">if</span>: ${{ !inputs.baseline }}
+    <span class="a">runs-on</span>: ubuntu-latest
+    <span class="a">permissions</span>:
+      <span class="a">contents</span>: read
+      <span class="a">security-events</span>: write <span class="c"># the code scanning upload</span>
+    <span class="a">steps</span>:
+      - <span class="a">uses</span>: actions/checkout@v6
+      - <span class="a">uses</span>: subosito/flutter-action@v2
+        <span class="a">with</span>:
+          <span class="a">channel</span>: stable
+          <span class="a">cache</span>: <span class="k">true</span>
+      - <span class="a">run</span>: flutter pub get
+
+      <span class="c"># Every command over one analysis: the issues as annotations on the</span>
+      <span class="c"># pull request&#39;s lines, the JUnit report as an artifact, the SARIF</span>
+      <span class="c"># report to code scanning (a category per command). Fails on any issue</span>
+      <span class="c"># (run&#39;s --fatal-found); fail-level: warning would let analyze&#39;s style</span>
+      <span class="c"># issues pass.</span>
+      - <span class="a">uses</span>: kem-labs/fvet@v1
+        <span class="a">with</span>:
+          <span class="a">command</span>: run
+          <span class="a">args</span>: --all
+          <span class="a">reporter</span>: junit
+          <span class="a">output</span>: fvet-junit.xml
+          <span class="a">upload-sarif</span>: <span class="s">&#39;true&#39;</span>
+
+      - <span class="a">if</span>: ${{ !cancelled() }}
+        <span class="a">uses</span>: actions/upload-artifact@v7
+        <span class="a">with</span>:
+          <span class="a">name</span>: fvet-junit
+          <span class="a">path</span>: fvet-junit.xml
+
+  <span class="c"># Run by hand (Actions &gt; fvet &gt; Run workflow, baseline checked): records the</span>
+  <span class="c"># issues the project has now, so that every command reports only new ones</span>
+  <span class="c"># once the files are committed.</span>
+  <span class="a">baseline</span>:
+    <span class="a">if</span>: ${{ inputs.baseline }}
+    <span class="a">runs-on</span>: ubuntu-latest
+    <span class="a">steps</span>:
+      - <span class="a">uses</span>: actions/checkout@v6
+      - <span class="a">uses</span>: subosito/flutter-action@v2
+        <span class="a">with</span>:
+          <span class="a">channel</span>: stable
+          <span class="a">cache</span>: <span class="k">true</span>
+      - <span class="a">run</span>: flutter pub get
+      - <span class="a">uses</span>: kem-labs/fvet@v1
+        <span class="a">with</span>:
+          <span class="a">command</span>: init baseline
+          <span class="a">args</span>: --all
+      - <span class="a">uses</span>: actions/upload-artifact@v7
+        <span class="a">with</span>:
+          <span class="a">name</span>: fvet-baseline
+          <span class="a">path</span>: <span class="s">&#39;**/fvet_baseline.json&#39;</span></code></pre>
+<h3 id="gitlab-ci-yml"><a class="anchor" href="#gitlab-ci-yml" aria-hidden="true">#</a>gitlab-ci.yml</h3>
+<p>GitLab CI/CD: add it to <code>.gitlab-ci.yml</code>.</p>
+<pre class="lang-yaml"><code><span class="c"># fvet on GitLab CI/CD (docs/ci.md): the code quality report (merge request</span>
+<span class="c"># widget and diff annotations), the JUnit report (the pipeline&#39;s Tests tab</span>
+<span class="c"># and the merge request&#39;s test summary), fvet&#39;s cache, and a baseline job.</span>
+<span class="c">#</span>
+<span class="c"># Add to .gitlab-ci.yml. Set the CI/CD variable FVET_VERSION (the fvet</span>
+<span class="c"># version, for example 1.0.0), and add .fvet-cache/ to .gitignore.</span>
+<span class="c"># For a Dart package, use the image dart:stable and `dart pub get`.</span>
+
+<span class="a">.fvet</span>:
+  <span class="a">image</span>: ghcr.io/cirruslabs/flutter:stable
+  <span class="a">variables</span>:
+    <span class="c"># Inside the project, as GitLab caches only paths there; fvet skips</span>
+    <span class="c"># hidden folders.</span>
+    <span class="a">FVET_CACHE_DIR</span>: $CI_PROJECT_DIR/.fvet-cache
+  <span class="a">cache</span>:
+    <span class="c"># fvet&#39;s cache is keyed by file content: an older cache is always valid,</span>
+    <span class="c"># so one cache per branch, falling back to the default branch&#39;s.</span>
+    <span class="a">key</span>: fvet-$CI_COMMIT_REF_SLUG
+    <span class="a">fallback_keys</span>:
+      - fvet-$CI_DEFAULT_BRANCH
+    <span class="a">paths</span>:
+      - .fvet-cache/
+    <span class="a">when</span>: always
+  <span class="a">before_script</span>:
+    - mkdir -p &#34;$HOME/.local/bin&#34; &amp;&amp; export PATH=&#34;$HOME/.local/bin:$PATH&#34;
+    - <span class="s">&#39;curl -fsSL &#34;https://raw.githubusercontent.com/kem-labs/fvet/v$FVET_VERSION/install.sh&#34; | sh -s -- --version &#34;$FVET_VERSION&#34; --dir &#34;$HOME/.local/bin&#34;&#39;</span>
+    - fvet --version
+    - flutter pub get
+
+<span class="a">fvet</span>:
+  <span class="a">extends</span>: .fvet
+  <span class="a">stage</span>: test
+  <span class="a">rules</span>:
+    - <span class="a">if</span>: $CI_PIPELINE_SOURCE == &#34;merge_request_event&#34;
+    - <span class="a">if</span>: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+  <span class="a">script</span>:
+    <span class="c"># Every command over one analysis; its exit code is the job&#39;s (2: issues</span>
+    <span class="c"># found). The second run reads the cache the first filled.</span>
+    - status=0
+    - fvet run --all --reporter=gitlab --output-to=gl-code-quality-report.json . || status=$?
+    - fvet run --all --reporter=junit --output-to=fvet-junit.xml . &gt; /dev/null || true
+    - exit $status
+  <span class="a">artifacts</span>:
+    <span class="a">when</span>: always
+    <span class="a">reports</span>:
+      <span class="a">codequality</span>: gl-code-quality-report.json
+      <span class="a">junit</span>: fvet-junit.xml
+
+<span class="c"># Run by hand from the pipeline page: records the issues the project has</span>
+<span class="c"># now; commit the fvet_baseline.json files it leaves as artifacts.</span>
+<span class="a">fvet-baseline</span>:
+  <span class="a">extends</span>: .fvet
+  <span class="a">stage</span>: test
+  <span class="a">rules</span>:
+    - <span class="a">when</span>: manual
+      <span class="a">allow_failure</span>: <span class="k">true</span>
+  <span class="a">script</span>:
+    - fvet init baseline --all .
+  <span class="a">artifacts</span>:
+    <span class="a">paths</span>:
+      - <span class="s">&#39;**/fvet_baseline.json&#39;</span></code></pre>
+<h3 id="bitbucket-pipelines-yml"><a class="anchor" href="#bitbucket-pipelines-yml" aria-hidden="true">#</a>bitbucket-pipelines.yml</h3>
+<p>Bitbucket Pipelines: copy it to <code>bitbucket-pipelines.yml</code>, or merge it in.</p>
+<pre class="lang-yaml"><code><span class="c"># fvet on Bitbucket Pipelines (docs/ci.md): the JUnit report in the</span>
+<span class="c"># pipeline&#39;s Tests tab (Bitbucket reads test-results/), fvet&#39;s cache, and a</span>
+<span class="c"># baseline pipeline.</span>
+<span class="c">#</span>
+<span class="c"># Copy to bitbucket-pipelines.yml (or merge it in). Set the repository</span>
+<span class="c"># variable FVET_VERSION (the fvet version, for example 1.0.0), and add</span>
+<span class="c"># .fvet-cache/ to .gitignore.</span>
+<span class="c"># For a Dart package, use the image dart:stable and `dart pub get`.</span>
+
+<span class="a">image</span>: ghcr.io/cirruslabs/flutter:stable
+
+<span class="a">definitions</span>:
+  <span class="a">caches</span>:
+    <span class="c"># fvet&#39;s cache is keyed by file content: an older cache is always valid.</span>
+    <span class="c"># Bitbucket keeps a cache until its key files change or a week passes.</span>
+    <span class="a">fvet</span>:
+      <span class="a">key</span>:
+        <span class="a">files</span>:
+          - pubspec.lock
+      <span class="a">path</span>: .fvet-cache
+
+<span class="a">pipelines</span>:
+  <span class="a">default</span>:
+    - <span class="a">step</span>:
+        <span class="a">name</span>: fvet
+        <span class="a">caches</span>:
+          - fvet
+        <span class="a">script</span>:
+          - &amp;setup |
+            export FVET_CACHE_DIR=&#34;$BITBUCKET_CLONE_DIR/.fvet-cache&#34;
+            mkdir -p &#34;$HOME/.local/bin&#34; &amp;&amp; export PATH=&#34;$HOME/.local/bin:$PATH&#34;
+            curl -fsSL &#34;https://raw.githubusercontent.com/kem-labs/fvet/v$FVET_VERSION/install.sh&#34; | sh -s -- --version &#34;$FVET_VERSION&#34; --dir &#34;$HOME/.local/bin&#34;
+            fvet --version
+            flutter pub get
+          <span class="c"># Every command over one analysis: the JUnit report for the Tests</span>
+          <span class="c"># tab, then the console report, whose exit code is the step&#39;s (the</span>
+          <span class="c"># second run reads the cache the first filled).</span>
+          - mkdir -p test-results &amp;&amp; fvet run --all --reporter=junit --output-to=test-results/fvet.xml . &gt; /dev/null || true
+          - fvet run --all .
+
+  <span class="a">custom</span>:
+    <span class="c"># Run by hand (Pipelines &gt; Run pipeline &gt; fvet-baseline): records the</span>
+    <span class="c"># issues the project has now; commit the fvet_baseline.json files it</span>
+    <span class="c"># leaves as artifacts.</span>
+    <span class="a">fvet-baseline</span>:
+      - <span class="a">step</span>:
+          <span class="a">name</span>: fvet baseline
+          <span class="a">caches</span>:
+            - fvet
+          <span class="a">script</span>:
+            - *setup
+            - fvet init baseline --all .
+          <span class="a">artifacts</span>:
+            - <span class="s">&#39;**/fvet_baseline.json&#39;</span></code></pre>
+<h3 id="azure-pipelines-yml"><a class="anchor" href="#azure-pipelines-yml" aria-hidden="true">#</a>azure-pipelines.yml</h3>
+<p>Azure Pipelines: copy it to <code>azure-pipelines.yml</code>, or merge it in.</p>
+<pre class="lang-yaml"><code><span class="c"># fvet on Azure Pipelines (docs/ci.md): the JUnit report in the run&#39;s Tests</span>
+<span class="c"># tab, the SARIF report as the CodeAnalysisLogs artifact (which the SARIF SAST</span>
+<span class="c"># Scans Tab extension shows), fvet&#39;s cache, and a baseline stage.</span>
+<span class="c">#</span>
+<span class="c"># Copy to azure-pipelines.yml (or merge it in). Set the pipeline variable</span>
+<span class="c"># FVET_VERSION (the fvet version, for example 1.0.0). Queue a run with the</span>
+<span class="c"># parameter baseline checked to write the baseline files.</span>
+<span class="c"># For a Dart package, use the image dart:stable and `dart pub get`.</span>
+
+<span class="a">trigger</span>:
+  <span class="a">branches</span>:
+    <span class="a">include</span>: [main]
+<span class="a">pr</span>:
+  <span class="a">branches</span>:
+    <span class="a">include</span>: [&#39;*&#39;]
+
+<span class="a">parameters</span>:
+  - <span class="a">name</span>: baseline
+    <span class="a">displayName</span>: Write fvet&#39;s baseline files (fvet_baseline.json) as an artifact to commit
+    <span class="a">type</span>: boolean
+    <span class="a">default</span>: <span class="k">false</span>
+
+<span class="a">variables</span>:
+  <span class="a">FVET_CACHE_DIR</span>: $(Pipeline.Workspace)/.fvet-cache
+
+<span class="a">pool</span>:
+  <span class="a">vmImage</span>: ubuntu-latest
+
+<span class="a">container</span>: ghcr.io/cirruslabs/flutter:stable
+
+<span class="a">steps</span>:
+  <span class="c"># fvet&#39;s cache is keyed by file content: an older cache is always valid, so</span>
+  <span class="c"># the newest one of the same lock file is restored, else any.</span>
+  - <span class="a">task</span>: Cache@2
+    <span class="a">displayName</span>: fvet cache
+    <span class="a">inputs</span>:
+      <span class="a">key</span>: <span class="s">&#39;fvet | &#34;$(Agent.OS)&#34; | &#34;$(Build.SourceBranchName)&#34; | pubspec.lock&#39;</span>
+      <span class="a">restoreKeys</span>: |
+        fvet | &#34;$(Agent.OS)&#34; | &#34;$(Build.SourceBranchName)&#34;
+        fvet | &#34;$(Agent.OS)&#34;
+      <span class="a">path</span>: $(FVET_CACHE_DIR)
+
+  - <span class="a">script</span>: |
+      set -e
+      mkdir -p &#34;$HOME/.local/bin&#34;
+      curl -fsSL &#34;https://raw.githubusercontent.com/kem-labs/fvet/v$FVET_VERSION/install.sh&#34; | sh -s -- --version &#34;$FVET_VERSION&#34; --dir &#34;$HOME/.local/bin&#34;
+      echo &#34;##vso[task.prependpath]$HOME/.local/bin&#34;
+      <span class="s">&#34;$HOME/.local/bin/fvet&#34; --version</span>
+      flutter pub get
+    <span class="a">displayName</span>: install fvet
+    <span class="a">env</span>:
+      <span class="a">FVET_VERSION</span>: $(FVET_VERSION)
+
+  - ${{ if not(parameters.baseline) }}:
+      <span class="c"># Every command over one analysis: the SARIF and JUnit reports (the</span>
+      <span class="c"># second run reads the cache the first filled), then the console</span>
+      <span class="c"># report, whose exit code is the step&#39;s (2: issues found).</span>
+      - <span class="a">script</span>: |
+          mkdir -p &#34;$(Build.ArtifactStagingDirectory)/CodeAnalysisLogs&#34;
+          fvet run --all --reporter=sarif --output-to=&#34;$(Build.ArtifactStagingDirectory)/CodeAnalysisLogs/fvet.sarif&#34; . &gt; /dev/null || true
+          fvet run --all --reporter=junit --output-to=fvet-junit.xml . &gt; /dev/null || true
+          fvet run --all .
+        <span class="a">displayName</span>: fvet run --all
+
+      - <span class="a">task</span>: PublishTestResults@2
+        <span class="a">condition</span>: succeededOrFailed()
+        <span class="a">inputs</span>:
+          <span class="a">testResultsFormat</span>: JUnit
+          <span class="a">testResultsFiles</span>: fvet-junit.xml
+          <span class="a">testRunTitle</span>: fvet
+
+      - <span class="a">task</span>: PublishBuildArtifacts@1
+        <span class="a">condition</span>: succeededOrFailed()
+        <span class="a">inputs</span>:
+          <span class="a">PathtoPublish</span>: $(Build.ArtifactStagingDirectory)/CodeAnalysisLogs
+          <span class="a">ArtifactName</span>: CodeAnalysisLogs
+
+  - ${{ if parameters.baseline }}:
+      <span class="c"># Records the issues the project has now; commit the files.</span>
+      - <span class="a">script</span>: |
+          fvet init baseline --all .
+          mkdir -p &#34;$(Build.ArtifactStagingDirectory)/baseline&#34;
+          find . -name fvet_baseline.json -not -path &#39;./.git/*&#39; -exec cp --parents {} &#34;$(Build.ArtifactStagingDirectory)/baseline&#34; \;
+        <span class="a">displayName</span>: fvet init baseline --all
+
+      - <span class="a">task</span>: PublishBuildArtifacts@1
+        <span class="a">inputs</span>:
+          <span class="a">PathtoPublish</span>: $(Build.ArtifactStagingDirectory)/baseline
+          <span class="a">ArtifactName</span>: fvet-baseline</code></pre>
+<h3 id="jenkinsfile"><a class="anchor" href="#jenkinsfile" aria-hidden="true">#</a>Jenkinsfile</h3>
+<p>Jenkins: a declarative pipeline for a Docker agent.</p>
+<pre class="lang-groovy"><code>// fvet on Jenkins (docs/ci.md): the JUnit report in the build&#39;s test results
+// (junit step), the issues in the Warnings Next Generation plugin from the
+// SARIF report (recordIssues), fvet&#39;s cache on the agent, and a baseline run.
+//
+// A declarative pipeline for a Docker agent. Set FVET_VERSION (the fvet
+// version, for example 1.0.0) as a global environment variable, or below.
+// Build with the parameter BASELINE checked to write the baseline files.
+// For a Dart package, use the image dart:stable and `dart pub get`.
+pipeline {
+  agent {
+    docker {
+      image &#39;ghcr.io/cirruslabs/flutter:stable&#39;
+      // fvet&#39;s cache outside the workspace, kept on the agent between builds
+      // (fvet&#39;s cache is keyed by file content: an older one is always valid).
+      args &#39;-v fvet-cache:/fvet-cache&#39;
+    }
+  }
+  parameters {
+    booleanParam(name: &#39;BASELINE&#39;, defaultValue: false, description: &#34;Write fvet&#39;s baseline files (fvet_baseline.json) as artifacts to commit&#34;)
+  }
+  environment {
+    FVET_CACHE_DIR = &#39;/fvet-cache&#39;
+  }
+  stages {
+    stage(&#39;install&#39;) {
+      steps {
+        // fvet in the workspace&#39;s .fvet-bin (a hidden folder, which fvet skips).
+        sh &#39;&#39;&#39;
+          mkdir -p .fvet-bin
+          curl -fsSL &#34;https://raw.githubusercontent.com/kem-labs/fvet/v$FVET_VERSION/install.sh&#34; | sh -s -- --version &#34;$FVET_VERSION&#34; --dir .fvet-bin
+          .fvet-bin/fvet --version
+          flutter pub get
+        &#39;&#39;&#39;
+      }
+    }
+    stage(&#39;fvet&#39;) {
+      when { expression { !params.BASELINE } }
+      steps {
+        // Every command over one analysis: the JUnit and SARIF reports (the
+        // second run reads the cache the first filled), then the console
+        // report, whose exit code is the stage&#39;s (2: issues found).
+        sh &#39;&#39;&#39;
+          .fvet-bin/fvet run --all --reporter=junit --output-to=fvet-junit.xml . &gt; /dev/null || true
+          .fvet-bin/fvet run --all --reporter=sarif --output-to=fvet.sarif . &gt; /dev/null || true
+          .fvet-bin/fvet run --all .
+        &#39;&#39;&#39;
+      }
+      post {
+        always {
+          junit testResults: &#39;fvet-junit.xml&#39;, allowEmptyResults: true
+          recordIssues tools: [sarif(pattern: &#39;fvet.sarif&#39;, id: &#39;fvet&#39;, name: &#39;fvet&#39;)]
+        }
+      }
+    }
+    stage(&#39;baseline&#39;) {
+      when { expression { params.BASELINE } }
+      steps {
+        // Records the issues the project has now; commit the files.
+        sh &#39;.fvet-bin/fvet init baseline --all .&#39;
+        archiveArtifacts artifacts: &#39;**/fvet_baseline.json&#39;
+      }
+    }
+  }
+}</code></pre>
+
+</article>
+</main>
+</div>
+<footer><span>fvet 1.0.0 · free for personal and commercial use · closed source</span><span><a href="../feedback/">Feedback</a> · <a href="https://github.com/kem-labs/fvet/issues">Issues</a> · <a href="https://github.com/kem-labs/fvet/releases">Releases</a></span></footer>
+<script src="../search-index.js" defer></script>
+<script src="../assets/site.js" defer></script>
+</body>
+</html>

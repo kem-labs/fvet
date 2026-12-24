@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en" data-root="../../">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>provide-input-field-label · fvet</title>
+<meta name="description" content="Reports a text field that has no label a screen reader can announce: the hint or placeholder text disappears once the user types, and isn&#39;t read as the field&#39;s name.">
+<link rel="canonical" href="https://kem-labs.github.io/fvet/rules/provide-input-field-label/">
+<link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/site.css">
+<script>try{var t=localStorage.getItem("fvet-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the content</a>
+<header class="top">
+<button class="menu" aria-label="Menu" aria-expanded="false"></button>
+<a class="brand" href="../../"><svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="var(--brand)"/><path d="M9 16.5l4.5 4.5L23 11.5" fill="none" stroke="var(--brand-fg)" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>fvet</span></a>
+<nav class="main" aria-label="Sections"><a href="../../rules/">Rules</a><a href="../../metrics/">Metrics</a><a href="../../commands/">Commands</a><a href="../../configuration/">Configuration</a><a href="../../ci/">CI</a></nav>
+<div class="search" role="search"><input type="search" id="q" placeholder="Search" aria-label="Search the documentation" autocomplete="off" spellcheck="false"><kbd>/</kbd><div class="results" id="results" role="listbox" hidden></div></div>
+<a class="gh" href="https://github.com/kem-labs/fvet" aria-label="fvet on GitHub" title="fvet on GitHub"><svg viewBox="0 0 16 16" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></a>
+<button class="theme" aria-label="Switch between light and dark" title="Light or dark"></button>
+</header>
+<div class="page">
+<nav class="side" aria-label="Documentation"><h2>Get started</h2><ul><li><a href="../../">Overview</a></li><li><a href="../../install/">Install</a></li><li><a href="../../quick-start/">Quick start</a></li></ul><h2>Guides</h2><ul><li><a href="../../configuration/">Configuration</a></li><li><a href="../../presets/">Presets</a></li><li><a href="../../baselines/">Baselines</a></li><li><a href="../../reporters/">Reporters</a></li><li><a href="../../ci/">CI</a></li><li><a href="../../custom-rules/">Custom rules</a></li></ul><h2>Reference</h2><ul><li><a href="../../rules/" aria-current="page">Rules</a></li><li><a href="../../metrics/">Metrics</a></li><li><a href="../../commands/">Commands</a></li></ul><h2>Help</h2><ul><li><a href="../../feedback/">Feedback</a></li></ul></nav>
+<main id="main">
+<article>
+<p class="crumbs"><a href="../../rules/">Rules</a> / <a href="../../rules/#flutter">flutter</a></p><h1 class="rule-id">provide-input-field-label</h1><dl class="facts"><div><dt>Category</dt><dd><a href="../../rules/#flutter">flutter</a></dd></div><div><dt>Severity</dt><dd><span class="sev sev-warning">warning</span></dd></div><div><dt>Fix</dt><dd>no</dd></div><div><dt>In <code>recommended</code></dt><dd>no</dd></div><div><dt>Tags</dt><dd><a class="tag" href="../../presets/#correctness">correctness</a> <a class="tag" href="../../presets/#accessibility">accessibility</a></dd></div><div><dt>Effort</dt><dd>2 min</dd></div><div><dt>Since</dt><dd>fvet 1.0.0</dd></div></dl><p>Reports a text field that has no label a screen reader can announce: the hint or placeholder text disappears once the user types, and isn&#39;t read as the field&#39;s name.</p>
+<p>The fields are widgets whose class is named <code>TextField</code>, <code>TextFormField</code> or <code>CupertinoTextField</code>, from any library (Flutter&#39;s, <code>material_ui</code>&#39;s and <code>cupertino_ui</code>&#39;s, or one&#39;s own), with any constructor and through a type alias too; a subclass is not checked.</p>
+<ul>
+<li>A <code>TextField</code> or <code>TextFormField</code> whose <code>decoration</code> argument creates an object (an <code>InputDecoration</code>, any constructor) without a <code>labelText</code> or <code>label</code> argument is reported at that creation. A label with any value, <code>null</code> too, is enough.</li>
+<li>When the decoration is any other expression (a variable, a call such as <code>copyWith</code>, a conditional, <code>null</code>), the field is not checked.</li>
+<li>A field with no <code>decoration</code>, and every <code>CupertinoTextField</code>, is reported at its class name.</li>
+</ul>
+<p>A field inside a widget whose class is named <code>Semantics</code> or <code>ExcludeSemantics</code>, at any depth, is not reported: the semantics label covers it, or the field is left out of the semantics tree. The class is known by its name, from any library and through a type alias too; <code>MergeSemantics</code>, <code>BlockSemantics</code> and subclasses don&#39;t count.</p>
+<p>Which fields are checked follows the same walk through widget declarations as <a href="../../rules/provide-icon-semantic-label/">provide-icon-semantic-label</a>, with these two widgets as the wrappers:</p>
+<ul>
+<li>only what the walk of a function, method or getter declared to return widgets reaches is checked, as for <a href="../../rules/prefer-icon-button-tooltip/">prefer-icon-button-tooltip</a>: a closure that doesn&#39;t return widgets, or a widget assigned to a local variable directly in the declaration&#39;s body, is skipped;</li>
+<li>a field kept in a local variable is not reported when the declaration wraps the variable later (<code>return Semantics(child: field)</code>, <code>final g = field; return Semantics(child: g)</code>); a field assigned to a class field is not followed;</li>
+<li>of the issues in one local variable&#39;s initializer, or in the assignments to one local variable, only the last is reported (<code>final fields = [TextField(), TextField()]</code> gives one issue), one for each block inside them.</li>
+</ul>
+<p>In a local function that returns a widget inside another widget declaration, a field is reported once.</p>
+<h2 id="examples"><a class="anchor" href="#examples" aria-hidden="true">#</a>Examples</h2><figure class="example bad"><figcaption>Reported</figcaption><pre class="lang-dart"><code>  Widget build(BuildContext context) {
+    <span class="k">const</span> labelled = InputDecoration(labelText: <span class="s">&#39;Name&#39;</span>);
+    <span class="k">return</span> Column(
+      children: [
+        <span class="c">// No decoration: reported at the class name.</span>
+<span class="hit">        <mark title="Provide a label to input fields. Try passing &#39;labelText&#39; or &#39;label&#39; or wrapping this widget in &#39;Semantics&#39;.">TextField</mark>(controller: controller),</span>
+<span class="hit">        <mark title="Provide a label to input fields. Try passing &#39;labelText&#39; or &#39;label&#39; or wrapping this widget in &#39;Semantics&#39;.">TextFormField</mark>(),</span>
+<span class="hit">        <mark title="Provide a label to input fields. Try passing &#39;labelText&#39; or &#39;label&#39; or wrapping this widget in &#39;Semantics&#39;.">TextField</mark>.<span class="k">new</span>(),</span>
+<span class="hit">        <mark title="Provide a label to input fields. Try passing &#39;labelText&#39; or &#39;label&#39; or wrapping this widget in &#39;Semantics&#39;.">m.TextField</mark>(),</span>
+<span class="hit">        <mark title="Provide a label to input fields. Try passing &#39;labelText&#39; or &#39;label&#39; or wrapping this widget in &#39;Semantics&#39;.">Field</mark>(),</span>
+        <span class="c">// A decoration created without labelText or label: reported there.</span>
+<span class="hit">        TextField(decoration: <mark title="Provide a label to input fields. Try passing &#39;labelText&#39; or &#39;label&#39; or wrapping this widget in &#39;Semantics&#39;.">InputDecoration(hintText: </mark><mark title="Provide a label to input fields. Try passing &#39;labelText&#39; or &#39;label&#39; or wrapping this widget in &#39;Semantics&#39;."><span class="s">&#39;Name&#39;</span></mark><mark title="Provide a label to input fields. Try passing &#39;labelText&#39; or &#39;label&#39; or wrapping this widget in &#39;Semantics&#39;.">)</mark>),</span></code></pre><ul class="messages"><li>Provide a label to input fields. Try passing &#39;labelText&#39; or &#39;label&#39; or wrapping this widget in &#39;Semantics&#39;.</li></ul></figure><figure class="example good"><figcaption>Not reported</figcaption><pre class="lang-dart"><code><span class="c">// Closures with a block body that return widgets are not looked into;</span>
+<span class="c">// other closures are, their return statements included.</span>
+Widget nonWidgetClosure() {
+  <span class="k">final</span> w = TextField();
+  print(() {
+    <span class="k">final</span> s = ExcludeSemantics(child: w);
+    <span class="k">return</span> <span class="n">1</span>;
+  });
+  <span class="k">return</span> w;
+}</code></pre></figure><h2 id="configuration"><a class="anchor" href="#configuration" aria-hidden="true">#</a>Configuration</h2><p>Enable it in the <code>fvet:</code> section of <code>analysis_options.yaml</code>:</p><pre class="lang-yaml"><code><span class="a">fvet</span>:
+  <span class="a">rules</span>:
+    - provide-input-field-label</code></pre>
+<p>To ignore an issue: <code>// ignore: provide-input-field-label</code> on the line or the line before, or <code>// ignore_for_file: provide-input-field-label</code> in the file (<a href="../../configuration/#ignore-comments">ignore comments</a>). Run only this rule with <code>fvet analyze --only-rules=provide-input-field-label .</code></p>
+</article>
+</main>
+</div>
+<footer><span>fvet 1.0.0 · free for personal and commercial use · closed source</span><span><a href="../../feedback/">Feedback</a> · <a href="https://github.com/kem-labs/fvet/issues">Issues</a> · <a href="https://github.com/kem-labs/fvet/releases">Releases</a></span></footer>
+<script src="../../search-index.js" defer></script>
+<script src="../../assets/site.js" defer></script>
+</body>
+</html>

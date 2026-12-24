@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en" data-root="../../">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>avoid-deprecated-usage · fvet</title>
+<meta name="description" content="Reports code that uses a declaration marked with @Deprecated or @deprecated.">
+<link rel="canonical" href="https://kem-labs.github.io/fvet/rules/avoid-deprecated-usage/">
+<link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/site.css">
+<script>try{var t=localStorage.getItem("fvet-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the content</a>
+<header class="top">
+<button class="menu" aria-label="Menu" aria-expanded="false"></button>
+<a class="brand" href="../../"><svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="var(--brand)"/><path d="M9 16.5l4.5 4.5L23 11.5" fill="none" stroke="var(--brand-fg)" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>fvet</span></a>
+<nav class="main" aria-label="Sections"><a href="../../rules/">Rules</a><a href="../../metrics/">Metrics</a><a href="../../commands/">Commands</a><a href="../../configuration/">Configuration</a><a href="../../ci/">CI</a></nav>
+<div class="search" role="search"><input type="search" id="q" placeholder="Search" aria-label="Search the documentation" autocomplete="off" spellcheck="false"><kbd>/</kbd><div class="results" id="results" role="listbox" hidden></div></div>
+<a class="gh" href="https://github.com/kem-labs/fvet" aria-label="fvet on GitHub" title="fvet on GitHub"><svg viewBox="0 0 16 16" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></a>
+<button class="theme" aria-label="Switch between light and dark" title="Light or dark"></button>
+</header>
+<div class="page">
+<nav class="side" aria-label="Documentation"><h2>Get started</h2><ul><li><a href="../../">Overview</a></li><li><a href="../../install/">Install</a></li><li><a href="../../quick-start/">Quick start</a></li></ul><h2>Guides</h2><ul><li><a href="../../configuration/">Configuration</a></li><li><a href="../../presets/">Presets</a></li><li><a href="../../baselines/">Baselines</a></li><li><a href="../../reporters/">Reporters</a></li><li><a href="../../ci/">CI</a></li><li><a href="../../custom-rules/">Custom rules</a></li></ul><h2>Reference</h2><ul><li><a href="../../rules/" aria-current="page">Rules</a></li><li><a href="../../metrics/">Metrics</a></li><li><a href="../../commands/">Commands</a></li></ul><h2>Help</h2><ul><li><a href="../../feedback/">Feedback</a></li></ul></nav>
+<main id="main">
+<article>
+<p class="crumbs"><a href="../../rules/">Rules</a> / <a href="../../rules/#common">common</a></p><h1 class="rule-id">avoid-deprecated-usage</h1><dl class="facts"><div><dt>Category</dt><dd><a href="../../rules/#common">common</a></dd></div><div><dt>Severity</dt><dd><span class="sev sev-warning">warning</span></dd></div><div><dt>Fix</dt><dd>no</dd></div><div><dt>In <code>recommended</code></dt><dd>no</dd></div><div><dt>Tags</dt><dd><a class="tag" href="../../presets/#maintainability">maintainability</a> <a class="tag" href="../../presets/#architecture">architecture</a> <a class="tag" href="../../presets/#cwe">cwe</a></dd></div><div><dt>Effort</dt><dd>6 min</dd></div><div><dt>Since</dt><dd>fvet 1.0.0</dd></div></dl><p>Reports code that uses a declaration marked with <code>@Deprecated</code> or <code>@deprecated</code>. A deprecated API is on its way out: code that still uses it will break when it is removed, and the annotation&#39;s message usually names the replacement.</p>
+<p>Unlike the analyzer&#39;s own deprecation warnings, uses from the declaring package and uses inside other deprecated declarations are reported too; only a use inside the deprecated top-level declaration itself (a class naming itself, a function calling itself) is not. A use is reported on its name: a variable, function, method, getter, setter, type, enum value, a constructor in a call or tear-off, a name in a <code>show</code> combinator, a parameter read in its own function, a field in a constructor initializer or a pattern. An operator (<code>a + b</code>, <code>a[i]</code>, <code>-a</code>, calling an object through <code>call</code>) is reported on the whole expression. A compound assignment or <code>++</code>/<code>--</code> of a deprecated field reads and writes it, so it is reported twice. A <code>super(...)</code> or <code>this(...)</code> initializer calling a deprecated constructor is reported on the whole constructor, and an import or export of a deprecated library on the whole file. Arguments passed to deprecated parameters, extension overrides of a deprecated extension, implicit calls of a deprecated superclass constructor and <code>hide</code> combinators are not reported, nor are names in doc comments, except a deprecated parameter named in its own function&#39;s doc comment.</p>
+<p>The restricted forms of <code>@Deprecated</code> are reported only where they apply: <code>@Deprecated.extend</code> on an <code>extends</code> clause, <code>@Deprecated.implement</code> on an <code>implements</code> clause, <code>@Deprecated.subclass</code> on either, and <code>@Deprecated.instantiate</code> on any constructor of the class that is called, torn off or redirected to. <code>@Deprecated.mixin</code> and <code>@Deprecated.optional</code> are not reported.</p>
+<p>The message is the annotation&#39;s message as written, followed by <code>(&#39;&lt;name&gt;&#39; is deprecated).</code>. Only a message written as a string literal is shown; when there is none, or it is a constant or an interpolation, the message says that the name is deprecated and should not be used. A library is named by its URI, a constructor as <code>Class</code> or <code>Class.name</code>.</p>
+<h2 id="examples"><a class="anchor" href="#examples" aria-hidden="true">#</a>Examples</h2><figure class="example bad"><figcaption>Reported</figcaption><pre class="lang-dart"><code><span class="k">class</span> Savings <span class="k">extends</span> Account {
+  Savings() : <span class="k">super</span>.open();
+
+<span class="hit">  <mark title="Use Account.open (&#39;Account.legacy&#39; is deprecated).">Savings.legacy() : </mark><mark title="Use Account.open (&#39;Account.legacy&#39; is deprecated)."><span class="k">super</span></mark><mark title="Use Account.open (&#39;Account.legacy&#39; is deprecated).">.legacy();</mark></span>
+
+<span class="hit">  <mark title="Use Savings.new (&#39;Savings.deprecated&#39; is deprecated).">Savings.other() : </mark><mark title="Use Savings.new (&#39;Savings.deprecated&#39; is deprecated)."><span class="k">this</span></mark><mark title="Use Savings.new (&#39;Savings.deprecated&#39; is deprecated).">.</mark><mark title="Use Savings.new (&#39;Savings.deprecated&#39; is deprecated).">deprecated</mark><mark title="Use Savings.new (&#39;Savings.deprecated&#39; is deprecated).">();</mark></span>
+
+  <span class="a">@Deprecated</span>(<span class="s">&#39;Use Savings.new&#39;</span>)
+  Savings.deprecated() : <span class="k">super</span>.open();
+
+  Savings.implicit();
+}</code></pre><ul class="messages"><li>Use Account.open (&#39;Account.legacy&#39; is deprecated).</li><li>Use Savings.new (&#39;Savings.deprecated&#39; is deprecated).</li></ul></figure><figure class="example good"><figcaption>Not reported</figcaption><pre class="lang-dart"><code><span class="k">enum</span> Mode {
+  fast,
+  <span class="a">@Deprecated</span>(<span class="s">&#39;Use fast&#39;</span>)
+  slow,
+}</code></pre></figure><h2 id="configuration"><a class="anchor" href="#configuration" aria-hidden="true">#</a>Configuration</h2><p>Enable it in the <code>fvet:</code> section of <code>analysis_options.yaml</code>:</p><pre class="lang-yaml"><code><span class="a">fvet</span>:
+  <span class="a">rules</span>:
+    - avoid-deprecated-usage</code></pre>
+<p>To ignore an issue: <code>// ignore: avoid-deprecated-usage</code> on the line or the line before, or <code>// ignore_for_file: avoid-deprecated-usage</code> in the file (<a href="../../configuration/#ignore-comments">ignore comments</a>). Run only this rule with <code>fvet analyze --only-rules=avoid-deprecated-usage .</code></p>
+</article>
+</main>
+</div>
+<footer><span>fvet 1.0.0 · free for personal and commercial use · closed source</span><span><a href="../../feedback/">Feedback</a> · <a href="https://github.com/kem-labs/fvet/issues">Issues</a> · <a href="https://github.com/kem-labs/fvet/releases">Releases</a></span></footer>
+<script src="../../search-index.js" defer></script>
+<script src="../../assets/site.js" defer></script>
+</body>
+</html>

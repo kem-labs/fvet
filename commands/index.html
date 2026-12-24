@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en" data-root="../">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Commands · fvet</title>
+<meta name="description" content="fvet&#39;s commands: analysis, metrics, fixes, formatting, project-wide checks, baselines and previews.">
+<link rel="canonical" href="https://kem-labs.github.io/fvet/commands/">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/site.css">
+<script>try{var t=localStorage.getItem("fvet-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the content</a>
+<header class="top">
+<button class="menu" aria-label="Menu" aria-expanded="false"></button>
+<a class="brand" href="../"><svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="var(--brand)"/><path d="M9 16.5l4.5 4.5L23 11.5" fill="none" stroke="var(--brand-fg)" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>fvet</span></a>
+<nav class="main" aria-label="Sections"><a href="../rules/">Rules</a><a href="../metrics/">Metrics</a><a href="../commands/">Commands</a><a href="../configuration/">Configuration</a><a href="../ci/">CI</a></nav>
+<div class="search" role="search"><input type="search" id="q" placeholder="Search" aria-label="Search the documentation" autocomplete="off" spellcheck="false"><kbd>/</kbd><div class="results" id="results" role="listbox" hidden></div></div>
+<a class="gh" href="https://github.com/kem-labs/fvet" aria-label="fvet on GitHub" title="fvet on GitHub"><svg viewBox="0 0 16 16" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></a>
+<button class="theme" aria-label="Switch between light and dark" title="Light or dark"></button>
+</header>
+<div class="page">
+<nav class="side" aria-label="Documentation"><h2>Get started</h2><ul><li><a href="../">Overview</a></li><li><a href="../install/">Install</a></li><li><a href="../quick-start/">Quick start</a></li></ul><h2>Guides</h2><ul><li><a href="../configuration/">Configuration</a></li><li><a href="../presets/">Presets</a></li><li><a href="../baselines/">Baselines</a></li><li><a href="../reporters/">Reporters</a></li><li><a href="../ci/">CI</a></li><li><a href="../custom-rules/">Custom rules</a></li></ul><h2>Reference</h2><ul><li><a href="../rules/">Rules</a></li><li><a href="../metrics/">Metrics</a></li><li><a href="../commands/" aria-current="page">Commands</a></li></ul><h2>Help</h2><ul><li><a href="../feedback/">Feedback</a></li></ul></nav>
+<main id="main">
+<article>
+<h1>Commands</h1><p class="lead">Every command takes <code>--help</code>. The analysis commands share the options of <a href="../configuration/#command-line">the command line</a>: <code>--reporter</code>, <code>--output-to</code>, <code>--root-folder</code>, <code>--exclude</code>, <code>--sdk-path</code>, the cache and the <code>--fatal-*</code> options.</p><div class="table"><table class="commands"><thead><tr><th>Command</th><th>What it does</th></tr></thead><tbody><tr><td><a href="../commands/analyze/"><code>fvet analyze</code></a></td><td>Analyze Dart code for lint rule violations.</td></tr><tr><td><a href="../commands/cache/"><code>fvet cache</code></a></td><td>Print or clear fvet&#39;s cache folder.</td></tr><tr><td><a href="../commands/calculate-metrics/"><code>fvet calculate-metrics</code></a></td><td>Collect code metrics for Dart code.</td></tr><tr><td><a href="../commands/check-code-duplication/"><code>fvet check-code-duplication</code></a></td><td>Check for duplicate functions, methods, and test cases.</td></tr><tr><td><a href="../commands/check-dependencies/"><code>fvet check-dependencies</code></a></td><td>Check for missing, under-promoted, over-promoted, and unused dependencies.</td></tr><tr><td><a href="../commands/check-exports-completeness/"><code>fvet check-exports-completeness</code></a></td><td>Check for exports completeness in *.dart files.</td></tr><tr><td><a href="../commands/check-parameters/"><code>fvet check-parameters</code></a></td><td>Check for various issues with function, method and constructor parameters.</td></tr><tr><td><a href="../commands/check-unnecessarily-mutable-fields/"><code>fvet check-unnecessarily-mutable-fields</code></a></td><td>Check for unnecessarily mutable fields and top-level variables in *.dart files.</td></tr><tr><td><a href="../commands/check-unnecessarily-public-code/"><code>fvet check-unnecessarily-public-code</code></a></td><td>Check for unnecessarily public code in *.dart files.</td></tr><tr><td><a href="../commands/check-unused-code/"><code>fvet check-unused-code</code></a></td><td>Check for unused code in *.dart files.</td></tr><tr><td><a href="../commands/check-unused-files/"><code>fvet check-unused-files</code></a></td><td>Check for unused *.dart files.</td></tr><tr><td><a href="../commands/check-unused-l10n/"><code>fvet check-unused-l10n</code></a></td><td>Check for unused localization in *.dart files.</td></tr><tr><td><a href="../commands/fix/"><code>fvet fix</code></a></td><td>Apply fixes for fixable analysis issues.</td></tr><tr><td><a href="../commands/format/"><code>fvet format</code></a></td><td>Format *.dart files.</td></tr><tr><td><a href="../commands/init/"><code>fvet init</code></a></td><td>Set up fvet.</td></tr><tr><td><a href="../commands/init-baseline/"><code>fvet init baseline</code></a></td><td>Generate baseline.</td></tr><tr><td><a href="../commands/init-lints-preview/"><code>fvet init lints-preview</code></a></td><td>Preview all issues from all fvet lint rules.</td></tr><tr><td><a href="../commands/init-metrics-preview/"><code>fvet init metrics-preview</code></a></td><td>Preview all metric values from all fvet metrics.</td></tr><tr><td><a href="../commands/licenses/"><code>fvet licenses</code></a></td><td>Print fvet&#39;s licence and the notices of the third-party software it includes.</td></tr><tr><td><a href="../commands/rules/"><code>fvet rules</code></a></td><td>List the rules and metrics fvet implements.</td></tr><tr><td><a href="../commands/run/"><code>fvet run</code></a></td><td>Run multiple passed fvet commands at once.</td></tr><tr><td><a href="../commands/share-feedback/"><code>fvet share-feedback</code></a></td><td>Share feedback: open a new fvet issue on GitHub, or write an email.</td></tr></tbody></table></div><h2 id="exit-codes"><a class="anchor" href="#exit-codes" aria-hidden="true">#</a>Exit codes</h2>
+<div class="table"><table>
+<thead><tr><th>Code</th><th>Meaning</th></tr></thead>
+<tbody>
+<tr><td>0</td><td>Nothing fatal was found.</td></tr>
+<tr><td>1</td><td>The run failed.</td></tr>
+<tr><td>2</td><td>Fatal issues were found: what is fatal is each command&#39;s choice (<code>analyze</code> fails on errors and warnings by default, <code>calculate-metrics</code> on <code>--fatal-level</code>, the <code>check-*</code> commands on any issue).</td></tr>
+<tr><td>64</td><td>The command line is wrong: an unknown option or value, or a folder that does not exist.</td></tr>
+</tbody></table></div>
+
+</article>
+</main>
+</div>
+<footer><span>fvet 1.0.0 · free for personal and commercial use · closed source</span><span><a href="../feedback/">Feedback</a> · <a href="https://github.com/kem-labs/fvet/issues">Issues</a> · <a href="https://github.com/kem-labs/fvet/releases">Releases</a></span></footer>
+<script src="../search-index.js" defer></script>
+<script src="../assets/site.js" defer></script>
+</body>
+</html>

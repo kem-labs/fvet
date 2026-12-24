@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en" data-root="../../">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>prefer-icon-button-tooltip · fvet</title>
+<meta name="description" content="Reports an IconButton created without a tooltip.">
+<link rel="canonical" href="https://kem-labs.github.io/fvet/rules/prefer-icon-button-tooltip/">
+<link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/site.css">
+<script>try{var t=localStorage.getItem("fvet-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the content</a>
+<header class="top">
+<button class="menu" aria-label="Menu" aria-expanded="false"></button>
+<a class="brand" href="../../"><svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="var(--brand)"/><path d="M9 16.5l4.5 4.5L23 11.5" fill="none" stroke="var(--brand-fg)" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>fvet</span></a>
+<nav class="main" aria-label="Sections"><a href="../../rules/">Rules</a><a href="../../metrics/">Metrics</a><a href="../../commands/">Commands</a><a href="../../configuration/">Configuration</a><a href="../../ci/">CI</a></nav>
+<div class="search" role="search"><input type="search" id="q" placeholder="Search" aria-label="Search the documentation" autocomplete="off" spellcheck="false"><kbd>/</kbd><div class="results" id="results" role="listbox" hidden></div></div>
+<a class="gh" href="https://github.com/kem-labs/fvet" aria-label="fvet on GitHub" title="fvet on GitHub"><svg viewBox="0 0 16 16" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></a>
+<button class="theme" aria-label="Switch between light and dark" title="Light or dark"></button>
+</header>
+<div class="page">
+<nav class="side" aria-label="Documentation"><h2>Get started</h2><ul><li><a href="../../">Overview</a></li><li><a href="../../install/">Install</a></li><li><a href="../../quick-start/">Quick start</a></li></ul><h2>Guides</h2><ul><li><a href="../../configuration/">Configuration</a></li><li><a href="../../presets/">Presets</a></li><li><a href="../../baselines/">Baselines</a></li><li><a href="../../reporters/">Reporters</a></li><li><a href="../../ci/">CI</a></li><li><a href="../../custom-rules/">Custom rules</a></li></ul><h2>Reference</h2><ul><li><a href="../../rules/" aria-current="page">Rules</a></li><li><a href="../../metrics/">Metrics</a></li><li><a href="../../commands/">Commands</a></li></ul><h2>Help</h2><ul><li><a href="../../feedback/">Feedback</a></li></ul></nav>
+<main id="main">
+<article>
+<p class="crumbs"><a href="../../rules/">Rules</a> / <a href="../../rules/#flutter">flutter</a></p><h1 class="rule-id">prefer-icon-button-tooltip</h1><dl class="facts"><div><dt>Category</dt><dd><a href="../../rules/#flutter">flutter</a></dd></div><div><dt>Severity</dt><dd><span class="sev sev-warning">warning</span></dd></div><div><dt>Fix</dt><dd>no</dd></div><div><dt>In <code>recommended</code></dt><dd>no</dd></div><div><dt>Tags</dt><dd><a class="tag" href="../../presets/#correctness">correctness</a> <a class="tag" href="../../presets/#accessibility">accessibility</a></dd></div><div><dt>Effort</dt><dd>2 min</dd></div><div><dt>Since</dt><dd>fvet 1.0.0</dd></div></dl><p>Reports an <code>IconButton</code> created without a <code>tooltip</code>. An icon button shows no text, and its tooltip is also what screen readers announce for it; without one the button has no name for them. A button that screen readers should skip can be wrapped in <code>ExcludeSemantics</code> instead.</p>
+<p>Every constructor counts (<code>filled</code>, <code>filledTonal</code>, <code>outlined</code>, <code>IconButton.new</code>), and so does a type alias; a subclass does not. A <code>tooltip</code> argument is enough whatever its value, <code>null</code> included. The classes are recognized by name, whatever library declares them. The constructor name is reported.</p>
+<p>The rule looks at the same code as <code>provide-image-semantic-label</code>: what the walk through a function, method or getter declared to return widgets reaches (see that rule for which return types count). An <code>ExcludeSemantics</code> widget around the button stops it, at any depth and across closures, whatever its arguments; so do a closure whose inferred return type gives no widgets, a local function declared to return something else, and an operator. Other wrappers (<code>Tooltip</code>, <code>Semantics(excludeSemantics: true)</code>) don&#39;t count. Field initializers and top-level variables are not checked.</p>
+<p>Inside such a declaration, the walk skips some statements, depending on where they are:</p>
+<ul>
+<li>In the declaration&#39;s own body, and in a closure in its expression body (<code>=&gt; Builder(builder: (context) { ... })</code>), the right side of an assignment to a local variable is skipped, except in a nested block (an <code>if</code> block, a loop, a <code>switch</code> case) that has a <code>return</code> statement of its own.</li>
+<li>A closure elsewhere in a statement (<code>return Builder(...)</code>) has its own assignments visited, but not those in a nested block without a <code>return</code>, nor in an <code>if</code> branch written without braces.</li>
+<li>A closure in a local variable&#39;s initializer (<code>final child = Builder(...)</code>) has every block visited, but none of its <code>if</code> branches written without braces, and the same goes for the closures inside it.</li>
+<li>A closure on the right of an assignment to a local variable (<code>child = Builder(...)</code>) has, in a nested block without a <code>return</code> and in an <code>if</code> branch without braces, only its <code>return</code> statements visited.</li>
+<li>A closure with a block body is visited even inside a skipped part, with the rules for its own place.</li>
+</ul>
+<p>Buttons kept in local variables follow the same two rules as in <code>provide-icon-semantic-label</code>: a button in a local variable&#39;s initializer is not reported when the function wraps the variable later in an <code>ExcludeSemantics</code>, and an assignment the walk skips in a nested block is still checked when a function that doesn&#39;t return widgets, holding a block-bodied closure that returns widgets, follows it in that block. One issue is kept for each local variable&#39;s initializer, and one for all the assignments to a local variable: the last one. A closure with a block body inside it, and each block in that closure, keep their own last issue. Buttons that are wrapped or given a tooltip are not issues, so they don&#39;t hide an earlier one. Outside local variables, every button is reported.</p>
+<p>An icon button is reported once, even in a local widget function. <code>fvet fix</code> has no fix for this rule.</p>
+<h2 id="examples"><a class="anchor" href="#examples" aria-hidden="true">#</a>Examples</h2><figure class="example bad"><figcaption>Reported</figcaption><pre class="lang-dart"><code>
+  <span class="a">@override</span>
+  Widget build(BuildContext context) {
+    <span class="k">return</span> Column(
+      children: [
+<span class="hit">        <mark title="Tooltip is not specified. Try adding it or wrapping this widget into &#39;ExcludeSemantics&#39;.">IconButton</mark>(onPressed: () {}, icon: icon),</span>
+<span class="hit">        <mark title="Tooltip is not specified. Try adding it or wrapping this widget into &#39;ExcludeSemantics&#39;.">IconButton.filled</mark>(onPressed: () {}, icon: icon),</span>
+<span class="hit">        <mark title="Tooltip is not specified. Try adding it or wrapping this widget into &#39;ExcludeSemantics&#39;.">IconButton.filledTonal</mark>(onPressed: () {}, icon: icon),</span>
+<span class="hit">        <mark title="Tooltip is not specified. Try adding it or wrapping this widget into &#39;ExcludeSemantics&#39;.">IconButton.outlined</mark>(onPressed: () {}, icon: icon),</span>
+<span class="hit">        <span class="k">const</span> <mark title="Tooltip is not specified. Try adding it or wrapping this widget into &#39;ExcludeSemantics&#39;.">IconButton</mark>(onPressed: <span class="k">null</span>, icon: icon),</span>
+<span class="hit">        <mark title="Tooltip is not specified. Try adding it or wrapping this widget into &#39;ExcludeSemantics&#39;.">m.IconButton</mark>(onPressed: () {}, icon: icon),</span>
+<span class="hit">        <mark title="Tooltip is not specified. Try adding it or wrapping this widget into &#39;ExcludeSemantics&#39;.">Ib</mark>(onPressed: () {}, icon: icon),</span></code></pre><ul class="messages"><li>Tooltip is not specified. Try adding it or wrapping this widget into &#39;ExcludeSemantics&#39;.</li></ul></figure><figure class="example good"><figcaption>Not reported</figcaption><pre class="lang-dart"><code><span class="c">// Closures with a block body that return widgets are not looked into;</span>
+<span class="c">// other closures are, their return statements included.</span>
+Widget nonWidgetClosure() {
+  <span class="k">final</span> w = IconButton(onPressed: <span class="k">null</span>, icon: SizedBox());
+  print(() {
+    <span class="k">final</span> s = ExcludeSemantics(child: w);
+    <span class="k">return</span> <span class="n">1</span>;
+  });
+  <span class="k">return</span> w;
+}</code></pre></figure><h2 id="configuration"><a class="anchor" href="#configuration" aria-hidden="true">#</a>Configuration</h2><p>Enable it in the <code>fvet:</code> section of <code>analysis_options.yaml</code>:</p><pre class="lang-yaml"><code><span class="a">fvet</span>:
+  <span class="a">rules</span>:
+    - prefer-icon-button-tooltip</code></pre>
+<p>To ignore an issue: <code>// ignore: prefer-icon-button-tooltip</code> on the line or the line before, or <code>// ignore_for_file: prefer-icon-button-tooltip</code> in the file (<a href="../../configuration/#ignore-comments">ignore comments</a>). Run only this rule with <code>fvet analyze --only-rules=prefer-icon-button-tooltip .</code></p>
+</article>
+</main>
+</div>
+<footer><span>fvet 1.0.0 · free for personal and commercial use · closed source</span><span><a href="../../feedback/">Feedback</a> · <a href="https://github.com/kem-labs/fvet/issues">Issues</a> · <a href="https://github.com/kem-labs/fvet/releases">Releases</a></span></footer>
+<script src="../../search-index.js" defer></script>
+<script src="../../assets/site.js" defer></script>
+</body>
+</html>

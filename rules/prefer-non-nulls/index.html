@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en" data-root="../../">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>prefer-non-nulls · fvet</title>
+<meta name="description" content="Reports whereType&lt;T&gt;() on a collection of T?, such as names.whereType&lt;String&gt;() on a List&lt;String?&gt;: all it does is drop the nulls, which the nonNulls getter says directly.">
+<link rel="canonical" href="https://kem-labs.github.io/fvet/rules/prefer-non-nulls/">
+<link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/site.css">
+<script>try{var t=localStorage.getItem("fvet-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the content</a>
+<header class="top">
+<button class="menu" aria-label="Menu" aria-expanded="false"></button>
+<a class="brand" href="../../"><svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="var(--brand)"/><path d="M9 16.5l4.5 4.5L23 11.5" fill="none" stroke="var(--brand-fg)" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>fvet</span></a>
+<nav class="main" aria-label="Sections"><a href="../../rules/">Rules</a><a href="../../metrics/">Metrics</a><a href="../../commands/">Commands</a><a href="../../configuration/">Configuration</a><a href="../../ci/">CI</a></nav>
+<div class="search" role="search"><input type="search" id="q" placeholder="Search" aria-label="Search the documentation" autocomplete="off" spellcheck="false"><kbd>/</kbd><div class="results" id="results" role="listbox" hidden></div></div>
+<a class="gh" href="https://github.com/kem-labs/fvet" aria-label="fvet on GitHub" title="fvet on GitHub"><svg viewBox="0 0 16 16" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></a>
+<button class="theme" aria-label="Switch between light and dark" title="Light or dark"></button>
+</header>
+<div class="page">
+<nav class="side" aria-label="Documentation"><h2>Get started</h2><ul><li><a href="../../">Overview</a></li><li><a href="../../install/">Install</a></li><li><a href="../../quick-start/">Quick start</a></li></ul><h2>Guides</h2><ul><li><a href="../../configuration/">Configuration</a></li><li><a href="../../presets/">Presets</a></li><li><a href="../../baselines/">Baselines</a></li><li><a href="../../reporters/">Reporters</a></li><li><a href="../../ci/">CI</a></li><li><a href="../../custom-rules/">Custom rules</a></li></ul><h2>Reference</h2><ul><li><a href="../../rules/" aria-current="page">Rules</a></li><li><a href="../../metrics/">Metrics</a></li><li><a href="../../commands/">Commands</a></li></ul><h2>Help</h2><ul><li><a href="../../feedback/">Feedback</a></li></ul></nav>
+<main id="main">
+<article>
+<p class="crumbs"><a href="../../rules/">Rules</a> / <a href="../../rules/#common">common</a></p><h1 class="rule-id">prefer-non-nulls</h1><dl class="facts"><div><dt>Category</dt><dd><a href="../../rules/#common">common</a></dd></div><div><dt>Severity</dt><dd><span class="sev sev-style">style</span></dd></div><div><dt>Fix</dt><dd><span class="badge fix">fix</span></dd></div><div><dt>In <code>recommended</code></dt><dd>no</dd></div><div><dt>Tags</dt><dd><a class="tag" href="../../presets/#readability">readability</a> <a class="tag" href="../../presets/#consistency">consistency</a> <a class="tag" href="../../presets/#collections">collections</a></dd></div><div><dt>Effort</dt><dd>2 min</dd></div><div><dt>Since</dt><dd>fvet 1.0.0</dd></div></dl><p>Reports <code>whereType&lt;T&gt;()</code> on a collection of <code>T?</code>, such as <code>names.whereType&lt;String&gt;()</code> on a <code>List&lt;String?&gt;</code>: all it does is drop the nulls, which the <code>nonNulls</code> getter says directly. The method name is reported.</p>
+<p>The collection&#39;s type must be a class type that implements <code>Iterable</code> and whose first type argument is nullable, and <code>whereType</code>&#39;s type argument must not be nullable and must name the same class or type parameter. Only the class is compared, not its type arguments: <code>whereType&lt;Map&gt;()</code> and <code>whereType&lt;Map&lt;int, int&gt;&gt;()</code> on <code>Map&lt;String, int&gt;?</code> elements are reported, and so is any record or function type against any other. An extension type in <code>whereType</code> counts as its representation type (<code>whereType&lt;Code&gt;()</code> on <code>int?</code> elements is reported), but not in the collection&#39;s type. The type compared is the first type argument of the collection&#39;s own type, even when it is not the element type (<code>class Pairs&lt;A, B&gt; extends Iterable&lt;B?&gt;</code>), and a class of your own without type arguments (<code>class Plain extends Iterable&lt;int?&gt;</code>) is not checked. <code>whereType&lt;num&gt;()</code> on <code>List&lt;int?&gt;</code>, <code>whereType&lt;int?&gt;()</code>, and <code>whereType&lt;int&gt;()</code> on <code>List&lt;int&gt;</code> or <code>List&lt;dynamic&gt;</code> are not reported.</p>
+<p>The fix replaces <code>whereType&lt;T&gt;()</code> with <code>nonNulls</code>. It is not offered in a cascade (<code>list..whereType&lt;int&gt;()</code>), where the value is thrown away anyway.</p>
+<p><code>nonNulls</code> doesn&#39;t always give the same thing, so the fix is offered only where <code>whereType</code>&#39;s type argument is exactly the element type without <code>?</code> and can&#39;t be nullable:</p>
+<ul>
+<li>with other type arguments, or another record or function type, <code>whereType</code> keeps other elements than <code>nonNulls</code> (none, or some), or gives them another static type: after <code>final raw = maps.whereType&lt;Map&gt;().toList()</code>, <code>raw.add({1: 2})</code> no longer compiles (drift&#39;s <code>schema_files.dart</code> has a <code>whereType&lt;Map&gt;()</code>);</li>
+<li>when the first type argument isn&#39;t the element type, <code>nonNulls</code> keeps elements of another type: <code>final Iterable&lt;int&gt; ints = pairs.whereType&lt;int&gt;()</code> on a <code>Pairs&lt;int?, String?&gt;</code> no longer compiles;</li>
+<li>with a type parameter that can be nullable (<code>T</code> without a bound, <code>N extends num?</code>), <code>whereType&lt;T&gt;()</code> keeps the nulls whenever <code>T</code> is a nullable type, and <code>nonNulls</code> drops them (thunder&#39;s <code>resolveInBatches&lt;TSource, TResolved&gt;</code>); a type parameter with a non-nullable bound is fixed.</li>
+</ul>
+<p>These are reported without a fix.</p>
+<h2 id="examples"><a class="anchor" href="#examples" aria-hidden="true">#</a>Examples</h2><figure class="example bad"><figcaption>Reported</figcaption><pre class="lang-dart"><code><span class="k">void</span> chains(List&lt;int?&gt; a, List&lt;int?&gt;? maybe) {
+<span class="hit">  a.<mark title="Prefer &#39;.nonNulls&#39; instead of &#39;.whereType&#39; for filtering out nullable values.">whereType</mark>&lt;int&gt;().toList();</span>
+<span class="hit">  <span class="k">final</span> List&lt;int&gt; list = a.<mark title="Prefer &#39;.nonNulls&#39; instead of &#39;.whereType&#39; for filtering out nullable values.">whereType</mark>&lt;int&gt;().toList();</span>
+<span class="hit">  <span class="k">final</span> sum = a.<mark title="Prefer &#39;.nonNulls&#39; instead of &#39;.whereType&#39; for filtering out nullable values.">whereType</mark>&lt;int&gt;().fold(<span class="n">0</span>, (s, x) =&gt; s + x);</span>
+<span class="hit">  maybe?.<mark title="Prefer &#39;.nonNulls&#39; instead of &#39;.whereType&#39; for filtering out nullable values.">whereType</mark>&lt;int&gt;();</span>
+<span class="hit">  (a).<mark title="Prefer &#39;.nonNulls&#39; instead of &#39;.whereType&#39; for filtering out nullable values.">whereType</mark>&lt;int&gt;();</span>
+<span class="hit">  a.<mark title="Prefer &#39;.nonNulls&#39; instead of &#39;.whereType&#39; for filtering out nullable values.">whereType</mark>&lt;int&gt;(<span class="c">/* nothing */</span>);</span>
+<span class="hit">  a.map((x) =&gt; x).<mark title="Prefer &#39;.nonNulls&#39; instead of &#39;.whereType&#39; for filtering out nullable values.">whereType</mark>&lt;int&gt;();</span>
+  <span class="k">final</span> tearOff = a.whereType&lt;int&gt;;
+}</code></pre><ul class="messages"><li>Prefer &#39;.nonNulls&#39; instead of &#39;.whereType&#39; for filtering out nullable values.</li></ul></figure><figure class="example fixed"><figcaption>After <code>fvet fix</code></figcaption><pre class="lang-dart"><code><span class="k">void</span> chains(List&lt;int?&gt; a, List&lt;int?&gt;? maybe) {
+  a.nonNulls.toList();
+  <span class="k">final</span> List&lt;int&gt; list = a.nonNulls.toList();
+  <span class="k">final</span> sum = a.nonNulls.fold(<span class="n">0</span>, (s, x) =&gt; s + x);
+  maybe?.nonNulls;
+  (a).nonNulls;
+  a.nonNulls;
+  a.map((x) =&gt; x).nonNulls;
+  <span class="k">final</span> tearOff = a.whereType&lt;int&gt;;
+}</code></pre></figure><figure class="example good"><figcaption>Not reported</figcaption><pre class="lang-dart"><code><span class="k">class</span> Base {}</code></pre></figure><h2 id="configuration"><a class="anchor" href="#configuration" aria-hidden="true">#</a>Configuration</h2><p>Enable it in the <code>fvet:</code> section of <code>analysis_options.yaml</code>:</p><pre class="lang-yaml"><code><span class="a">fvet</span>:
+  <span class="a">rules</span>:
+    - prefer-non-nulls</code></pre>
+<p>To ignore an issue: <code>// ignore: prefer-non-nulls</code> on the line or the line before, or <code>// ignore_for_file: prefer-non-nulls</code> in the file (<a href="../../configuration/#ignore-comments">ignore comments</a>). Run only this rule with <code>fvet analyze --only-rules=prefer-non-nulls .</code></p>
+</article>
+</main>
+</div>
+<footer><span>fvet 1.0.0 · free for personal and commercial use · closed source</span><span><a href="../../feedback/">Feedback</a> · <a href="https://github.com/kem-labs/fvet/issues">Issues</a> · <a href="https://github.com/kem-labs/fvet/releases">Releases</a></span></footer>
+<script src="../../search-index.js" defer></script>
+<script src="../../assets/site.js" defer></script>
+</body>
+</html>

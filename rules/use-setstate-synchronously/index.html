@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en" data-root="../../">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>use-setstate-synchronously · fvet</title>
+<meta name="description" content="Reports setState called in an async function of a State after an await, with no check of mounted in between.">
+<link rel="canonical" href="https://kem-labs.github.io/fvet/rules/use-setstate-synchronously/">
+<link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/site.css">
+<script>try{var t=localStorage.getItem("fvet-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the content</a>
+<header class="top">
+<button class="menu" aria-label="Menu" aria-expanded="false"></button>
+<a class="brand" href="../../"><svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="var(--brand)"/><path d="M9 16.5l4.5 4.5L23 11.5" fill="none" stroke="var(--brand-fg)" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>fvet</span></a>
+<nav class="main" aria-label="Sections"><a href="../../rules/">Rules</a><a href="../../metrics/">Metrics</a><a href="../../commands/">Commands</a><a href="../../configuration/">Configuration</a><a href="../../ci/">CI</a></nav>
+<div class="search" role="search"><input type="search" id="q" placeholder="Search" aria-label="Search the documentation" autocomplete="off" spellcheck="false"><kbd>/</kbd><div class="results" id="results" role="listbox" hidden></div></div>
+<a class="gh" href="https://github.com/kem-labs/fvet" aria-label="fvet on GitHub" title="fvet on GitHub"><svg viewBox="0 0 16 16" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></a>
+<button class="theme" aria-label="Switch between light and dark" title="Light or dark"></button>
+</header>
+<div class="page">
+<nav class="side" aria-label="Documentation"><h2>Get started</h2><ul><li><a href="../../">Overview</a></li><li><a href="../../install/">Install</a></li><li><a href="../../quick-start/">Quick start</a></li></ul><h2>Guides</h2><ul><li><a href="../../configuration/">Configuration</a></li><li><a href="../../presets/">Presets</a></li><li><a href="../../baselines/">Baselines</a></li><li><a href="../../reporters/">Reporters</a></li><li><a href="../../ci/">CI</a></li><li><a href="../../custom-rules/">Custom rules</a></li></ul><h2>Reference</h2><ul><li><a href="../../rules/" aria-current="page">Rules</a></li><li><a href="../../metrics/">Metrics</a></li><li><a href="../../commands/">Commands</a></li></ul><h2>Help</h2><ul><li><a href="../../feedback/">Feedback</a></li></ul></nav>
+<main id="main">
+<article>
+<p class="crumbs"><a href="../../rules/">Rules</a> / <a href="../../rules/#flutter">flutter</a></p><h1 class="rule-id">use-setstate-synchronously</h1><dl class="facts"><div><dt>Category</dt><dd><a href="../../rules/#flutter">flutter</a></dd></div><div><dt>Severity</dt><dd><span class="sev sev-warning">warning</span></dd></div><div><dt>Fix</dt><dd>no</dd></div><div><dt>In <code>recommended</code></dt><dd><span class="badge rec">recommended</span></dd></div><div><dt>Tags</dt><dd><a class="tag" href="../../presets/#correctness">correctness</a> <a class="tag" href="../../presets/#recommended">recommended</a></dd></div><div><dt>Effort</dt><dd>6 min</dd></div><div><dt>Since</dt><dd>fvet 1.0.0</dd></div></dl><p>Reports <code>setState</code> called in an async function of a <code>State</code> after an <code>await</code>, with no check of <code>mounted</code> in between. While the function waits, the widget may leave the tree, and calling <code>setState</code> on a disposed state throws. Checking <code>mounted</code> after the wait, or keeping the future in the state and showing it with a <code>FutureBuilder</code>, avoids that.</p>
+<p>The check looks outward from the call rather than along every path to it. Besides an await, it reports a call that runs only when the widget is not mounted, even with no await before it, when the closest function body around the call is an async block (not <code>=&gt;</code>, and not a closure that is not async):</p>
+<ul>
+<li>In the block (or switch case) around the call, the statements before it are read from the closest:
+<ul>
+<li><code>if (C) exit</code>, where exit is <code>return</code>, <code>throw</code>, <code>break</code>, <code>continue</code> or a block ending with one, is a guard when <code>C</code> has <code>!mounted</code> (alone, or on either side of <code>&amp;&amp;</code> or <code>||</code>, as in <code>if (!mounted || done) return;</code>). When <code>C</code> has <code>mounted</code> in a <code>&amp;&amp;</code> or <code>||</code> chain (<code>if (mounted) return;</code>), the code after it runs unmounted. An <code>await</code> in <code>C</code> is a gap.</li>
+<li><code>if (C) ... else exit</code> is a guard when <code>C</code> is <code>mounted</code>, and leaves the code after it unmounted when <code>C</code> has <code>!mounted</code>. With any other condition (<code>mounted &amp;&amp; ready</code> included), the check looks at the then branch: an <code>await</code> there is a gap, and a guard at its end only turns around what comes before the <code>if</code>: an <code>await</code> before it is then no gap, while a guard before it, or nothing, is one. Without such a guard, the code after the <code>if</code> counts as unmounted, so <code>if (ready) {...} else { return; }</code> followed by <code>setState</code> is reported in any async function.</li>
+<li><code>assert(C)</code> is a guard when <code>C</code> is a mounted check (see below), and leaves the code after it unmounted when <code>C</code> has <code>!mounted</code> alone or in a <code>&amp;&amp;</code> chain.</li>
+<li>A statement with an <code>await</code> is a gap. The await is not looked for inside <code>if</code> statements, <code>for</code> loops, switch cases, catch clauses or closures: <code>if (busy) await save();</code> followed by <code>setState</code> is not reported.</li>
+</ul>
+</li>
+<li>An <code>if</code> around the call protects its then branch when its condition is <code>mounted</code> or a <code>&amp;&amp;</code> with <code>mounted</code> on one side (<code>flag || mounted</code>, <code>(mounted)</code> and <code>mounted == true</code> do not count), and its else branch when its condition has <code>!mounted</code>. Its then branch is unmounted when the condition is <code>!mounted</code> or a <code>&amp;&amp;</code> with it, and its else branch when the condition has <code>mounted</code> in a <code>&amp;&amp;</code> or <code>||</code> chain. An <code>await</code> in its condition is a gap. In an <code>else if</code> chain, the conditions read are those of the first, third, fifth... <code>if</code>, not those of the second, fourth...: in <code>if (a) {} else if (!mounted) { setState(...); }</code>, the call is not reported, while one more <code>else if (b)</code> before the check makes it reported.</li>
+<li><code>while (C)</code> protects its body like the then branch of an <code>if</code>, and leaves it unmounted when <code>C</code> is <code>!mounted</code> or a <code>&amp;&amp;</code> with it. An <code>await</code> in <code>C</code> is a gap.</li>
+<li>For a catch clause or a finally block, the statements of the try body count as statements before it; a guard among them counts only when an <code>await</code> comes before it. For the else branch of an <code>else if</code>, the statements of its then branch count the same way (this holds for <code>else if</code> only, not for a plain <code>if ... else</code>).</li>
+<li><code>await for</code>, and an <code>await</code> in a loop&#39;s header or a switch&#39;s subject, are gaps for the body.</li>
+<li>In the statement that holds the call (the closest one), an <code>await</code> that starts before the call is a gap wherever it is: an earlier argument (<code>take(await load(), setState(...))</code>), an operand, a condition, the other branch of <code>?:</code>, or an <code>await</code> around the call itself (<code>await save(setState(...))</code>). One in a closure does not count. This gap comes before any check of <code>mounted</code> around the statement, so <code>if (mounted) take(await load(), setState(...));</code> is reported. A function with an expression body (<code>=&gt; ...</code>) has no statement, and no such gap is looked for there. A conditional expression (<code>mounted ? ... : setState(...)</code>) is not a check of <code>mounted</code>, and leaves no branch unmounted.</li>
+<li>The function around the call ends the search. A closure that is not async ends it too, unless it is passed to a method of a <code>Future</code> (<code>then</code>, <code>whenComplete</code>, <code>catchError</code>) or to a <code>Future</code> constructor (<code>Future.delayed</code>): its call comes after a gap, which is reported when an async function is around.</li>
+</ul>
+<p><code>mounted</code> can be read as <code>mounted</code>, <code>this.mounted</code> or <code>context.mounted</code>. A mounted check is <code>mounted</code>, or a <code>&amp;&amp;</code> with one on either side. A <code>mounted</code> kept in a local variable, or tested in a conditional expression, is not a check.</p>
+<p>Only calls without a target, or on <code>this</code>, in a class that extends <code>State</code> are checked; a mixin on <code>State</code> is not. The method name is reported.</p>
+<h2 id="options"><a class="anchor" href="#options" aria-hidden="true">#</a>Options</h2><div class="table"><table class="options"><thead><tr><th>Option</th><th>Type</th><th>Default</th><th>Meaning</th></tr></thead><tbody><tr><td><code>methods</code></td><td>list of strings</td><td><code>[&#34;setState&#34;]</code></td><td>Names of the methods checked. The message names the method called.</td></tr></tbody></table></div><p class="note">Every rule also takes the <a href="../../configuration/#rule-options">common options</a> <code>severity</code>, <code>exclude</code> and <code>include</code>.</p><h2 id="examples"><a class="anchor" href="#examples" aria-hidden="true">#</a>Examples</h2><figure class="example bad"><figcaption>Reported</figcaption><pre class="lang-dart"><code><span class="k">class</span> _BasicsState <span class="k">extends</span> State&lt;Basics&gt; {
+<span class="gap">⋮</span>
+  Future&lt;<span class="k">void</span>&gt; afterAwait() <span class="k">async</span> {
+    <span class="k">final</span> loaded = <span class="k">await</span> load();
+<span class="hit">    <mark title="Avoid calling &#39;setState&#39; past an await point without checking if the widget is mounted.">setState</mark>(() =&gt; value = loaded);</span>
+  }
+<span class="gap">⋮</span>
+}</code></pre><ul class="messages"><li>Avoid calling &#39;setState&#39; past an await point without checking if the widget is mounted.</li></ul></figure><figure class="example good"><figcaption>Not reported</figcaption><pre class="lang-dart"><code><span class="k">class</span> Basics <span class="k">extends</span> StatefulWidget {
+  <span class="k">const</span> Basics({<span class="k">super</span>.key});
+
+  <span class="a">@override</span>
+  State&lt;Basics&gt; createState() =&gt; _BasicsState();
+}</code></pre></figure><h2 id="configuration"><a class="anchor" href="#configuration" aria-hidden="true">#</a>Configuration</h2><p>Enable it in the <code>fvet:</code> section of <code>analysis_options.yaml</code>, shown with its options' defaults:</p><pre class="lang-yaml"><code><span class="a">fvet</span>:
+  <span class="a">rules</span>:
+    - <span class="a">use-setstate-synchronously</span>:
+        <span class="a">methods</span>: [&#34;setState&#34;]</code></pre>
+<p>To ignore an issue: <code>// ignore: use-setstate-synchronously</code> on the line or the line before, or <code>// ignore_for_file: use-setstate-synchronously</code> in the file (<a href="../../configuration/#ignore-comments">ignore comments</a>). Run only this rule with <code>fvet analyze --only-rules=use-setstate-synchronously .</code></p>
+</article>
+</main>
+</div>
+<footer><span>fvet 1.0.0 · free for personal and commercial use · closed source</span><span><a href="../../feedback/">Feedback</a> · <a href="https://github.com/kem-labs/fvet/issues">Issues</a> · <a href="https://github.com/kem-labs/fvet/releases">Releases</a></span></footer>
+<script src="../../search-index.js" defer></script>
+<script src="../../assets/site.js" defer></script>
+</body>
+</html>

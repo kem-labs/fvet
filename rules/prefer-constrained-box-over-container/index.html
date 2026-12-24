@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en" data-root="../../">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>prefer-constrained-box-over-container · fvet</title>
+<meta name="description" content="Reports a Container that is only given constraints, besides perhaps a key and a child.">
+<link rel="canonical" href="https://kem-labs.github.io/fvet/rules/prefer-constrained-box-over-container/">
+<link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/site.css">
+<script>try{var t=localStorage.getItem("fvet-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the content</a>
+<header class="top">
+<button class="menu" aria-label="Menu" aria-expanded="false"></button>
+<a class="brand" href="../../"><svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="var(--brand)"/><path d="M9 16.5l4.5 4.5L23 11.5" fill="none" stroke="var(--brand-fg)" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>fvet</span></a>
+<nav class="main" aria-label="Sections"><a href="../../rules/">Rules</a><a href="../../metrics/">Metrics</a><a href="../../commands/">Commands</a><a href="../../configuration/">Configuration</a><a href="../../ci/">CI</a></nav>
+<div class="search" role="search"><input type="search" id="q" placeholder="Search" aria-label="Search the documentation" autocomplete="off" spellcheck="false"><kbd>/</kbd><div class="results" id="results" role="listbox" hidden></div></div>
+<a class="gh" href="https://github.com/kem-labs/fvet" aria-label="fvet on GitHub" title="fvet on GitHub"><svg viewBox="0 0 16 16" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></a>
+<button class="theme" aria-label="Switch between light and dark" title="Light or dark"></button>
+</header>
+<div class="page">
+<nav class="side" aria-label="Documentation"><h2>Get started</h2><ul><li><a href="../../">Overview</a></li><li><a href="../../install/">Install</a></li><li><a href="../../quick-start/">Quick start</a></li></ul><h2>Guides</h2><ul><li><a href="../../configuration/">Configuration</a></li><li><a href="../../presets/">Presets</a></li><li><a href="../../baselines/">Baselines</a></li><li><a href="../../reporters/">Reporters</a></li><li><a href="../../ci/">CI</a></li><li><a href="../../custom-rules/">Custom rules</a></li></ul><h2>Reference</h2><ul><li><a href="../../rules/" aria-current="page">Rules</a></li><li><a href="../../metrics/">Metrics</a></li><li><a href="../../commands/">Commands</a></li></ul><h2>Help</h2><ul><li><a href="../../feedback/">Feedback</a></li></ul></nav>
+<main id="main">
+<article>
+<p class="crumbs"><a href="../../rules/">Rules</a> / <a href="../../rules/#flutter">flutter</a></p><h1 class="rule-id">prefer-constrained-box-over-container</h1><dl class="facts"><div><dt>Category</dt><dd><a href="../../rules/#flutter">flutter</a></dd></div><div><dt>Severity</dt><dd><span class="sev sev-style">style</span></dd></div><div><dt>Fix</dt><dd><span class="badge fix">fix</span></dd></div><div><dt>In <code>recommended</code></dt><dd>no</dd></div><div><dt>Tags</dt><dd><a class="tag" href="../../presets/#readability">readability</a> <a class="tag" href="../../presets/#consistency">consistency</a></dd></div><div><dt>Effort</dt><dd>2 min</dd></div><div><dt>Since</dt><dd>fvet 1.0.0</dd></div></dl><p>Reports a <code>Container</code> that is only given <code>constraints</code>, besides perhaps a <code>key</code> and a <code>child</code>. Such a <code>Container</code> does nothing but constrain its child, so a <code>ConstrainedBox</code> states the intent directly and builds one widget less.</p>
+<p>A <code>Container</code> with any other argument (<code>padding</code>, <code>margin</code>, <code>height</code>, <code>color</code>, ...), without <code>constraints</code>, or whose constraints have a nullable type (<code>BoxConstraints?</code>) is not reported; <code>constraints: null</code> is. The class is recognized by name, through a type alias too, whatever library declares it, and a subclass of <code>Container</code> is not one. Only code in widget declarations (functions, methods and getters that return widgets, with their local functions and closures) is checked. The constructor name is reported.</p>
+<h2 id="fix-2"><a class="anchor" href="#fix-2" aria-hidden="true">#</a>Fix</h2>
+<p>The fix writes <code>ConstrainedBox</code> in place of the constructor name, keeping the arguments.</p>
+<p>A <code>Container</code> without a child fills the space loose constraints allow, while a <code>ConstrainedBox</code> without a child takes as little as they allow, so there is no fix when the child is missing or may be null (<code>child: null</code>, a nullable or <code>dynamic</code> child), unless the constraints are created as <code>BoxConstraints.tight(...)</code>, <code>BoxConstraints.expand(...)</code> or <code>BoxConstraints.tightFor(...)</code> with a width and a height (directly or through a constant), which are tight. Nor is there a fix for <code>constraints: null</code>, where <code>ConstrainedBox</code> isn&#39;t in scope without an import prefix, where the <code>Container</code> is another library&#39;s class of that name, where the code needs a <code>Container</code> (a function returning one, a variable declared as one), or where Dart infers a type from the <code>Container</code> (<code>final box = Container(...)</code>), which the fix would change. In a local function that returns a widget inside another widget declaration, the <code>Container</code> is reported once.</p>
+<h2 id="examples"><a class="anchor" href="#examples" aria-hidden="true">#</a>Examples</h2><figure class="example bad"><figcaption>Reported</figcaption><pre class="lang-dart"><code>Widget topLevel() =&gt;
+<span class="hit">    <mark title="Prefer &#39;ConstrainedBox&#39; over &#39;Container&#39; with only the &#39;constraints&#39; argument.">Container</mark>(constraints: BoxConstraints(maxWidth: <span class="n">4</span>), child: Text(<span class="s">&#39;&#39;</span>));</span></code></pre><ul class="messages"><li>Prefer &#39;ConstrainedBox&#39; over &#39;Container&#39; with only the &#39;constraints&#39; argument.</li></ul></figure><figure class="example fixed"><figcaption>After <code>fvet fix</code></figcaption><pre class="lang-dart"><code>Widget topLevel() =&gt;
+    ConstrainedBox(constraints: BoxConstraints(maxWidth: <span class="n">4</span>), child: Text(<span class="s">&#39;&#39;</span>));</code></pre></figure><figure class="example good"><figcaption>Not reported</figcaption><pre class="lang-dart"><code><span class="k">class</span> MyContainer <span class="k">extends</span> Container {
+  MyContainer({<span class="k">super</span>.key, <span class="k">super</span>.constraints, <span class="k">super</span>.child});
+}</code></pre></figure><h2 id="configuration"><a class="anchor" href="#configuration" aria-hidden="true">#</a>Configuration</h2><p>Enable it in the <code>fvet:</code> section of <code>analysis_options.yaml</code>:</p><pre class="lang-yaml"><code><span class="a">fvet</span>:
+  <span class="a">rules</span>:
+    - prefer-constrained-box-over-container</code></pre>
+<p>To ignore an issue: <code>// ignore: prefer-constrained-box-over-container</code> on the line or the line before, or <code>// ignore_for_file: prefer-constrained-box-over-container</code> in the file (<a href="../../configuration/#ignore-comments">ignore comments</a>). Run only this rule with <code>fvet analyze --only-rules=prefer-constrained-box-over-container .</code></p>
+</article>
+</main>
+</div>
+<footer><span>fvet 1.0.0 · free for personal and commercial use · closed source</span><span><a href="../../feedback/">Feedback</a> · <a href="https://github.com/kem-labs/fvet/issues">Issues</a> · <a href="https://github.com/kem-labs/fvet/releases">Releases</a></span></footer>
+<script src="../../search-index.js" defer></script>
+<script src="../../assets/site.js" defer></script>
+</body>
+</html>

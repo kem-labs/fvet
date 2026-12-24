@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en" data-root="../../">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>fvet check-unused-l10n · fvet</title>
+<meta name="description" content="Check for unused localization in *.dart files.">
+<link rel="canonical" href="https://kem-labs.github.io/fvet/commands/check-unused-l10n/">
+<link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/site.css">
+<script>try{var t=localStorage.getItem("fvet-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the content</a>
+<header class="top">
+<button class="menu" aria-label="Menu" aria-expanded="false"></button>
+<a class="brand" href="../../"><svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="var(--brand)"/><path d="M9 16.5l4.5 4.5L23 11.5" fill="none" stroke="var(--brand-fg)" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>fvet</span></a>
+<nav class="main" aria-label="Sections"><a href="../../rules/">Rules</a><a href="../../metrics/">Metrics</a><a href="../../commands/">Commands</a><a href="../../configuration/">Configuration</a><a href="../../ci/">CI</a></nav>
+<div class="search" role="search"><input type="search" id="q" placeholder="Search" aria-label="Search the documentation" autocomplete="off" spellcheck="false"><kbd>/</kbd><div class="results" id="results" role="listbox" hidden></div></div>
+<a class="gh" href="https://github.com/kem-labs/fvet" aria-label="fvet on GitHub" title="fvet on GitHub"><svg viewBox="0 0 16 16" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></a>
+<button class="theme" aria-label="Switch between light and dark" title="Light or dark"></button>
+</header>
+<div class="page">
+<nav class="side" aria-label="Documentation"><h2>Get started</h2><ul><li><a href="../../">Overview</a></li><li><a href="../../install/">Install</a></li><li><a href="../../quick-start/">Quick start</a></li></ul><h2>Guides</h2><ul><li><a href="../../configuration/">Configuration</a></li><li><a href="../../presets/">Presets</a></li><li><a href="../../baselines/">Baselines</a></li><li><a href="../../reporters/">Reporters</a></li><li><a href="../../ci/">CI</a></li><li><a href="../../custom-rules/">Custom rules</a></li></ul><h2>Reference</h2><ul><li><a href="../../rules/">Rules</a></li><li><a href="../../metrics/">Metrics</a></li><li><a href="../../commands/" aria-current="page">Commands</a></li></ul><h2>Help</h2><ul><li><a href="../../feedback/">Feedback</a></li></ul></nav>
+<main id="main">
+<article>
+<p class="crumbs"><a href="../../commands/">Commands</a></p><h1><code>fvet check-unused-l10n</code></h1><p class="lead">Check for unused localization in *.dart files.</p><h2 id="usage"><a class="anchor" href="#usage" aria-hidden="true">#</a>Usage</h2><pre class="help"><code>Usage: fvet check-unused-l10n [arguments] &lt;directories&gt;
+-h, --help                         Print this usage information.
+
+-p, --class-pattern (mandatory)    Regular expression for class names to detect classes that provide localization.
+                                   (for example, --class-pattern=&#34;^AppLocalizations$&#34;)
+
+-r, --reporter=&#34;console&#34;           Analysis output format.
+                                   [console (default), json, codeclimate, gitlab, checkstyle, sonar, github, sarif, junit]
+-a, --absolute-path                Show absolute paths in console reporter output.
+-c, --concise                      A single-line per-violation format for console reporter output.
+    --output-to=&#34;path/to/file&#34;     Path to the file with the analysis output.
+
+    --print-config                 Print resolved config.
+
+    --root-folder=&#34;./&#34;             Root folder.
+                                   (defaults to the current folder)
+-s, --sdk-path                     The path to the Dart SDK directory.
+-e, --exclude=&#34;{**/*.g.dart}&#34;      Files to exclude (in Glob syntax).
+                                   (defaults to &#34;{**/*.g.dart,**/*.freezed.dart,**/*.mapper.dart}&#34;)
+    --root-exclude                 Files to exclude, relative to the root folder (in Glob syntax).
+
+    --[no-]congratulate            Show output even when there are no issues.
+
+    --verbose                      Show verbose logs.
+
+    --[no-]fatal-unused            Treat unused localization as fatal.
+                                   (defaults to on)
+
+    --no-cache                     Do not read or write fvet&#39;s cache (also FVET_NO_CACHE=1).
+    --cache-dir=&#34;folder&#34;           fvet&#39;s cache folder (also FVET_CACHE_DIR).
+                                   (defaults to the user cache folder)
+    --timings                      Print phase timings and peak memory to stderr.
+    --workers=&#34;n&#34;                  Worker goroutines (default: one per CPU).</code></pre><p>Reports the members of the localization classes (the classes whose name <code>--class-pattern</code> matches, <code>^AppLocalizations$</code> for gen-l10n&#39;s) that no code uses. Each is an <code>unused-localization-issue</code> (effort 10), grouped by class:</p>
+<div class="table"><table>
+<thead><tr><th>message</th><th>for</th></tr></thead>
+<tbody>
+<tr><td><code>Unused field &#39;x&#39;</code></td><td>a field (the variable: one issue per variable of a declaration)</td></tr>
+<tr><td><code>Unused getter &#39;x&#39;</code></td><td>a getter</td></tr>
+<tr><td><code>Unused method &#39;greet(String name, {required int count})&#39;</code></td><td>a method or an operator</td></tr>
+</tbody></table></div>
+<p>A method is named with its parameters as the analyzer displays them: <code>Type name</code>, an optional positional parameter in brackets and each named one in its own braces, <code>required</code> and <code> = default</code> as written, the types resolved (a typedef&#39;s type expanded, an import prefix dropped, <code>InvalidType</code> for a type that does not resolve, <code>dynamic</code> for none); the unary minus is <code>unary-()</code>. The JSON fields are <code>declarationName</code> (the field&#39;s or getter&#39;s name, the method&#39;s signature) and <code>declarationType</code> (<code>field</code>, <code>getter</code>, <code>method</code>); each class&#39;s entry has its <code>className</code>.</p>
+<p>The exit code is 2 when there are issues, unless <code>--no-fatal-unused</code>.</p>
+<h2 id="the-classes"><a class="anchor" href="#the-classes" aria-hidden="true">#</a>The classes</h2>
+<p>fvet finds the classes through their uses: it goes through the files of the run in analysis order, each in source order, and the first identifier that names a member of a class the pattern matches (anywhere in the name: Dart&#39;s <code>RegExp</code>) lists that class. The report gives the classes in that order. A class that no identifier names a member of is not checked (one only used as a type or only created is not). Only a class declaration counts, whatever its modifiers, a private one too: not a mixin, an enum, an extension or an extension type. A class declared in a file the run does not analyze (a dependency, a file <code>--exclude</code> leaves out) is not reported.</p>
+<p>When the pattern matches no class used so, the console report ends with <code>Given regular expression (P) did not match any class. Try checking it for a potential mistake</code> (not with <code>--no-congratulate</code>, and not in the JSON report).</p>
+<h2 id="uses"><a class="anchor" href="#uses" aria-hidden="true">#</a>Uses</h2>
+<p>A member is used when an identifier names it, wherever the identifier is: a read, a call, a tear-off, a write (a field only written is used, and so is a getter whose setter is written), a compound assignment or <code>++</code>, a constructor initializer <code>: x = v</code>, an annotation <code>@L.k</code>, an assert, the class itself or the member itself. The member is the one the identifier resolves to, so a use through a subclass that inherits it counts, and a subclass&#39;s override is not the member.</p>
+<p>What no identifier names does not count: an operator (<code>l + 1</code>, <code>l[0]</code>, <code>-l</code>), an implicit <code>call</code> (<code>l()</code>), a pattern field (<code>L(x: var y)</code>, <code>L(:var x)</code>), a <code>this.x</code> parameter, the <code>toJson</code> that <code>jsonEncode(l)</code> calls (which check-unused-code counts; <code>json_encode</code> case); nor a doc comment&#39;s <code>[L.x]</code> or a member of a <code>dynamic</code> receiver.</p>
+<p>The uses in the files <code>--exclude</code> or <code>--root-exclude</code> leave out do not count. Those in the files the analyzer&#39;s <code>exclude:</code> leaves out, in generated files (unless <code>--exclude</code> names them), and in tests do. <code>fvet: exclude:</code> (for any command) and <code>// ignore:</code> comments play no part.</p>
+<h2 id="the-members"><a class="anchor" href="#the-members" aria-hidden="true">#</a>The members</h2>
+<p>A class&#39;s own public members are checked, static or not: fields, getters, methods and operators. Not its setters or constructors, nor the fields and getters named <code>localeName</code> or <code>delegate</code> (gen-l10n&#39;s; a method so named is checked). The issues of a class are in source order; the location of a field is its variable (name and initializer), of a getter or method the whole declaration from its doc comment.</p>
+<h2 id="sarif-junit-and-github-reporters"><a class="anchor" href="#sarif-junit-and-github-reporters" aria-hidden="true">#</a>SARIF, JUnit and GitHub reporters</h2>
+<p><code>-r/--reporter</code> also takes <code>github</code>, <code>sarif</code> and <code>junit</code> (<a href="../../reporters/#sarif-junit-and-github-annotations">reporters</a>). <code>github</code> here writes one GitHub Actions annotation, a warning, per issue, at its location (the file alone when it has none).</p>
+<h2 id="options"><a class="anchor" href="#options" aria-hidden="true">#</a>Options</h2>
+<p><code>-p/--class-pattern</code> (mandatory), <code>-r/--reporter</code> (<code>console</code>, <code>json</code>, and <code>codeclimate</code>, <code>gitlab</code>, <code>checkstyle</code> and <code>sonar</code> as in <a href="../../reporters/">reporters</a>), <code>-a</code>, <code>-c</code>, <code>--output-to</code>, <code>--print-config</code> (the options file, the <code>class-pattern</code> and the <code>global-excludes</code>: only <code>--exclude</code>&#39;s glob), <code>--root-folder</code>, <code>-s/--sdk-path</code>, <code>-e/--exclude</code>, <code>--root-exclude</code>, <code>--[no-]congratulate</code>, <code>--[no-]fatal-unused</code>. In <code>run</code>, <code>--unused-l10n</code> (<code>--ul</code>) has <code>^AppLocalizations$</code> for its <code>--class-pattern</code> unless one is given.</p>
+<p>When <code>--class-pattern</code> is not given, or is not a regular expression, fvet reports the usage error and exits with 64.</p>
+<p>With the <code>sonar</code> reporter, stdout has the report alone, without progress lines.</p>
+
+</article>
+</main>
+</div>
+<footer><span>fvet 1.0.0 · free for personal and commercial use · closed source</span><span><a href="../../feedback/">Feedback</a> · <a href="https://github.com/kem-labs/fvet/issues">Issues</a> · <a href="https://github.com/kem-labs/fvet/releases">Releases</a></span></footer>
+<script src="../../search-index.js" defer></script>
+<script src="../../assets/site.js" defer></script>
+</body>
+</html>

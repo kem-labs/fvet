@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="en" data-root="../">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Custom rules · fvet</title>
+<meta name="description" content="A custom rule is a rule a team writes in analysis_options.yaml, without writing a plugin: a piece of Dart code with holes in it (a pattern), what to say when code matches it, and optionally how to fix it. yaml fvet: custom-rules: - id: no-direct-http severity: warning message: Use ApiClient instead of calling package:http directly. include: [&#34;lib/**&#34;] exclude: [&#34;lib/core/network/**&#34;] pattern: http.get($URL) fix: apiClient.get($URL) - id: controller-must-be-disposed message: Dispose $C in dispose(). pattern: final $C = $T(); where: $T: { subtype-of: &#34;package:flutter/widgets.dart#ChangeNotifier&#34; } inside: { class-subtype-of: &#34;package:flutter/widgets.dart#State&#34; } unless: { exists-in-class: &#34;$C.dispose()&#34; } fvet: is fvet&#39;s section of analysis_options.yaml: besides custom-rules: it takes every other setting (rules:, metrics:, extends:, exclude:, ...; config-report.md).">
+<link rel="canonical" href="https://kem-labs.github.io/fvet/custom-rules/">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/site.css">
+<script>try{var t=localStorage.getItem("fvet-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the content</a>
+<header class="top">
+<button class="menu" aria-label="Menu" aria-expanded="false"></button>
+<a class="brand" href="../"><svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="var(--brand)"/><path d="M9 16.5l4.5 4.5L23 11.5" fill="none" stroke="var(--brand-fg)" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>fvet</span></a>
+<nav class="main" aria-label="Sections"><a href="../rules/">Rules</a><a href="../metrics/">Metrics</a><a href="../commands/">Commands</a><a href="../configuration/">Configuration</a><a href="../ci/">CI</a></nav>
+<div class="search" role="search"><input type="search" id="q" placeholder="Search" aria-label="Search the documentation" autocomplete="off" spellcheck="false"><kbd>/</kbd><div class="results" id="results" role="listbox" hidden></div></div>
+<a class="gh" href="https://github.com/kem-labs/fvet" aria-label="fvet on GitHub" title="fvet on GitHub"><svg viewBox="0 0 16 16" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></a>
+<button class="theme" aria-label="Switch between light and dark" title="Light or dark"></button>
+</header>
+<div class="page">
+<nav class="side" aria-label="Documentation"><h2>Get started</h2><ul><li><a href="../">Overview</a></li><li><a href="../install/">Install</a></li><li><a href="../quick-start/">Quick start</a></li></ul><h2>Guides</h2><ul><li><a href="../configuration/">Configuration</a></li><li><a href="../presets/">Presets</a></li><li><a href="../baselines/">Baselines</a></li><li><a href="../reporters/">Reporters</a></li><li><a href="../ci/">CI</a></li><li><a href="../custom-rules/" aria-current="page">Custom rules</a></li></ul><h2>Reference</h2><ul><li><a href="../rules/">Rules</a></li><li><a href="../metrics/">Metrics</a></li><li><a href="../commands/">Commands</a></li></ul><h2>Help</h2><ul><li><a href="../feedback/">Feedback</a></li></ul></nav>
+<main id="main">
+<article>
+<h1 id="custom-rules"><a class="anchor" href="#custom-rules" aria-hidden="true">#</a>Custom rules</h1>
+<p>A custom rule is a rule a team writes in <code>analysis_options.yaml</code>, without writing a plugin: a piece of Dart code with holes in it (a <em>pattern</em>), what to say when code matches it, and optionally how to fix it.</p>
+<pre class="lang-yaml"><code><span class="a">fvet</span>:
+  <span class="a">custom-rules</span>:
+    - <span class="a">id</span>: no-direct-http
+      <span class="a">severity</span>: warning
+      <span class="a">message</span>: Use ApiClient instead of calling package:http directly.
+      <span class="a">include</span>: [&#34;lib/**&#34;]
+      <span class="a">exclude</span>: [&#34;lib/core/network/**&#34;]
+      <span class="a">pattern</span>: http.get($URL)
+      <span class="a">fix</span>: apiClient.get($URL)
+
+    - <span class="a">id</span>: controller-must-be-disposed
+      <span class="a">message</span>: Dispose $C in dispose().
+      <span class="a">pattern</span>: final $C = $T();
+      <span class="a">where</span>:
+        <span class="a">$T</span>: { subtype-of: &#34;package:flutter/widgets.dart#ChangeNotifier&#34; }
+        <span class="a">inside</span>: { class-subtype-of: &#34;package:flutter/widgets.dart#State&#34; }
+      <span class="a">unless</span>: { exists-in-class: &#34;$C.dispose()&#34; }</code></pre>
+<p><code>fvet:</code> is fvet&#39;s section of <code>analysis_options.yaml</code>: besides <code>custom-rules:</code> it takes every other setting (<code>rules:</code>, <code>metrics:</code>, <code>extends:</code>, <code>exclude:</code>, ...; <a href="../configuration/#the-fvet-section">Configuration</a>).</p>
+<p>Custom rules run with the built-in rules, in the same pass over the code, and behave like them: their issues appear in every reporter (console, JSON and the others), <code>// ignore: no-direct-http</code> and <code>// ignore_for_file:</code> silence them, <code>--only-rules</code> and <code>--exclude-rules</code> select them by id, <code>include</code> and <code>exclude</code> work as a built-in rule&#39;s, and <code>fvet fix</code> applies their fixes. The results cache knows them: editing a rule re-analyzes the libraries its options file covers, and only those.</p>
+<h2 id="rules"><a class="anchor" href="#rules" aria-hidden="true">#</a>Rules</h2>
+<div class="table"><table>
+<thead><tr><th>key</th><th></th><th></th></tr></thead>
+<tbody>
+<tr><td><code>id</code></td><td>required</td><td>The rule&#39;s name: lowercase letters, digits, <code>-</code> and <code>_</code>. It may not be the name of a built-in rule.</td></tr>
+<tr><td><code>message</code></td><td>required</td><td>The issue&#39;s message. It may name metavariables (<code>Dispose $C.</code>): each is replaced by the code it matched, on one line.</td></tr>
+<tr><td><code>pattern</code></td><td>required</td><td>The code to find: a pattern, or a list of patterns (see <a href="#pattern-lists">Pattern lists</a>).</td></tr>
+<tr><td><code>severity</code></td><td><code>warning</code></td><td><code>error</code>, <code>warning</code>, <code>style</code> or <code>perf</code>.</td></tr>
+<tr><td><code>correction</code></td><td></td><td>A second sentence, what to do instead; metavariables as in <code>message</code>.</td></tr>
+<tr><td><code>fix</code></td><td></td><td>The code that replaces each match (see <a href="#fixes">Fixes</a>).</td></tr>
+<tr><td><code>report</code></td><td>the match</td><td>A metavariable: the issue is reported at the code it matched instead of the whole match (<code>report: $M</code> reports a method&#39;s name).</td></tr>
+<tr><td><code>where</code></td><td></td><td>Conditions every match must meet (see <a href="#conditions">Conditions</a>).</td></tr>
+<tr><td><code>unless</code></td><td></td><td>Conditions that drop a match: a map, or a list of maps (a match is dropped when one of them holds).</td></tr>
+<tr><td><code>include</code>, <code>exclude</code></td><td></td><td>Globs relative to the options file&#39;s folder, as for built-in rules.</td></tr>
+<tr><td><code>effort</code></td><td><code>5</code></td><td>Minutes to fix one issue, for the reports that sum them.</td></tr>
+<tr><td><code>docs</code></td><td></td><td>A link for the reports&#39; documentation column.</td></tr>
+<tr><td><code>tags</code></td><td>the severity&#39;s</td><td>A tag or a list of tags, each one of <code>correctness</code>, <code>readability</code>, <code>maintainability</code>, <code>memory-leak</code>, <code>performance</code> and <code>control-flow</code> (the tags analyze&#39;s HTML report counts issues under): see <a href="#in-the-reports">In the reports</a>.</td></tr>
+</tbody></table></div>
+<p>Rules in a file that another file includes (<code>include:</code>) come before the including file&#39;s own; a rule with the same <code>id</code> replaces the earlier one.</p>
+<h2 id="patterns"><a class="anchor" href="#patterns" aria-hidden="true">#</a>Patterns</h2>
+<p>A pattern is Dart code: an expression (<code>http.get($URL)</code>), a statement (ending with <code>;</code> or a block: <code>continue;</code>, <code>if ($C) { $$$; }</code>), a class member, or a top-level declaration. fvet parses it with its own Dart parser, trying those four in that order, so a pattern that is not valid Dart is a configuration error, reported where the pattern is written.</p>
+<p>A pattern matches code that has the same syntax: the same kinds of nodes, in the same places, with the same names and operators. Spacing, line breaks and comments do not count.</p>
+<h3 id="metavariables"><a class="anchor" href="#metavariables" aria-hidden="true">#</a>Metavariables</h3>
+<p>A metavariable is a name starting with <code>$</code>; it is a valid Dart identifier, so a pattern with metavariables still parses.</p>
+<div class="table"><table>
+<thead><tr><th></th><th>matches</th></tr></thead>
+<tbody>
+<tr><td><code>$NAME</code></td><td>One expression, statement, type, identifier or declared name, whichever the place holds. <code>NAME</code> is a capital letter, then capitals, digits and <code>_</code>.</td></tr>
+<tr><td><code>$_</code></td><td>The same, without a name: two <code>$_</code> need not match the same code.</td></tr>
+<tr><td><code>$$$NAME</code></td><td>Any number of items of a list, none included: arguments, collection elements, parameters, type arguments, statements (<code>$$$NAME;</code> in a block).</td></tr>
+<tr><td><code>$$$</code></td><td>The same, without a name.</td></tr>
+<tr><td><code>$MATCH</code></td><td>Not in a pattern: in conditions, fixes and messages it is the whole match.</td></tr>
+</tbody></table></div>
+<p>A metavariable used twice must match the same code both times (the same tokens): <code>$A == $A</code> matches <code>x == x</code> and <code>a.b == a.b</code>, not <code>x == y</code>.</p>
+<p><code>$name</code> (not capitals) is an ordinary identifier.</p>
+<h3 id="what-a-pattern-matches"><a class="anchor" href="#what-a-pattern-matches" aria-hidden="true">#</a>What a pattern matches</h3>
+<ul>
+<li>Literals match by value: <code>0</code> matches <code>0</code>, <code>00</code> and <code>0x0</code>; <code>&#39;a&#39;</code> matches <code>&#34;a&#34;</code>.</li>
+<li>A creation written without <code>new</code> or <code>const</code> matches one with either: <code>SizedBox($$$A)</code> matches <code>const SizedBox(width: 4)</code>. <code>const SizedBox($$$A)</code> matches only constant ones.</li>
+<li>Annotations and doc comments of a declaration are ignored unless the pattern has some.</li>
+<li>Calls and creations look alike to a parser: <code>Foo()</code>, <code>Foo.named()</code>, <code>p.Foo()</code> in a pattern match the creations <code>Foo()</code>, <code>Foo.named()</code> and <code>p.Foo()</code>, and calls of functions, methods and of function-typed variables (<code>callback()</code>). <code>Foo</code> as a value matches the type literal <code>Foo</code>, and <code>Foo.named</code> a constructor tear-off. <code>$X.length</code> matches <code>list.length</code> and <code>getList().length</code>.</li>
+<li>An identifier pattern (<code>md5</code>) matches references, not labels (<code>md5: 1</code>) or declared names.</li>
+<li>A variable declaration (<code>final $C = $T();</code>) matches local variables, fields and top-level variables alike, reported without the <code>;</code>. <code>final $C = $T();</code> does not match <code>var c = ...</code> or <code>final int c = ...</code>: the keyword and type are part of the pattern (<code>final $T $C = $V;</code> has a type).</li>
+<li>A function declaration (<code>void dispose() { $$$; }</code>) matches functions and methods.</li>
+<li>In a class, mixin, enum or extension pattern, the members of the pattern must be found in that order among the class&#39;s members, other members allowed before, between and after them: <code>class $C extends State&lt;$W&gt; { Widget build($$$P) { $$$; } }</code> matches the State classes with a block <code>build</code>. The class&#39;s header is matched as any other syntax: a class with a <code>with</code> or <code>implements</code> clause the pattern does not have does not match.</li>
+<li><code>$$$</code> lists match the fewest items they can, then more; <code>foo($$$A, last: $L)</code> matches <code>foo(last: 1)</code> and <code>foo(1, 2, last: 3)</code>.</li>
+</ul>
+<p>A pattern cannot be only a metavariable (it would match everything), and its root must be a whole expression, statement or declaration: a type alone (<code>List&lt;$T&gt;</code>), a parameter, a <code>case</code> pattern or an argument cannot be one. They can be inside one: <code>List&lt;$T&gt; $F($$$P) =&gt; $E;</code>.</p>
+<h3 id="pattern-lists"><a class="anchor" href="#pattern-lists" aria-hidden="true">#</a>Pattern lists</h3>
+<p><code>pattern:</code> may be a list. A match of any of them counts, tried in order, and a node is reported once, for the first that matches. An item may be a map with a <code>pattern</code> and its own <code>fix</code>, <code>report</code>, <code>where</code> and <code>unless</code>; the rule&#39;s <code>where</code> and <code>unless</code> apply to every item as well.</p>
+<pre class="lang-yaml"><code>    - <span class="a">id</span>: prefer-first
+      <span class="a">message</span>: Prefer &#39;.first&#39; to the element at index 0.
+      <span class="a">pattern</span>:
+        - <span class="a">pattern</span>: $L[0]
+          <span class="a">fix</span>: $L.first
+          <span class="a">where</span>: { $L: { subtype-of: &#34;dart:core#List&#34; } }
+        - <span class="a">pattern</span>: $L.elementAt(0)
+          <span class="a">fix</span>: $L.first
+      <span class="a">where</span>:
+        <span class="a">$L</span>: { subtype-of: &#34;dart:core#Iterable&#34; }</code></pre>
+<h2 id="conditions"><a class="anchor" href="#conditions" aria-hidden="true">#</a>Conditions</h2>
+<p><code>where:</code> and <code>unless:</code> hold conditions on the metavariables, and on where the match is. In <code>where:</code> every condition must hold. <code>unless:</code> is a map of conditions, or a list of maps: a match is dropped when every condition of one of them holds.</p>
+<h3 id="on-a-metavariable"><a class="anchor" href="#on-a-metavariable" aria-hidden="true">#</a>On a metavariable</h3>
+<pre class="lang-yaml"><code>      <span class="a">where</span>:
+        <span class="a">$M</span>: { text: [substring, replaceAll] }
+        <span class="a">$S</span>: { type: &#34;dart:core#String&#34; }</code></pre>
+<div class="table"><table>
+<thead><tr><th>constraint</th><th>holds when the code the metavariable matched</th></tr></thead>
+<tbody>
+<tr><td><code>text: T</code> or <code>[T, ...]</code></td><td>is written as one of these, comments and spacing aside (<code>a.b</code>, <code>substring</code>).</td></tr>
+<tr><td><code>matches: R</code> or <code>[R, ...]</code></td><td>has a match of one of these regular expressions (Dart&#39;s syntax), as written.</td></tr>
+<tr><td><code>type: N</code> or <code>[N, ...]</code></td><td>has the static type N, nullable or not; <code>dynamic</code> for dynamic. For a type annotation, its type; for a declared name, the declaration&#39;s type.</td></tr>
+<tr><td><code>subtype-of: N</code> or <code>[N, ...]</code></td><td>has a static type that is N or a subtype of it (a type parameter: its bound).</td></tr>
+<tr><td><code>nullable: true</code> or <code>false</code></td><td>has a nullable static type, or not.</td></tr>
+<tr><td><code>refers-to: N</code> or <code>[N, ...]</code></td><td>refers to the declaration N: an identifier&#39;s or a call&#39;s element, a creation&#39;s constructor or class, a type&#39;s class.</td></tr>
+<tr><td><code>kind: K</code> or <code>[K, ...]</code></td><td>is a syntax node of one of these kinds: <code>MethodInvocation</code>, <code>SimpleIdentifier</code>, <code>ParenthesizedExpression</code>, <code>AssignmentExpression</code>, ...</td></tr>
+<tr><td><code>pattern: P</code></td><td>matches the pattern P. The metavariables P binds can be used after it, in the same map and in the fix.</td></tr>
+</tbody></table></div>
+<p>A declaration N is written <code>Name</code>, any declaration of that name, or <code>LIBRARY#Name</code>: declared in LIBRARY or, for a <code>package:</code> URI, anywhere in that package. <code>package:flutter/widgets.dart#State</code> is Flutter&#39;s State, whichever of Flutter&#39;s libraries declares it; <code>dart:core#String</code> is the core String.</p>
+<p>A metavariable&#39;s text, kind and type constraints in <code>where:</code> are checked as soon as it is bound, so they also steer the match: <code>$S.$M($$$)</code> with <code>$M: { text: substring }</code> only looks at calls of methods named substring.</p>
+<pre class="lang-yaml"><code>      <span class="c"># A `!` that is not on a map&#39;s index.</span>
+      <span class="a">pattern</span>: $X!
+      <span class="a">unless</span>:
+        - <span class="a">$X</span>: { pattern: &#34;$M[$K]&#34; }
+          <span class="a">$M</span>: { subtype-of: &#34;dart:core#Map&#34; }</code></pre>
+<h3 id="on-the-match-s-place"><a class="anchor" href="#on-the-match-s-place" aria-hidden="true">#</a>On the match&#39;s place</h3>
+<div class="table"><table>
+<thead><tr><th>condition</th><th>holds when</th></tr></thead>
+<tbody>
+<tr><td><code>inside: { class: N or [N, ...] }</code></td><td>the class, mixin, enum or extension around the match has one of these names.</td></tr>
+<tr><td><code>inside: { class-subtype-of: N or [N, ...] }</code></td><td>that class is N or a subtype of it.</td></tr>
+<tr><td><code>inside: { function: N or [N, ...] }</code></td><td>the function, method or constructor around the match (not a closure) has one of these names.</td></tr>
+<tr><td><code>inside: { kind: K or [K, ...] }</code></td><td>a node around the match has one of these kinds: <code>FieldDeclaration</code>, <code>CatchClause</code>, <code>Annotation</code>, ...</td></tr>
+<tr><td><code>inside: { pattern: P or [P, ...] }</code></td><td>code around the match matches one of the patterns, with the metavariables bound as they are.</td></tr>
+<tr><td><code>exists-in-class: P or [P, ...]</code></td><td>code in the match&#39;s class matches one of the patterns, with the metavariables bound as they are.</td></tr>
+<tr><td><code>exists-in-function: P or [P, ...]</code></td><td>the same, in the match&#39;s function, method or constructor.</td></tr>
+<tr><td><code>exists-in-file: P or [P, ...]</code></td><td>the same, in the file.</td></tr>
+</tbody></table></div>
+<p>Several keys in one <code>inside:</code> must all hold. <code>$MATCH</code> in these patterns is the match itself, not code written the same: <code>unless: { inside: { pattern: &#34;$MATCH = $V&#34; } }</code> drops a match that is the left side of an assignment, but not the <code>a[0]</code> on the right of <code>a[0] = f(a[0])</code>.</p>
+<h2 id="fixes"><a class="anchor" href="#fixes" aria-hidden="true">#</a>Fixes</h2>
+<p><code>fix:</code> is the code that replaces the match, with metavariables replaced by the code they matched, as written (comments and line breaks included). <code>${NAME}</code> is <code>$NAME</code> where letters follow: <code>fix: MediaQuery.${P}Of($$$A)</code>.</p>
+<ul>
+<li>The fix must parse as Dart (metavariables taken as names), and use only the pattern&#39;s metavariables (and those of <code>pattern:</code> constraints); otherwise it is a configuration error.</li>
+<li>An expression is put in parentheses where the fix needs it: <code>$L.first</code> for <code>(a ?? b)[0]</code> is <code>(a ?? b).first</code>, and a fix whose operators bind less tightly than its place in the code is put in parentheses itself.</li>
+<li>A list metavariable alone between brackets, as <code>$$$A</code> in <code>f($$$A)</code>, keeps the list as written: line breaks, comments and the trailing comma. An empty list takes a comma next to it with it: <code>f($$$A, x)</code> is <code>f(x)</code>.</li>
+<li>When the matched code ends a list with a trailing comma, the fix keeps one at the same place, so the formatter lays the code out as before.</li>
+<li>An empty fix (<code>fix: &#34;&#34;</code>) removes the match: with a statement pattern, the statement.</li>
+<li>The fix replaces the whole match: a <code>const</code> or <code>new</code> the pattern did not name is not kept. Write a <code>const</code> item first in a pattern list to keep it (<code>const $S(...)</code> with <code>fix: const $S.square(...)</code>).</li>
+</ul>
+<p><code>fvet fix</code> applies custom fixes like built-in ones, in rounds, and keeps a fix only when the code still compiles after it.</p>
+<h2 id="in-the-reports"><a class="anchor" href="#in-the-reports" aria-hidden="true">#</a>In the reports</h2>
+<p>A custom rule&#39;s issues are in every report of <code>analyze</code>, <code>fix</code> and <code>run</code>, as a built-in rule&#39;s, with what the catalogue gives a built-in rule taken from the rule itself:</p>
+<ul>
+<li><strong>Severity</strong> (<code>severity</code>, default <code>warning</code>): the console and JSON reports, Checkstyle&#39;s <code>severity</code> (style is <code>info</code>), GitHub&#39;s <code>::error</code> or <code>::warning</code>, and the class of the machine-readable reports: Code Climate and GitLab categorize an error or a warning as Bug Risk (blocker, critical), style as Style (minor); Sonar gives LOGICAL or CONVENTIONAL and its impact, as for a built-in rule of that severity (<a href="../reporters/">reporters</a>).</li>
+<li><strong>Documentation</strong> (<code>docs</code>): the link of the console report (<code>id : link</code>), the JSON <code>documentation</code>, the HTML report&#39;s link and Sonar&#39;s rule description (<code>To learn more, visit the documentation LINK</code>). Without <code>docs</code> the console and HTML reports name the rule alone, the JSON <code>documentation</code> is empty, and Sonar&#39;s description is <code>Custom rule ID of the project&#39;s analysis options.</code></li>
+<li><strong>Sonar&#39;s engine</strong> is <code>fvet</code>, as for every rule.</li>
+<li><strong>Tags</strong> (analyze&#39;s HTML report): an issue counts under one tag. With <code>tags:</code>, it is chosen as for a built-in rule: control-flow, memory-leak or performance when listed, else the first one (<code>tags: [maintainability, performance]</code> counts under performance; <code>tags: []</code> under none). Without <code>tags:</code>, it is the tag of the rule&#39;s severity, as its Code Climate category: correctness for an error or a warning, readability for style, performance for perf. It is auto-fixable when the rule has a <code>fix</code>.</li>
+<li><strong>The <code>sarif</code>, <code>junit</code> and <code>github</code> reporters</strong>: SARIF describes the rule as <code>Custom rule ID from the project&#39;s analysis options.</code>, gives it its <code>docs:</code> link as <code>helpUri</code> and its <code>tags:</code> as <code>properties.tags</code> (none without the key: the severity&#39;s tag above is the HTML report&#39;s count, not a tag of the rule), and each result the severity&#39;s level (error, warning, note for style); JUnit&#39;s failure type is the severity; <code>github</code> writes the issue as analyze writes a built-in rule&#39;s, in <code>analyze</code>&#39;s report and in <code>run</code>&#39;s.</li>
+<li><strong>Baselines</strong>: <code>fvet init baseline --analyze</code> lists custom rules&#39; issues as it lists built-in rules&#39;, and every command then leaves them out (<a href="../commands/init-baseline/">init baseline</a>).</li>
+<li><strong><code>init lints-preview</code></strong> lists the custom rules too, with rule type <code>custom</code>, their tags (<code>tags:</code>, or the severity&#39;s), severity, <code>fix</code> and <code>effort</code> (<a href="../commands/init-lints-preview/">init lints-preview</a>, &#34;Custom rules&#34;).</li>
+</ul>
+<h2 id="configuration-errors"><a class="anchor" href="#configuration-errors" aria-hidden="true">#</a>Configuration errors</h2>
+<p>A custom rule with a mistake is not run, and the mistake is shown with the other configuration errors (after the issues of <code>fvet analyze</code>, and in <code>fvet run</code>&#39;s report) at its place in the options file, as <code>invalid-custom-rule</code>:</p>
+<ul>
+<li>a pattern, a fix or a condition&#39;s pattern that does not parse;</li>
+<li>a metavariable in <code>fix</code>, <code>report</code> or a condition that the pattern does not bind;</li>
+<li>an unknown key, constraint, condition or node kind;</li>
+<li>a missing <code>id</code>, <code>message</code> or <code>pattern</code>, an id that is a built-in rule&#39;s or is used twice, an unknown severity or tag, a bad glob or regular expression.</li>
+</ul>
+<p>The rules of the files an options file includes, directly or through other files (by <code>include:</code> or an <code>extends:</code> entry, a path or a <code>package:</code> URI), are checked too, wherever those files are: a mistake in a team&#39;s shared options is shown at its place in that file (its path, line and column), once however many options files include it. Only custom rules are checked in an included file; the rule with the mistake does not run, and the file&#39;s other rules do.</p>
+<p><code>--print-config</code> shows the custom rules that run under <code>custom-rules</code>.</p>
+<h2 id="limits"><a class="anchor" href="#limits" aria-hidden="true">#</a>Limits</h2>
+<p>What patterns cannot say, found by writing built-in rules as patterns (see Validation):</p>
+<ul>
+<li>The enclosing function&#39;s return type: fvet&#39;s widget rules check code in functions that return widgets; <code>inside:</code> knows the enclosing class and the function&#39;s name, not its type.</li>
+<li>How the code behaves: whether an expression only reads values, whether a value is used once.</li>
+<li>Case patterns (<code>case final x!</code>) and type annotations are not roots.</li>
+<li>Text transformations in fixes: <code>maybe${P}Of</code> cannot capitalize <code>$P</code>.</li>
+<li>A list&#39;s layout in a fix that rewrites the list: <code>SizedBox(width: $W, height: $W, $$$C)</code> to <code>SizedBox.square(dimension: $W, $$$C)</code> writes the arguments on one line; <code>fvet fix</code> formats the result afterwards.</li>
+<li><code>avoid-unused-ignores</code> does not report <code>// ignore:</code> comments for custom rules.</li>
+</ul>
+
+</article>
+</main>
+</div>
+<footer><span>fvet 1.0.0 · free for personal and commercial use · closed source</span><span><a href="../feedback/">Feedback</a> · <a href="https://github.com/kem-labs/fvet/issues">Issues</a> · <a href="https://github.com/kem-labs/fvet/releases">Releases</a></span></footer>
+<script src="../search-index.js" defer></script>
+<script src="../assets/site.js" defer></script>
+</body>
+</html>

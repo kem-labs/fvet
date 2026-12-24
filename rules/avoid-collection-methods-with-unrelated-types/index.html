@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en" data-root="../../">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>avoid-collection-methods-with-unrelated-types · fvet</title>
+<meta name="description" content="Reports a collection lookup with a value whose type has nothing to do with what the collection holds, such as map[&#39;id&#39;] on a Map&lt;int, String&gt; or ids.contains(user) on a Set&lt;int&gt;.">
+<link rel="canonical" href="https://kem-labs.github.io/fvet/rules/avoid-collection-methods-with-unrelated-types/">
+<link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/site.css">
+<script>try{var t=localStorage.getItem("fvet-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the content</a>
+<header class="top">
+<button class="menu" aria-label="Menu" aria-expanded="false"></button>
+<a class="brand" href="../../"><svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="var(--brand)"/><path d="M9 16.5l4.5 4.5L23 11.5" fill="none" stroke="var(--brand-fg)" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>fvet</span></a>
+<nav class="main" aria-label="Sections"><a href="../../rules/">Rules</a><a href="../../metrics/">Metrics</a><a href="../../commands/">Commands</a><a href="../../configuration/">Configuration</a><a href="../../ci/">CI</a></nav>
+<div class="search" role="search"><input type="search" id="q" placeholder="Search" aria-label="Search the documentation" autocomplete="off" spellcheck="false"><kbd>/</kbd><div class="results" id="results" role="listbox" hidden></div></div>
+<a class="gh" href="https://github.com/kem-labs/fvet" aria-label="fvet on GitHub" title="fvet on GitHub"><svg viewBox="0 0 16 16" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></a>
+<button class="theme" aria-label="Switch between light and dark" title="Light or dark"></button>
+</header>
+<div class="page">
+<nav class="side" aria-label="Documentation"><h2>Get started</h2><ul><li><a href="../../">Overview</a></li><li><a href="../../install/">Install</a></li><li><a href="../../quick-start/">Quick start</a></li></ul><h2>Guides</h2><ul><li><a href="../../configuration/">Configuration</a></li><li><a href="../../presets/">Presets</a></li><li><a href="../../baselines/">Baselines</a></li><li><a href="../../reporters/">Reporters</a></li><li><a href="../../ci/">CI</a></li><li><a href="../../custom-rules/">Custom rules</a></li></ul><h2>Reference</h2><ul><li><a href="../../rules/" aria-current="page">Rules</a></li><li><a href="../../metrics/">Metrics</a></li><li><a href="../../commands/">Commands</a></li></ul><h2>Help</h2><ul><li><a href="../../feedback/">Feedback</a></li></ul></nav>
+<main id="main">
+<article>
+<p class="crumbs"><a href="../../rules/">Rules</a> / <a href="../../rules/#common">common</a></p><h1 class="rule-id">avoid-collection-methods-with-unrelated-types</h1><dl class="facts"><div><dt>Category</dt><dd><a href="../../rules/#common">common</a></dd></div><div><dt>Severity</dt><dd><span class="sev sev-warning">warning</span></dd></div><div><dt>Fix</dt><dd>no</dd></div><div><dt>In <code>recommended</code></dt><dd><span class="badge rec">recommended</span></dd></div><div><dt>Tags</dt><dd><a class="tag" href="../../presets/#correctness">correctness</a> <a class="tag" href="../../presets/#cwe">cwe</a> <a class="tag" href="../../presets/#types">types</a> <a class="tag" href="../../presets/#collections">collections</a> <a class="tag" href="../../presets/#recommended">recommended</a></dd></div><div><dt>Effort</dt><dd>3 min</dd></div><div><dt>Since</dt><dd>fvet 1.0.0</dd></div></dl><p>Reports a collection lookup with a value whose type has nothing to do with what the collection holds, such as <code>map[&#39;id&#39;]</code> on a <code>Map&lt;int, String&gt;</code> or <code>ids.contains(user)</code> on a <code>Set&lt;int&gt;</code>. These methods accept any object, so the code compiles, but the lookup can never find anything: it always returns <code>null</code> or <code>false</code>.</p>
+<p>The lookups checked are:</p>
+<ul>
+<li>on a map: <code>[]</code> (also when assigning to it), <code>containsKey</code>, <code>containsValue</code> (compared with the value type) and <code>remove</code>;</li>
+<li>on any iterable: <code>contains</code>; on a list, set or queue: <code>remove</code>;</li>
+<li>on a set: <code>lookup</code>, and <code>containsAll</code>, <code>difference</code>, <code>intersection</code>, <code>removeAll</code> and <code>retainAll</code>, which take an iterable whose element type is compared. For a list or set literal argument, the type of its first element that is not <code>null</code> is used (spreads and <code>for</code> and <code>if</code> elements are skipped).</li>
+</ul>
+<p>The receiver can be a subtype of these (such as a <code>MapBase</code> subclass) and can be used with <code>?.</code> or <code>?[]</code>, but cascaded calls (<code>..remove(x)</code>) are not checked. The collection&#39;s element type must be a class type: a collection of <code>dynamic</code>, of a type parameter, or of a function or record type is not checked.</p>
+<p>Two class types are related when one of them is the other or has it among its supertypes; <code>?</code> does not matter. Type arguments are then compared as well, unless the collection&#39;s class declares <code>operator ==</code> itself (so <code>List&lt;String&gt;</code> is related to <code>List&lt;int&gt;</code>, but <code>Set&lt;String&gt;</code> is not related to <code>Set&lt;int&gt;</code>). They are compared only when the argument&#39;s class is the collection&#39;s class or a subclass of it and both have the same number of type arguments, one position at a time: <code>SubBox&lt;String&gt;</code> (with <code>class SubBox&lt;T&gt; extends Box&lt;T&gt;</code>) is unrelated to <code>Box&lt;int&gt;</code>, while <code>Box&lt;String&gt;</code> is related to <code>SubBox&lt;int&gt;</code>. Inside type arguments, <code>dynamic</code> and <code>Object</code> are unrelated to any other class when <code>strict</code> is on, whatever the method; <code>Null</code> is unrelated to everything but <code>Null</code> and <code>Object</code>; a class&#39;s own <code>==</code> does not matter; and type arguments are compared again, so <code>Box&lt;Box&lt;String&gt;&gt;</code> is unrelated to <code>Box&lt;Box&lt;int&gt;&gt;</code>. A key typed <code>Key&lt;T&gt;</code> for an unbounded <code>T</code> is thus reported on a <code>Map&lt;Key&lt;Object?&gt;, V&gt;</code>. A type parameter is related when its bound, or the type it was promoted to (after <code>t is int</code>), is the collection&#39;s type or a subtype of it. <code>Null</code> is related to nullable types only. A function or record type is never related to a class type.</p>
+<p><code>dynamic</code> and <code>Object</code> arguments get special treatment:</p>
+<ul>
+<li><code>dynamic</code> is reported for <code>[]</code> when <code>strict</code> is on, never for the other methods, and skipped as the element type of an iterable argument;</li>
+<li><code>Object</code> and <code>Object?</code> are reported for <code>[]</code> and as the element type of an iterable argument when <code>strict</code> is on and the collection&#39;s class does not declare <code>operator ==</code> itself. <code>String</code>, <code>num</code>, <code>Duration</code>, <code>DateTime</code>, <code>Uri</code>, <code>List</code> and classes with their own <code>==</code> are not reported; <code>int</code>, <code>double</code>, <code>bool</code>, enums, and classes that only inherit <code>==</code> are. They are never reported for the methods that take a single value.</li>
+</ul>
+<p>The whole lookup is reported.</p>
+<h2 id="options"><a class="anchor" href="#options" aria-hidden="true">#</a>Options</h2><div class="table"><table class="options"><thead><tr><th>Option</th><th>Type</th><th>Default</th><th>Meaning</th></tr></thead><tbody><tr><td><code>strict</code></td><td>boolean</td><td><code>true</code></td><td>Also report <code>dynamic</code> and <code>Object</code> arguments, as described above. With <code>false</code>, they are never reported.</td></tr></tbody></table></div><p class="note">Every rule also takes the <a href="../../configuration/#rule-options">common options</a> <code>severity</code>, <code>exclude</code> and <code>include</code>.</p><h2 id="examples"><a class="anchor" href="#examples" aria-hidden="true">#</a>Examples</h2><figure class="example bad"><figcaption>Reported</figcaption><pre class="lang-dart"><code><span class="k">void</span> maps(Map&lt;int, String&gt; map, String s, int i, num n, int? ni, Object o,
+    Object? no, <span class="k">dynamic</span> d, Dog dog) {
+<span class="hit">  print(<mark title="Avoid collection methods with unrelated types.">map[s]</mark>);</span>
+  print(map[i]);
+  print(map[n]);
+  print(map[ni]);
+<span class="hit">  print(<mark title="Avoid collection methods with unrelated types.">map[o]</mark>);</span>
+<span class="hit">  print(<mark title="Avoid collection methods with unrelated types.">map[no]</mark>);</span>
+<span class="hit">  print(<mark title="Avoid collection methods with unrelated types.">map[d]</mark>);</span>
+<span class="hit">  print(<mark title="Avoid collection methods with unrelated types.">map[</mark><mark title="Avoid collection methods with unrelated types."><span class="k">null</span></mark><mark title="Avoid collection methods with unrelated types.">]</mark>);</span>
+  map[i] = <span class="s">&#39;a&#39;</span>;
+<span class="hit">  print(<mark title="Avoid collection methods with unrelated types.">map.containsKey(s)</mark>);</span>
+  print(map.containsKey(i));
+<span class="hit">  print(<mark title="Avoid collection methods with unrelated types.">map.containsValue(i)</mark>);</span>
+  print(map.containsValue(s));
+<span class="hit">  print(<mark title="Avoid collection methods with unrelated types.">map.remove(s)</mark>);</span>
+  print(map.remove(i));
+<span class="hit">  print(<mark title="Avoid collection methods with unrelated types.">map.remove(dog)</mark>);</span>
+  print(map.putIfAbsent(i, () =&gt; <span class="s">&#39;&#39;</span>));
+}</code></pre><ul class="messages"><li>Avoid collection methods with unrelated types.</li></ul></figure><figure class="example good"><figcaption>Not reported</figcaption><pre class="lang-dart"><code><span class="k">void</span> records(Map&lt;(int, int), String&gt; pairs, (int, String) other) {
+  print(pairs[other]);
+  print(pairs[(<span class="n">1</span>, <span class="n">2</span>)]);
+}</code></pre></figure><h2 id="configuration"><a class="anchor" href="#configuration" aria-hidden="true">#</a>Configuration</h2><p>Enable it in the <code>fvet:</code> section of <code>analysis_options.yaml</code>, shown with its options' defaults:</p><pre class="lang-yaml"><code><span class="a">fvet</span>:
+  <span class="a">rules</span>:
+    - <span class="a">avoid-collection-methods-with-unrelated-types</span>:
+        <span class="a">strict</span>: <span class="k">true</span></code></pre>
+<p>To ignore an issue: <code>// ignore: avoid-collection-methods-with-unrelated-types</code> on the line or the line before, or <code>// ignore_for_file: avoid-collection-methods-with-unrelated-types</code> in the file (<a href="../../configuration/#ignore-comments">ignore comments</a>). Run only this rule with <code>fvet analyze --only-rules=avoid-collection-methods-with-unrelated-types .</code></p>
+</article>
+</main>
+</div>
+<footer><span>fvet 1.0.0 · free for personal and commercial use · closed source</span><span><a href="../../feedback/">Feedback</a> · <a href="https://github.com/kem-labs/fvet/issues">Issues</a> · <a href="https://github.com/kem-labs/fvet/releases">Releases</a></span></footer>
+<script src="../../search-index.js" defer></script>
+<script src="../../assets/site.js" defer></script>
+</body>
+</html>

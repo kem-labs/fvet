@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en" data-root="../../">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>avoid-unnecessary-collections · fvet</title>
+<meta name="description" content="Reports a list, set or map literal with a single element that only wraps a value on its way somewhere the value could go by itself.">
+<link rel="canonical" href="https://kem-labs.github.io/fvet/rules/avoid-unnecessary-collections/">
+<link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/site.css">
+<script>try{var t=localStorage.getItem("fvet-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the content</a>
+<header class="top">
+<button class="menu" aria-label="Menu" aria-expanded="false"></button>
+<a class="brand" href="../../"><svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="var(--brand)"/><path d="M9 16.5l4.5 4.5L23 11.5" fill="none" stroke="var(--brand-fg)" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>fvet</span></a>
+<nav class="main" aria-label="Sections"><a href="../../rules/">Rules</a><a href="../../metrics/">Metrics</a><a href="../../commands/">Commands</a><a href="../../configuration/">Configuration</a><a href="../../ci/">CI</a></nav>
+<div class="search" role="search"><input type="search" id="q" placeholder="Search" aria-label="Search the documentation" autocomplete="off" spellcheck="false"><kbd>/</kbd><div class="results" id="results" role="listbox" hidden></div></div>
+<a class="gh" href="https://github.com/kem-labs/fvet" aria-label="fvet on GitHub" title="fvet on GitHub"><svg viewBox="0 0 16 16" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></a>
+<button class="theme" aria-label="Switch between light and dark" title="Light or dark"></button>
+</header>
+<div class="page">
+<nav class="side" aria-label="Documentation"><h2>Get started</h2><ul><li><a href="../../">Overview</a></li><li><a href="../../install/">Install</a></li><li><a href="../../quick-start/">Quick start</a></li></ul><h2>Guides</h2><ul><li><a href="../../configuration/">Configuration</a></li><li><a href="../../presets/">Presets</a></li><li><a href="../../baselines/">Baselines</a></li><li><a href="../../reporters/">Reporters</a></li><li><a href="../../ci/">CI</a></li><li><a href="../../custom-rules/">Custom rules</a></li></ul><h2>Reference</h2><ul><li><a href="../../rules/" aria-current="page">Rules</a></li><li><a href="../../metrics/">Metrics</a></li><li><a href="../../commands/">Commands</a></li></ul><h2>Help</h2><ul><li><a href="../../feedback/">Feedback</a></li></ul></nav>
+<main id="main">
+<article>
+<p class="crumbs"><a href="../../rules/">Rules</a> / <a href="../../rules/#common">common</a></p><h1 class="rule-id">avoid-unnecessary-collections</h1><dl class="facts"><div><dt>Category</dt><dd><a href="../../rules/#common">common</a></dd></div><div><dt>Severity</dt><dd><span class="sev sev-warning">warning</span></dd></div><div><dt>Fix</dt><dd><span class="badge fix">fix</span></dd></div><div><dt>In <code>recommended</code></dt><dd><span class="badge rec">recommended</span></dd></div><div><dt>Tags</dt><dd><a class="tag" href="../../presets/#correctness">correctness</a> <a class="tag" href="../../presets/#collections">collections</a> <a class="tag" href="../../presets/#recommended">recommended</a></dd></div><div><dt>Effort</dt><dd>2 min</dd></div><div><dt>Since</dt><dd>fvet 1.0.0</dd></div></dl><p>Reports a list, set or map literal with a single element that only wraps a value on its way somewhere the value could go by itself. Building the collection costs an allocation and hides what the code does. The literal is reported, and the message says what to use instead:</p>
+<div class="table"><table>
+<thead><tr><th>Code</th><th>Suggestion</th><th>Fixed to</th></tr></thead>
+<tbody>
+<tr><td><code>...[x]</code>, <code>...?{x}</code>, <code>...{k: v}</code> in another collection</td><td>the element itself</td><td><code>x</code>, <code>k: v</code></td></tr>
+<tr><td><code>for (final e in [x])</code> (a list literal only)</td><td>the value, without the loop</td><td>not fixed</td></tr>
+<tr><td><code>[x].join(&#39;,&#39;)</code>, <code>[x].contains(y)</code>, <code>[x].length</code>, any method or getter on the literal</td><td>the value</td><td>not fixed</td></tr>
+<tr><td><code>Future.wait([f])</code>, <code>Future.any([f])</code></td><td><code>await f</code></td><td>not fixed</td></tr>
+<tr><td><code>list.addAll([x])</code>, <code>set.addAll({x})</code></td><td><code>add</code></td><td><code>list.add(x)</code></td></tr>
+<tr><td><code>set.containsAll([x])</code>, <code>set.removeAll([x])</code></td><td><code>contains</code>, <code>remove</code></td><td><code>set.contains(x)</code>, <code>set.remove(x)</code></td></tr>
+<tr><td><code>list.insertAll(i, [x])</code></td><td><code>insert</code></td><td><code>list.insert(i, x)</code></td></tr>
+<tr><td><code>map.addAll({k: v})</code></td><td><code>[]=</code></td><td>not fixed</td></tr>
+<tr><td><code>containsAll([x])</code>, <code>containsAllInOrder([x])</code> (functions returning a <code>Matcher</code>)</td><td><code>contains</code></td><td><code>contains(x)</code></td></tr>
+<tr><td><code>Stream.fromFutures([f])</code>, <code>Stream.fromIterable([x])</code></td><td><code>Stream.fromFuture</code>, <code>Stream.value</code></td><td><code>Stream.fromFuture(f)</code>, <code>Stream.value(x)</code></td></tr>
+</tbody></table></div>
+<p>The methods are checked on <code>List</code>, <code>Set</code> and <code>Map</code> and their subtypes (not on <code>Queue</code> or other classes with an <code>addAll</code>), and not in cascades. Except in a spread or a loop, a <code>const</code> literal, or one whose element is an <code>if</code>, <code>for</code>, spread or <code>?x</code> element, is not reported.</p>
+<p>A literal used as the target of a call or getter is not reported when the result goes, through other expressions of the same function, into a variable&#39;s initializer, the right side of an assignment, or an argument whose parameter is an <code>Iterable</code>, a <code>Map</code> or a <code>JSArray</code>: <code>final names = [name].join(&#39;,&#39;)</code> and <code>takeList([x].toList())</code> are not reported, <code>print([x].toList())</code> is.</p>
+<p>The spread fix keeps the comments before the element and the first comment after its trailing comma, and removes the comments before the spread and the blank line after it.</p>
+<h2 id="examples"><a class="anchor" href="#examples" aria-hidden="true">#</a>Examples</h2><figure class="example bad"><figcaption>Reported</figcaption><pre class="lang-dart"><code>Future&lt;<span class="k">void</span>&gt; futures(Future&lt;int&gt; f) <span class="k">async</span> {
+<span class="hit">  <span class="k">await</span> Future.wait(<mark title="Avoid unnecessary collections. Try awaiting this &#39;Future&#39; directly.">[f]</mark>);</span>
+<span class="hit">  <span class="k">await</span> Future.any(<mark title="Avoid unnecessary collections. Try awaiting this &#39;Future&#39; directly.">[f]</mark>);</span>
+  <span class="k">await</span> Future.wait([f, load()]);
+<span class="hit">  <span class="k">await</span> Future.wait(<mark title="Avoid unnecessary collections. Try awaiting this &#39;Future&#39; directly.">&lt;Future&lt;int&gt;&gt;[f]</mark>);</span>
+<span class="hit">  <span class="k">final</span> results = <span class="k">await</span> Future.wait(<mark title="Avoid unnecessary collections. Try awaiting this &#39;Future&#39; directly.">[load()]</mark>);</span>
+  print(results);
+<span class="hit">  Future.wait(<mark title="Avoid unnecessary collections. Try awaiting this &#39;Future&#39; directly.">[f]</mark>);</span>
+  <span class="k">await</span> Future.wait([]);
+<span class="hit">  <span class="k">await</span> Future.wait(<mark title="Avoid unnecessary collections. Try awaiting this &#39;Future&#39; directly.">{f}</mark>);</span>
+}</code></pre><ul class="messages"><li>Avoid unnecessary collections. Try awaiting this &#39;Future&#39; directly.</li></ul></figure><figure class="example good"><figcaption>Not reported</figcaption><pre class="lang-dart"><code>Future&lt;int&gt; load() <span class="k">async</span> =&gt; <span class="n">1</span>;</code></pre></figure><h2 id="configuration"><a class="anchor" href="#configuration" aria-hidden="true">#</a>Configuration</h2><p>Enable it in the <code>fvet:</code> section of <code>analysis_options.yaml</code>:</p><pre class="lang-yaml"><code><span class="a">fvet</span>:
+  <span class="a">rules</span>:
+    - avoid-unnecessary-collections</code></pre>
+<p>To ignore an issue: <code>// ignore: avoid-unnecessary-collections</code> on the line or the line before, or <code>// ignore_for_file: avoid-unnecessary-collections</code> in the file (<a href="../../configuration/#ignore-comments">ignore comments</a>). Run only this rule with <code>fvet analyze --only-rules=avoid-unnecessary-collections .</code></p>
+</article>
+</main>
+</div>
+<footer><span>fvet 1.0.0 · free for personal and commercial use · closed source</span><span><a href="../../feedback/">Feedback</a> · <a href="https://github.com/kem-labs/fvet/issues">Issues</a> · <a href="https://github.com/kem-labs/fvet/releases">Releases</a></span></footer>
+<script src="../../search-index.js" defer></script>
+<script src="../../assets/site.js" defer></script>
+</body>
+</html>

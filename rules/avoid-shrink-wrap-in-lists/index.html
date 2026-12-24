@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en" data-root="../../">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>avoid-shrink-wrap-in-lists · fvet</title>
+<meta name="description" content="Reports a ListView given a shrinkWrap argument inside a Column, a Row or another ListView.">
+<link rel="canonical" href="https://kem-labs.github.io/fvet/rules/avoid-shrink-wrap-in-lists/">
+<link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/site.css">
+<script>try{var t=localStorage.getItem("fvet-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the content</a>
+<header class="top">
+<button class="menu" aria-label="Menu" aria-expanded="false"></button>
+<a class="brand" href="../../"><svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="var(--brand)"/><path d="M9 16.5l4.5 4.5L23 11.5" fill="none" stroke="var(--brand-fg)" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>fvet</span></a>
+<nav class="main" aria-label="Sections"><a href="../../rules/">Rules</a><a href="../../metrics/">Metrics</a><a href="../../commands/">Commands</a><a href="../../configuration/">Configuration</a><a href="../../ci/">CI</a></nav>
+<div class="search" role="search"><input type="search" id="q" placeholder="Search" aria-label="Search the documentation" autocomplete="off" spellcheck="false"><kbd>/</kbd><div class="results" id="results" role="listbox" hidden></div></div>
+<a class="gh" href="https://github.com/kem-labs/fvet" aria-label="fvet on GitHub" title="fvet on GitHub"><svg viewBox="0 0 16 16" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></a>
+<button class="theme" aria-label="Switch between light and dark" title="Light or dark"></button>
+</header>
+<div class="page">
+<nav class="side" aria-label="Documentation"><h2>Get started</h2><ul><li><a href="../../">Overview</a></li><li><a href="../../install/">Install</a></li><li><a href="../../quick-start/">Quick start</a></li></ul><h2>Guides</h2><ul><li><a href="../../configuration/">Configuration</a></li><li><a href="../../presets/">Presets</a></li><li><a href="../../baselines/">Baselines</a></li><li><a href="../../reporters/">Reporters</a></li><li><a href="../../ci/">CI</a></li><li><a href="../../custom-rules/">Custom rules</a></li></ul><h2>Reference</h2><ul><li><a href="../../rules/" aria-current="page">Rules</a></li><li><a href="../../metrics/">Metrics</a></li><li><a href="../../commands/">Commands</a></li></ul><h2>Help</h2><ul><li><a href="../../feedback/">Feedback</a></li></ul></nav>
+<main id="main">
+<article>
+<p class="crumbs"><a href="../../rules/">Rules</a> / <a href="../../rules/#flutter">flutter</a></p><h1 class="rule-id">avoid-shrink-wrap-in-lists</h1><dl class="facts"><div><dt>Category</dt><dd><a href="../../rules/#flutter">flutter</a></dd></div><div><dt>Severity</dt><dd><span class="sev sev-warning">warning</span></dd></div><div><dt>Fix</dt><dd>no</dd></div><div><dt>In <code>recommended</code></dt><dd>no</dd></div><div><dt>Tags</dt><dd><a class="tag" href="../../presets/#correctness">correctness</a></dd></div><div><dt>Effort</dt><dd>8 min</dd></div><div><dt>Since</dt><dd>fvet 1.0.0</dd></div></dl><p>Reports a <code>ListView</code> given a <code>shrinkWrap</code> argument inside a <code>Column</code>, a <code>Row</code> or another <code>ListView</code>. A shrink-wrapped list lays out all of its children to measure itself, so it gives up the lazy building that makes a <code>ListView</code> cheap; inside another list or a flex layout, slivers (a <code>CustomScrollView</code>) usually do the job without that cost.</p>
+<p>The argument counts whatever its value, <code>shrinkWrap: false</code> included. Every <code>ListView</code> constructor counts (<code>builder</code>, <code>separated</code>, <code>custom</code>). The surrounding <code>Column</code>, <code>Row</code> or <code>ListView</code> may be any number of levels up (<code>Column(children: [Center(child: ListView(shrinkWrap: true))])</code>), across closures such as a <code>builder</code> callback, but it must be in the same widget declaration as the list or in one around it: a <code>ListView</code> returned by a helper that a <code>Column</code> calls is not reported. A <code>ListView</code> that only sits in a <code>Center</code>, <code>Flex</code>, <code>Wrap</code>, <code>Stack</code>, <code>GridView</code>, <code>PageView</code>, <code>CustomScrollView</code> or <code>SingleChildScrollView</code>, or in no widget at all, is not reported. The classes are recognized by name, whatever library declares them, through a type alias too; subclasses are not.</p>
+<p>Only code in widget declarations (functions, methods and getters whose return type gives widgets, with their local functions and closures) is checked; field initializers, top-level variables and functions returning <code>Object</code> or <code>dynamic</code> are not. The whole <code>ListView</code> creation is reported.</p>
+<p>The <code>ListView</code> is reported once, even in a local function that returns a widget inside a <code>build</code> method.</p>
+<h2 id="examples"><a class="anchor" href="#examples" aria-hidden="true">#</a>Examples</h2><figure class="example bad"><figcaption>Reported</figcaption><pre class="lang-dart"><code><span class="hit">Widget inRow() =&gt; Row(children: [<mark title="Avoid passing &#39;shrinkWrap&#39; to &#39;ListView&#39; as it can degrade performance. Try using slivers instead.">ListView(shrinkWrap: </mark><mark title="Avoid passing &#39;shrinkWrap&#39; to &#39;ListView&#39; as it can degrade performance. Try using slivers instead."><span class="k">true</span></mark><mark title="Avoid passing &#39;shrinkWrap&#39; to &#39;ListView&#39; as it can degrade performance. Try using slivers instead.">)</mark>]);</span></code></pre><ul class="messages"><li>Avoid passing &#39;shrinkWrap&#39; to &#39;ListView&#39; as it can degrade performance. Try using slivers instead.</li></ul></figure><figure class="example good"><figcaption>Not reported</figcaption><pre class="lang-dart"><code><span class="c">// Not reported: no Column, Row or ListView around it.</span>
+Widget alone() =&gt; ListView(shrinkWrap: <span class="k">true</span>);</code></pre></figure><h2 id="configuration"><a class="anchor" href="#configuration" aria-hidden="true">#</a>Configuration</h2><p>Enable it in the <code>fvet:</code> section of <code>analysis_options.yaml</code>:</p><pre class="lang-yaml"><code><span class="a">fvet</span>:
+  <span class="a">rules</span>:
+    - avoid-shrink-wrap-in-lists</code></pre>
+<p>To ignore an issue: <code>// ignore: avoid-shrink-wrap-in-lists</code> on the line or the line before, or <code>// ignore_for_file: avoid-shrink-wrap-in-lists</code> in the file (<a href="../../configuration/#ignore-comments">ignore comments</a>). Run only this rule with <code>fvet analyze --only-rules=avoid-shrink-wrap-in-lists .</code></p>
+</article>
+</main>
+</div>
+<footer><span>fvet 1.0.0 · free for personal and commercial use · closed source</span><span><a href="../../feedback/">Feedback</a> · <a href="https://github.com/kem-labs/fvet/issues">Issues</a> · <a href="https://github.com/kem-labs/fvet/releases">Releases</a></span></footer>
+<script src="../../search-index.js" defer></script>
+<script src="../../assets/site.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en" data-root="../../">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>avoid-unsafe-collection-methods · fvet</title>
+<meta name="description" content="Reports iterable members that throw when the iterable is empty or has no matching element: first, last, single, firstWhere, lastWhere, singleWhere, elementAt and the index operator [].">
+<link rel="canonical" href="https://kem-labs.github.io/fvet/rules/avoid-unsafe-collection-methods/">
+<link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/site.css">
+<script>try{var t=localStorage.getItem("fvet-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the content</a>
+<header class="top">
+<button class="menu" aria-label="Menu" aria-expanded="false"></button>
+<a class="brand" href="../../"><svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="var(--brand)"/><path d="M9 16.5l4.5 4.5L23 11.5" fill="none" stroke="var(--brand-fg)" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>fvet</span></a>
+<nav class="main" aria-label="Sections"><a href="../../rules/">Rules</a><a href="../../metrics/">Metrics</a><a href="../../commands/">Commands</a><a href="../../configuration/">Configuration</a><a href="../../ci/">CI</a></nav>
+<div class="search" role="search"><input type="search" id="q" placeholder="Search" aria-label="Search the documentation" autocomplete="off" spellcheck="false"><kbd>/</kbd><div class="results" id="results" role="listbox" hidden></div></div>
+<a class="gh" href="https://github.com/kem-labs/fvet" aria-label="fvet on GitHub" title="fvet on GitHub"><svg viewBox="0 0 16 16" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></a>
+<button class="theme" aria-label="Switch between light and dark" title="Light or dark"></button>
+</header>
+<div class="page">
+<nav class="side" aria-label="Documentation"><h2>Get started</h2><ul><li><a href="../../">Overview</a></li><li><a href="../../install/">Install</a></li><li><a href="../../quick-start/">Quick start</a></li></ul><h2>Guides</h2><ul><li><a href="../../configuration/">Configuration</a></li><li><a href="../../presets/">Presets</a></li><li><a href="../../baselines/">Baselines</a></li><li><a href="../../reporters/">Reporters</a></li><li><a href="../../ci/">CI</a></li><li><a href="../../custom-rules/">Custom rules</a></li></ul><h2>Reference</h2><ul><li><a href="../../rules/" aria-current="page">Rules</a></li><li><a href="../../metrics/">Metrics</a></li><li><a href="../../commands/">Commands</a></li></ul><h2>Help</h2><ul><li><a href="../../feedback/">Feedback</a></li></ul></nav>
+<main id="main">
+<article>
+<p class="crumbs"><a href="../../rules/">Rules</a> / <a href="../../rules/#common">common</a></p><h1 class="rule-id">avoid-unsafe-collection-methods</h1><dl class="facts"><div><dt>Category</dt><dd><a href="../../rules/#common">common</a></dd></div><div><dt>Severity</dt><dd><span class="sev sev-warning">warning</span></dd></div><div><dt>Fix</dt><dd><span class="badge fix">fix</span></dd></div><div><dt>In <code>recommended</code></dt><dd><span class="badge rec">recommended</span></dd></div><div><dt>Tags</dt><dd><a class="tag" href="../../presets/#correctness">correctness</a> <a class="tag" href="../../presets/#maintainability">maintainability</a> <a class="tag" href="../../presets/#cwe">cwe</a> <a class="tag" href="../../presets/#collections">collections</a> <a class="tag" href="../../presets/#recommended">recommended</a></dd></div><div><dt>Effort</dt><dd>4 min</dd></div><div><dt>Since</dt><dd>fvet 1.0.0</dd></div></dl><p>Reports iterable members that throw when the iterable is empty or has no matching element: <code>first</code>, <code>last</code>, <code>single</code>, <code>firstWhere</code>, <code>lastWhere</code>, <code>singleWhere</code>, <code>elementAt</code> and the index operator <code>[]</code>. Each has a counterpart in <code>package:collection</code> (or in <code>dart:core</code> for <code>elementAtOrNull</code>, <code>firstOrNull</code> and their kin) that returns <code>null</code> instead, which makes the empty case visible in the types.</p>
+<p>Reported:</p>
+<ul>
+<li><code>x.first</code>, <code>x.last</code> and <code>x.single</code> on any iterable, including the fields of an object pattern such as <code>case List(:final first)</code>;</li>
+<li><code>x.firstWhere(...)</code>, <code>x.lastWhere(...)</code> and <code>x.singleWhere(...)</code> without an <code>orElse</code> argument, and <code>x.elementAt(i)</code>;</li>
+<li><code>x[i]</code> on an iterable (a list, or any other <code>Iterable</code> with an index operator), but not as the target of <code>=</code> or a compound assignment such as <code>+=</code> or <code>??=</code>. <code>x[i]++</code> and <code>--x[i]</code> are reported. Nor is <code>x[i]</code> reported where <code>x</code> reads a member named <code>codeUnits</code> of anything but a plain name: <code>&#39;abc&#39;.codeUnits[0]</code> and <code>a.b.codeUnits[0]</code> are not reported, <code>s.codeUnits[0]</code> is.</li>
+</ul>
+<p>Not reported, because the code shows the collection is not empty:</p>
+<ul>
+<li>inside an <code>if</code> whose condition has <code>x.isNotEmpty</code>, <code>x.length &gt; n</code> (with <code>n</code> a number), or <code>x.length &gt;= n</code> or <code>x.length == n</code> (with <code>n</code> at least 1), alone or combined with <code>&amp;&amp;</code> or <code>||</code>; the condition itself and both branches count. <code>if (x.isEmpty) return;</code> does not count, nor do <code>while</code>, <code>assert</code>, <code>?:</code>, an <code>if</code> element in a collection literal, or a switch;</li>
+<li>on the right of <code>&amp;&amp;</code> or <code>||</code> when the left is such a test;</li>
+<li>inside a <code>for</code> loop that declares one variable and compares it with <code>x.length</code> in its condition, and inside <code>for (final e in x)</code>;</li>
+<li>inside an <code>itemBuilder</code> closure passed next to <code>itemCount: x.length</code> or <code>childCount: x.length</code>, and inside the generator of <code>List.generate(x.length, ...)</code>;</li>
+<li><code>x[random.nextInt(x.length)]</code>;</li>
+<li><code>first</code> and <code>last</code> on an enum&#39;s <code>values</code> named with the enum (<code>Color.values.first</code>, but not <code>values.first</code> inside the enum), and <code>firstWhere</code>, <code>lastWhere</code>, <code>singleWhere</code> and <code>elementAt</code> on <code>values</code>.</li>
+</ul>
+<p>These guards, except the one for enums, cover <code>first</code>, <code>last</code>, <code>single</code> and <code>[]</code>, not the methods. They apply only when <code>x</code> is a simple name or <code>this.x</code>, and for <code>[]</code> only when the index is a name.</p>
+<p>The member name, or the whole <code>x[i]</code>, is reported.</p>
+<p>The fix replaces the member with its <code>OrNull</code> counterpart (<code>first</code> with <code>firstOrNull</code>, <code>firstWhere</code> with <code>firstWhereOrNull</code>) and <code>x[i]</code> with <code>x.elementAtOrNull(i)</code>. It adds no import.</p>
+<p>The result may be <code>null</code> where the code needs a value, and the fixed file would then not compile: <code>x.firstOrNull.length</code>, a nullable value passed for a non-nullable parameter, assigned to a non-nullable variable or returned from a function with a non-nullable return type, <code>firstWhereOrNull</code> without <code>package:collection</code>, and <code>maybe.elementAtOrNull(0)</code> written for <code>maybe?[0]</code>. So the fix is applied only where the code still compiles with a nullable result:</p>
+<ul>
+<li>the value is nullable already, or it is a statement of its own, interpolated, compared with <code>==</code> or <code>!=</code>, on the left of <code>??</code>, or tested with <code>is</code> or cast with <code>as</code>;</li>
+<li>it is passed for a nullable or <code>dynamic</code> parameter or index, assigned to a nullable variable, field or setter, or returned where the declared return type (or the type the future of an <code>async</code> function completes with) is nullable;</li>
+<li>it is a branch of <code>?:</code> or the right of <code>??</code> whose whole result goes to such a place, an element of a collection literal whose element type is nullable or goes to such a place, or the subject of a switch with a <code>default</code>, <code>_</code> or untyped <code>final x</code> case;</li>
+<li>it is the subject of a switch statement that need not match every value (not an enum, a sealed class, <code>bool</code> or <code>num</code>), when no case compares it with <code>&lt;</code>, <code>&lt;=</code>, <code>&gt;</code> or <code>&gt;=</code> and a variable bound to it (<code>case final p when ...</code>) is used only where null fits;</li>
+<li>it initializes a variable declared without a type whose every use is such a place;</li>
+<li>an assignment to a local variable or parameter also needs every read of the variable (outside the other branch of an <code>if</code>) to take a nullable value, because the assignment narrows its type;</li>
+<li><code>firstWhereOrNull</code>, <code>lastWhereOrNull</code> and <code>singleWhereOrNull</code> need an extension providing them (such as <code>package:collection</code>&#39;s) in scope;</li>
+<li><code>x?[i]</code> and <code>x..[i]</code> are not fixed.</li>
+</ul>
+<p>Where <code>++</code> or <code>--</code> is applied to a reported element, the rest of the file is still fixed. A field of an object pattern is reported once. Patterns are not fixed.</p>
+<h2 id="examples"><a class="anchor" href="#examples" aria-hidden="true">#</a>Examples</h2><figure class="example bad"><figcaption>Reported</figcaption><pre class="lang-dart"><code><span class="k">void</span> properties() {
+<span class="hit">  print(names.<mark title="Calling this method/property may throw an exception. Try using the safe &#39;firstOrNull&#39; from &#39;package:collection&#39; instead.">first</mark>);</span>
+<span class="hit">  print(names.<mark title="Calling this method/property may throw an exception. Try using the safe &#39;lastOrNull&#39; from &#39;package:collection&#39; instead.">last</mark>);</span>
+<span class="hit">  print(names.<mark title="Calling this method/property may throw an exception. Try using the safe &#39;singleOrNull&#39; from &#39;package:collection&#39; instead.">single</mark>);</span>
+<span class="hit">  print(ids.<mark title="Calling this method/property may throw an exception. Try using the safe &#39;firstOrNull&#39; from &#39;package:collection&#39; instead.">first</mark>);</span>
+<span class="hit">  print(numbers.<mark title="Calling this method/property may throw an exception. Try using the safe &#39;lastOrNull&#39; from &#39;package:collection&#39; instead.">last</mark>);</span>
+<span class="hit">  print(queue.<mark title="Calling this method/property may throw an exception. Try using the safe &#39;firstOrNull&#39; from &#39;package:collection&#39; instead.">first</mark>);</span>
+<span class="hit">  print(Bag().<mark title="Calling this method/property may throw an exception. Try using the safe &#39;firstOrNull&#39; from &#39;package:collection&#39; instead.">first</mark>);</span>
+<span class="hit">  print(maybeNames?.<mark title="Calling this method/property may throw an exception. Try using the safe &#39;firstOrNull&#39; from &#39;package:collection&#39; instead.">first</mark>);</span>
+<span class="hit">  print(maybeNames!.<mark title="Calling this method/property may throw an exception. Try using the safe &#39;firstOrNull&#39; from &#39;package:collection&#39; instead.">first</mark>);</span>
+  print(Row().first);
+  print(Row().last);
+  print(text.length);
+<span class="hit">  print(names.<mark title="Calling this method/property may throw an exception. Try using the safe &#39;firstOrNull&#39; from &#39;package:collection&#39; instead.">first</mark>.length);</span>
+  print(names.isEmpty);
+  print(names.length);
+}</code></pre><ul class="messages"><li>Calling this method/property may throw an exception. Try using the safe &#39;firstOrNull&#39; from &#39;package:collection&#39; instead.</li><li>Calling this method/property may throw an exception. Try using the safe &#39;lastOrNull&#39; from &#39;package:collection&#39; instead.</li><li>Calling this method/property may throw an exception. Try using the safe &#39;singleOrNull&#39; from &#39;package:collection&#39; instead.</li></ul></figure><figure class="example fixed"><figcaption>After <code>fvet fix</code></figcaption><pre class="lang-dart"><code><span class="k">void</span> properties() {
+  print(names.firstOrNull);
+  print(names.lastOrNull);
+  print(names.singleOrNull);
+  print(ids.firstOrNull);
+  print(numbers.lastOrNull);
+  print(queue.firstOrNull);
+  print(Bag().firstOrNull);
+  print(maybeNames?.firstOrNull);
+  print(maybeNames!.firstOrNull);
+  print(Row().first);
+  print(Row().last);
+  print(text.length);
+  print(names.first.length);
+  print(names.isEmpty);
+  print(names.length);
+}</code></pre></figure><figure class="example good"><figcaption>Not reported</figcaption><pre class="lang-dart"><code><span class="k">class</span> Bag <span class="k">extends</span> Iterable&lt;int&gt; {
+  <span class="a">@override</span>
+  Iterator&lt;int&gt; <span class="k">get</span> iterator =&gt; &lt;int&gt;[].iterator;
+
+  int <span class="k">get</span> firstValue =&gt; first;
+}</code></pre></figure><h2 id="configuration"><a class="anchor" href="#configuration" aria-hidden="true">#</a>Configuration</h2><p>Enable it in the <code>fvet:</code> section of <code>analysis_options.yaml</code>:</p><pre class="lang-yaml"><code><span class="a">fvet</span>:
+  <span class="a">rules</span>:
+    - avoid-unsafe-collection-methods</code></pre>
+<p>To ignore an issue: <code>// ignore: avoid-unsafe-collection-methods</code> on the line or the line before, or <code>// ignore_for_file: avoid-unsafe-collection-methods</code> in the file (<a href="../../configuration/#ignore-comments">ignore comments</a>). Run only this rule with <code>fvet analyze --only-rules=avoid-unsafe-collection-methods .</code></p>
+</article>
+</main>
+</div>
+<footer><span>fvet 1.0.0 · free for personal and commercial use · closed source</span><span><a href="../../feedback/">Feedback</a> · <a href="https://github.com/kem-labs/fvet/issues">Issues</a> · <a href="https://github.com/kem-labs/fvet/releases">Releases</a></span></footer>
+<script src="../../search-index.js" defer></script>
+<script src="../../assets/site.js" defer></script>
+</body>
+</html>

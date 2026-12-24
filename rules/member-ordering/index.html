@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en" data-root="../../">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>member-ordering · fvet</title>
+<meta name="description" content="Reports a class member that comes after a member of a later group in the configured order.">
+<link rel="canonical" href="https://kem-labs.github.io/fvet/rules/member-ordering/">
+<link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/site.css">
+<script>try{var t=localStorage.getItem("fvet-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the content</a>
+<header class="top">
+<button class="menu" aria-label="Menu" aria-expanded="false"></button>
+<a class="brand" href="../../"><svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="var(--brand)"/><path d="M9 16.5l4.5 4.5L23 11.5" fill="none" stroke="var(--brand-fg)" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>fvet</span></a>
+<nav class="main" aria-label="Sections"><a href="../../rules/">Rules</a><a href="../../metrics/">Metrics</a><a href="../../commands/">Commands</a><a href="../../configuration/">Configuration</a><a href="../../ci/">CI</a></nav>
+<div class="search" role="search"><input type="search" id="q" placeholder="Search" aria-label="Search the documentation" autocomplete="off" spellcheck="false"><kbd>/</kbd><div class="results" id="results" role="listbox" hidden></div></div>
+<a class="gh" href="https://github.com/kem-labs/fvet" aria-label="fvet on GitHub" title="fvet on GitHub"><svg viewBox="0 0 16 16" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></a>
+<button class="theme" aria-label="Switch between light and dark" title="Light or dark"></button>
+</header>
+<div class="page">
+<nav class="side" aria-label="Documentation"><h2>Get started</h2><ul><li><a href="../../">Overview</a></li><li><a href="../../install/">Install</a></li><li><a href="../../quick-start/">Quick start</a></li></ul><h2>Guides</h2><ul><li><a href="../../configuration/">Configuration</a></li><li><a href="../../presets/">Presets</a></li><li><a href="../../baselines/">Baselines</a></li><li><a href="../../reporters/">Reporters</a></li><li><a href="../../ci/">CI</a></li><li><a href="../../custom-rules/">Custom rules</a></li></ul><h2>Reference</h2><ul><li><a href="../../rules/" aria-current="page">Rules</a></li><li><a href="../../metrics/">Metrics</a></li><li><a href="../../commands/">Commands</a></li></ul><h2>Help</h2><ul><li><a href="../../feedback/">Feedback</a></li></ul></nav>
+<main id="main">
+<article>
+<p class="crumbs"><a href="../../rules/">Rules</a> / <a href="../../rules/#common">common</a></p><h1 class="rule-id">member-ordering</h1><dl class="facts"><div><dt>Category</dt><dd><a href="../../rules/#common">common</a></dd></div><div><dt>Severity</dt><dd><span class="sev sev-style">style</span></dd></div><div><dt>Fix</dt><dd><span class="badge fix">fix</span></dd></div><div><dt>In <code>recommended</code></dt><dd>no</dd></div><div><dt>Tags</dt><dd><a class="tag" href="../../presets/#consistency">consistency</a> <a class="tag" href="../../presets/#readability">readability</a> <a class="tag" href="../../presets/#pedantic">pedantic</a></dd></div><div><dt>Effort</dt><dd>5 min</dd></div><div><dt>Since</dt><dd>fvet 1.0.0</dd></div></dl><p>Reports a class member that comes after a member of a later group in the configured order. A fixed order of members (fields, then getters and setters, then constructors, then methods, for example) makes classes easier to find one&#39;s way in.</p>
+<p>A group is a kind of member (<code>fields</code>, <code>getters</code>, <code>setters</code>, <code>getters-setters</code>, <code>constructors</code>, <code>methods</code>, or <code>field-getter-setter</code> for a field with the getter and setter of the same name) after modifiers that narrow it: <code>public</code>, <code>private</code>, <code>static</code>, <code>final</code>, <code>const</code>, <code>late</code>, <code>nullable</code>, <code>initialized</code>, <code>abstract</code>, <code>external</code>, <code>overridden</code>, <code>protected</code>, <code>operator</code>, <code>named</code>, <code>factory</code>, <code>redirecting</code>, and <code>this</code> (the body of a primary constructor). A modifier that does not apply to the kind is left out, so <code>const-constructors</code> takes every constructor; <code>var-fields</code> takes no field. A group can also name one member: <code>build-method</code>, <code>init-state-method</code>, <code>from-json-constructor</code>. A member belongs to the group with the most modifiers that takes it, the first one on a tie; members no group takes are not checked.</p>
+<p>Widgets and their states (classes that extend Flutter&#39;s <code>Widget</code> or <code>State</code>, directly or not) use <code>widgets-order</code>, other classes <code>order</code>. Mixins, extensions, extension types and enums are checked only when their <code>ignore-*</code> option is false.</p>
+<p>Each member out of place is reported, and so are the members of its group that follow it. With <code>alphabetize</code>, a member whose name sorts before the previous member&#39;s in the same group is reported too; with <code>alphabetize-by-type</code>, the same for the name of its type (a named type by its name, without prefix or type arguments), without a fix. With <code>reduced-area</code>, only the member&#39;s name is highlighted.</p>
+<p>The fix sorts the members by group (and by name with <code>alphabetize</code>); a member no group takes goes after the members of the highest group before it. Members keep their doc comments, annotations and comments (those on lines of their own before a member, and one after it on its last line). The line breaks and blank lines between places stay where they were, except that a constructor or method with no body (<code>;</code>) keeps the line break after it, and the member put last keeps a blank line after it.</p>
+<p>The initializers of instance fields run in the order the fields are written when an object is made, so there is no fix when two fields whose initializers may have effects, or one that may and one that reads state, would change places: <code>final _a = next(); final b = next();</code> would otherwise give the values to the other fields. Nor is there one when the parser recovered from syntax errors in or between the members: moved, code it recovered reads otherwise.</p>
+<h2 id="options"><a class="anchor" href="#options" aria-hidden="true">#</a>Options</h2><div class="table"><table class="options"><thead><tr><th>Option</th><th>Type</th><th>Default</th><th>Meaning</th></tr></thead><tbody><tr><td><code>alphabetize</code></td><td>boolean</td><td><code>false</code></td><td>Also sort members of the same group by name.</td></tr><tr><td><code>alphabetize-by-type</code></td><td>boolean</td><td><code>false</code></td><td>Also sort members of the same group by the name of their type (reported without a fix).</td></tr><tr><td><code>ignore-enums</code></td><td>boolean</td><td><code>true</code></td><td>Skip enums.</td></tr><tr><td><code>ignore-extension-types</code></td><td>boolean</td><td><code>true</code></td><td>Skip extension types.</td></tr><tr><td><code>ignore-extensions</code></td><td>boolean</td><td><code>true</code></td><td>Skip extensions.</td></tr><tr><td><code>ignore-mixins</code></td><td>boolean</td><td><code>true</code></td><td>Skip mixins (mixin classes are classes and are checked).</td></tr><tr><td><code>order</code></td><td>list of strings</td><td><code>[&#34;public-fields&#34;, &#34;private-fields&#34;, &#34;public-getters&#34;, &#34;private-getters&#34;, &#34;public-setters&#34;, &#34;private-setters&#34;, &#34;this-constructors&#34;, &#34;constructors&#34;, &#34;public-methods&#34;, &#34;private-methods&#34;]</code></td><td>The groups in order, for classes that are not widgets.</td></tr><tr><td><code>reduced-area</code></td><td>boolean</td><td><code>false</code></td><td>Report only the member&#39;s name.</td></tr><tr><td><code>widgets-order</code></td><td>list of strings</td><td><code>[&#34;this-constructors&#34;, &#34;constructors&#34;, &#34;named-constructors&#34;, &#34;const-fields&#34;, &#34;static-methods&#34;, &#34;final-fields&#34;, &#34;var-fields&#34;, &#34;init-state-method&#34;, &#34;private-methods&#34;, &#34;overridden-public-methods&#34;, &#34;build-method&#34;]</code></td><td>The groups in order, for Flutter widgets and their states.</td></tr></tbody></table></div><p class="note">Every rule also takes the <a href="../../configuration/#rule-options">common options</a> <code>severity</code>, <code>exclude</code> and <code>include</code>.</p><h2 id="examples"><a class="anchor" href="#examples" aria-hidden="true">#</a>Examples</h2><figure class="example bad"><figcaption>Reported</figcaption><pre class="lang-dart"><code><span class="k">class</span> FieldAfterMethod {
+  <span class="k">void</span> m() {}
+<span class="hit">  <mark title="public-fields should be before public-methods.">int f = </mark><mark title="public-fields should be before public-methods."><span class="n">0</span></mark><mark title="public-fields should be before public-methods.">;</mark></span>
+}</code></pre><ul class="messages"><li>public-fields should be before public-methods.</li></ul></figure><figure class="example fixed"><figcaption>After <code>fvet fix</code></figcaption><pre class="lang-dart"><code><span class="k">class</span> FieldAfterMethod {
+  int f = <span class="n">0</span>;
+  <span class="k">void</span> m() {}
+}</code></pre></figure><figure class="example good"><figcaption>Not reported</figcaption><pre class="lang-dart"><code><span class="k">class</span> Ordered {
+  int a = <span class="n">0</span>;
+  int _b = <span class="n">0</span>;
+  int <span class="k">get</span> c =&gt; a;
+  int <span class="k">get</span> _d =&gt; _b;
+  <span class="k">set</span> c(int v) =&gt; a = v;
+  <span class="k">set</span> _d(int v) =&gt; _b = v;
+  Ordered();
+  Ordered.named();
+  <span class="k">void</span> e() {}
+  <span class="k">void</span> _f() {}
+}</code></pre></figure><h2 id="configuration"><a class="anchor" href="#configuration" aria-hidden="true">#</a>Configuration</h2><p>Enable it in the <code>fvet:</code> section of <code>analysis_options.yaml</code>, shown with its options' defaults:</p><pre class="lang-yaml"><code><span class="a">fvet</span>:
+  <span class="a">rules</span>:
+    - <span class="a">member-ordering</span>:
+        <span class="a">alphabetize</span>: <span class="k">false</span>
+        <span class="a">alphabetize-by-type</span>: <span class="k">false</span>
+        <span class="a">ignore-enums</span>: <span class="k">true</span>
+        <span class="a">ignore-extension-types</span>: <span class="k">true</span>
+        <span class="a">ignore-extensions</span>: <span class="k">true</span>
+        <span class="a">ignore-mixins</span>: <span class="k">true</span>
+        <span class="a">order</span>: [&#34;public-fields&#34;, &#34;private-fields&#34;, &#34;public-getters&#34;, &#34;private-getters&#34;, &#34;public-setters&#34;, &#34;private-setters&#34;, &#34;this-constructors&#34;, &#34;constructors&#34;, &#34;public-methods&#34;, &#34;private-methods&#34;]
+        <span class="a">reduced-area</span>: <span class="k">false</span>
+        <span class="a">widgets-order</span>: [&#34;this-constructors&#34;, &#34;constructors&#34;, &#34;named-constructors&#34;, &#34;const-fields&#34;, &#34;static-methods&#34;, &#34;final-fields&#34;, &#34;var-fields&#34;, &#34;init-state-method&#34;, &#34;private-methods&#34;, &#34;overridden-public-methods&#34;, &#34;build-method&#34;]</code></pre>
+<p>To ignore an issue: <code>// ignore: member-ordering</code> on the line or the line before, or <code>// ignore_for_file: member-ordering</code> in the file (<a href="../../configuration/#ignore-comments">ignore comments</a>). Run only this rule with <code>fvet analyze --only-rules=member-ordering .</code></p>
+</article>
+</main>
+</div>
+<footer><span>fvet 1.0.0 · free for personal and commercial use · closed source</span><span><a href="../../feedback/">Feedback</a> · <a href="https://github.com/kem-labs/fvet/issues">Issues</a> · <a href="https://github.com/kem-labs/fvet/releases">Releases</a></span></footer>
+<script src="../../search-index.js" defer></script>
+<script src="../../assets/site.js" defer></script>
+</body>
+</html>

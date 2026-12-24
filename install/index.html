@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en" data-root="../">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Install · fvet</title>
+<meta name="description" content="fvet is one executable for macOS and Linux, on x86-64 (amd64) and ARM64.">
+<link rel="canonical" href="https://kem-labs.github.io/fvet/install/">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/site.css">
+<script>try{var t=localStorage.getItem("fvet-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the content</a>
+<header class="top">
+<button class="menu" aria-label="Menu" aria-expanded="false"></button>
+<a class="brand" href="../"><svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="var(--brand)"/><path d="M9 16.5l4.5 4.5L23 11.5" fill="none" stroke="var(--brand-fg)" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>fvet</span></a>
+<nav class="main" aria-label="Sections"><a href="../rules/">Rules</a><a href="../metrics/">Metrics</a><a href="../commands/">Commands</a><a href="../configuration/">Configuration</a><a href="../ci/">CI</a></nav>
+<div class="search" role="search"><input type="search" id="q" placeholder="Search" aria-label="Search the documentation" autocomplete="off" spellcheck="false"><kbd>/</kbd><div class="results" id="results" role="listbox" hidden></div></div>
+<a class="gh" href="https://github.com/kem-labs/fvet" aria-label="fvet on GitHub" title="fvet on GitHub"><svg viewBox="0 0 16 16" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></a>
+<button class="theme" aria-label="Switch between light and dark" title="Light or dark"></button>
+</header>
+<div class="page">
+<nav class="side" aria-label="Documentation"><h2>Get started</h2><ul><li><a href="../">Overview</a></li><li><a href="../install/" aria-current="page">Install</a></li><li><a href="../quick-start/">Quick start</a></li></ul><h2>Guides</h2><ul><li><a href="../configuration/">Configuration</a></li><li><a href="../presets/">Presets</a></li><li><a href="../baselines/">Baselines</a></li><li><a href="../reporters/">Reporters</a></li><li><a href="../ci/">CI</a></li><li><a href="../custom-rules/">Custom rules</a></li></ul><h2>Reference</h2><ul><li><a href="../rules/">Rules</a></li><li><a href="../metrics/">Metrics</a></li><li><a href="../commands/">Commands</a></li></ul><h2>Help</h2><ul><li><a href="../feedback/">Feedback</a></li></ul></nav>
+<main id="main">
+<article>
+<h1 id="install"><a class="anchor" href="#install" aria-hidden="true">#</a>Install</h1>
+<p>fvet is one executable for macOS and Linux, on x86-64 (amd64) and ARM64. It needs the Dart or Flutter SDK your project uses, to read the SDK&#39;s libraries and your packages.</p>
+<h2 id="homebrew"><a class="anchor" href="#homebrew" aria-hidden="true">#</a>Homebrew</h2>
+<p>On macOS and Linux:</p>
+<pre class="lang-sh"><code>brew install kem-labs/tap/fvet</code></pre>
+<p><code>brew upgrade fvet</code> updates it.</p>
+<h2 id="install-script"><a class="anchor" href="#install-script" aria-hidden="true">#</a>Install script</h2>
+<p>On macOS and Linux, the install script downloads the release for your system, checks its SHA-256 against the release&#39;s <code>checksums.txt</code>, and puts <code>fvet</code> in <code>~/.local/bin</code>:</p>
+<pre class="lang-sh"><code>curl -fsSL https://raw.githubusercontent.com/kem-labs/fvet/main/install.sh | sh</code></pre>
+<p><code>--dir</code> chooses another folder and <code>--version</code> another version:</p>
+<pre class="lang-sh"><code>curl -fsSL https://raw.githubusercontent.com/kem-labs/fvet/main/install.sh | sh -s -- --version 1.0.0 --dir /usr/local/bin</code></pre>
+<p>Make sure the folder is on your <code>PATH</code>. Running the script again updates fvet.</p>
+<h2 id="download"><a class="anchor" href="#download" aria-hidden="true">#</a>Download</h2>
+<p>Download the archive for your system from the <a href="https://github.com/kem-labs/fvet/releases">releases</a>:</p>
+<div class="table"><table>
+<thead><tr><th>System</th><th>Archive</th></tr></thead>
+<tbody>
+<tr><td>macOS, Apple silicon</td><td><code>fvet_&lt;version&gt;_darwin_arm64.tar.gz</code></td></tr>
+<tr><td>macOS, Intel</td><td><code>fvet_&lt;version&gt;_darwin_amd64.tar.gz</code></td></tr>
+<tr><td>Linux, x86-64</td><td><code>fvet_&lt;version&gt;_linux_amd64.tar.gz</code></td></tr>
+<tr><td>Linux, ARM64</td><td><code>fvet_&lt;version&gt;_linux_arm64.tar.gz</code></td></tr>
+</tbody></table></div>
+<p>Check it against the release&#39;s <code>checksums.txt</code>:</p>
+<pre class="lang-sh"><code>shasum -a 256 -c checksums.txt --ignore-missing</code></pre>
+<p>Then unpack it and put <code>fvet</code> in a folder on your <code>PATH</code>:</p>
+<pre class="lang-sh"><code>tar -xzf fvet_&lt;version&gt;_darwin_arm64.tar.gz fvet
+mv fvet ~/.local/bin/</code></pre>
+<p>The macOS executables are signed and notarized.</p>
+<h2 id="check-it-works"><a class="anchor" href="#check-it-works" aria-hidden="true">#</a>Check it works</h2>
+<pre class="lang-sh"><code>fvet --version</code></pre>
+<h2 id="the-dart-sdk"><a class="anchor" href="#the-dart-sdk" aria-hidden="true">#</a>The Dart SDK</h2>
+<p>fvet reads your project as the Dart analyzer does: it needs the SDK and the package configuration that <code>dart pub get</code> or <code>flutter pub get</code> writes, so run <code>pub get</code> first. fvet takes the SDK <code>--sdk-path</code> names (or <code>FVET_SDK</code>), else the Flutter of the project&#39;s fvm pin (<code>.fvm/flutter_sdk</code>), else the SDK of the <code>dart</code> on your <code>PATH</code>, else the Flutter at <code>FLUTTER_ROOT</code>, else the Flutter that <code>pub get</code> recorded.</p>
+<h2 id="the-cache"><a class="anchor" href="#the-cache" aria-hidden="true">#</a>The cache</h2>
+<p>fvet keeps what it computed in a cache folder, so that a run over unchanged code takes a fraction of a second. <code>fvet cache path</code> prints where it is (the user cache folder by default; <code>--cache-dir</code> or <code>FVET_CACHE_DIR</code> choose another) and <code>fvet cache clear</code> empties it. <code>--no-cache</code> (or <code>FVET_NO_CACHE=1</code>) runs without it.</p>
+<h2 id="uninstall"><a class="anchor" href="#uninstall" aria-hidden="true">#</a>Uninstall</h2>
+<p>Delete the <code>fvet</code> executable (<code>brew uninstall fvet</code> with Homebrew) and its cache folder (<code>fvet cache clear</code> first).</p>
+
+</article>
+</main>
+</div>
+<footer><span>fvet 1.0.0 · free for personal and commercial use · closed source</span><span><a href="../feedback/">Feedback</a> · <a href="https://github.com/kem-labs/fvet/issues">Issues</a> · <a href="https://github.com/kem-labs/fvet/releases">Releases</a></span></footer>
+<script src="../search-index.js" defer></script>
+<script src="../assets/site.js" defer></script>
+</body>
+</html>

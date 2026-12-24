@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en" data-root="../../">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>prefer-declaring-const-constructor · fvet</title>
+<meta name="description" content="Reports a constructor that could be const but is not.">
+<link rel="canonical" href="https://kem-labs.github.io/fvet/rules/prefer-declaring-const-constructor/">
+<link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/site.css">
+<script>try{var t=localStorage.getItem("fvet-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the content</a>
+<header class="top">
+<button class="menu" aria-label="Menu" aria-expanded="false"></button>
+<a class="brand" href="../../"><svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="var(--brand)"/><path d="M9 16.5l4.5 4.5L23 11.5" fill="none" stroke="var(--brand-fg)" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>fvet</span></a>
+<nav class="main" aria-label="Sections"><a href="../../rules/">Rules</a><a href="../../metrics/">Metrics</a><a href="../../commands/">Commands</a><a href="../../configuration/">Configuration</a><a href="../../ci/">CI</a></nav>
+<div class="search" role="search"><input type="search" id="q" placeholder="Search" aria-label="Search the documentation" autocomplete="off" spellcheck="false"><kbd>/</kbd><div class="results" id="results" role="listbox" hidden></div></div>
+<a class="gh" href="https://github.com/kem-labs/fvet" aria-label="fvet on GitHub" title="fvet on GitHub"><svg viewBox="0 0 16 16" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></a>
+<button class="theme" aria-label="Switch between light and dark" title="Light or dark"></button>
+</header>
+<div class="page">
+<nav class="side" aria-label="Documentation"><h2>Get started</h2><ul><li><a href="../../">Overview</a></li><li><a href="../../install/">Install</a></li><li><a href="../../quick-start/">Quick start</a></li></ul><h2>Guides</h2><ul><li><a href="../../configuration/">Configuration</a></li><li><a href="../../presets/">Presets</a></li><li><a href="../../baselines/">Baselines</a></li><li><a href="../../reporters/">Reporters</a></li><li><a href="../../ci/">CI</a></li><li><a href="../../custom-rules/">Custom rules</a></li></ul><h2>Reference</h2><ul><li><a href="../../rules/" aria-current="page">Rules</a></li><li><a href="../../metrics/">Metrics</a></li><li><a href="../../commands/">Commands</a></li></ul><h2>Help</h2><ul><li><a href="../../feedback/">Feedback</a></li></ul></nav>
+<main id="main">
+<article>
+<p class="crumbs"><a href="../../rules/">Rules</a> / <a href="../../rules/#common">common</a></p><h1 class="rule-id">prefer-declaring-const-constructor</h1><dl class="facts"><div><dt>Category</dt><dd><a href="../../rules/#common">common</a></dd></div><div><dt>Severity</dt><dd><span class="sev sev-warning">warning</span></dd></div><div><dt>Fix</dt><dd><span class="badge fix">fix</span></dd></div><div><dt>In <code>recommended</code></dt><dd><span class="badge rec">recommended</span></dd></div><div><dt>Tags</dt><dd><a class="tag" href="../../presets/#consistency">consistency</a> <a class="tag" href="../../presets/#performance">performance</a> <a class="tag" href="../../presets/#recommended">recommended</a></dd></div><div><dt>Effort</dt><dd>2 min</dd></div><div><dt>Since</dt><dd>fvet 1.0.0</dd></div></dl><p>Reports a constructor that could be <code>const</code> but is not. A const constructor lets callers create canonical, compile-time instances, which Flutter in particular uses to skip rebuilding widgets.</p>
+<p>The test reads the code rather than asking whether the constructor would really compile as const:</p>
+<ul>
+<li>Classes and extension types are checked; enums, mixins and <code>abstract interface</code> classes are not.</li>
+<li>A class is skipped when it declares an instance field that is mutable (<code>var</code> primary-constructor parameters too), <code>late</code>, or initialized where it is declared, or when it mixes in a mixin with an instance field, getter or setter. The SDK&#39;s mixins (<code>SetMixin</code>, <code>ListMixin</code> and the like) are not looked into, and an extension type&#39;s <code>external</code> fields don&#39;t count.</li>
+<li>A constructor qualifies when it has no body (<code>{}</code> counts as one), no <code>assert</code>, and every initializer is simple: a field set to a literal (a list, set or map only when written <code>const</code>; a string interpolation does not count, any record does), to a negated literal (<code>-1</code>, <code>!true</code>), to a parameter, to a name an enum prefixes (<code>Level.low</code>), or to a parameter and a literal joined by an operator (<code>v + 1</code>, <code>v ?? 0</code>, but not <code>v + w</code> or <code>1 + 2</code>). A <code>super(...)</code> or <code>this(...)</code> call must target a const constructor and pass only literals.</li>
+<li>Without such a call, the superclass needs some const constructor: the rule does not check that it is the one called.</li>
+<li>A redirecting factory qualifies when its target is const; other factories never do.</li>
+<li>A class without constructors is reported at its name when its implicit constructor would qualify, unless all its members are static or it is abstract (or sealed) and <code>ignore-abstract</code> is on.</li>
+</ul>
+<p>The constructor&#39;s class name (or <code>new</code>) is reported; a primary constructor and an implicit one are reported at the class name. The fix adds <code>const</code>, or inserts a const constructor as the class&#39;s first member.</p>
+<p>Where a const constructor would not compile, the constructor is reported without a fix: a record holding a call, a static field that is not const, an implicit call of a superclass constructor that is not const and that no fix in the same file makes const. Where a fix of the same file makes it const, the subclass&#39;s fix adds that <code>const</code> too. The fix decides per library, so a superclass constructor in another library that the same run makes const does not count. Record literals in a fixed file keep their <code>const</code>.</p>
+<h2 id="options"><a class="anchor" href="#options" aria-hidden="true">#</a>Options</h2><div class="table"><table class="options"><thead><tr><th>Option</th><th>Type</th><th>Default</th><th>Meaning</th></tr></thead><tbody><tr><td><code>allow-one</code></td><td>boolean</td><td><code>false</code></td><td>when <code>true</code>, a class with at least one const constructor (a const factory or primary constructor included) is not reported.</td></tr><tr><td><code>ignore-abstract</code></td><td>boolean</td><td><code>true</code></td><td>when <code>false</code>, abstract and sealed classes without constructors are reported too. Their declared constructors are checked either way.</td></tr></tbody></table></div><p class="note">Every rule also takes the <a href="../../configuration/#rule-options">common options</a> <code>severity</code>, <code>exclude</code> and <code>include</code>.</p><h2 id="examples"><a class="anchor" href="#examples" aria-hidden="true">#</a>Examples</h2><figure class="example bad"><figcaption>Reported</figcaption><pre class="lang-dart"><code><span class="k">class</span> Point {
+<span class="hit">  <mark title="Prefer declaring a const constructor.">Point</mark>(<span class="k">this</span>.x, <span class="k">this</span>.y);</span>
+
+  <span class="k">final</span> int x;
+  <span class="k">final</span> int y;
+}</code></pre><ul class="messages"><li>Prefer declaring a const constructor.</li></ul></figure><figure class="example fixed"><figcaption>After <code>fvet fix</code></figcaption><pre class="lang-dart"><code><span class="k">class</span> Point {
+  <span class="k">const</span> Point(<span class="k">this</span>.x, <span class="k">this</span>.y);
+
+  <span class="k">final</span> int x;
+  <span class="k">final</span> int y;
+}</code></pre></figure><figure class="example good"><figcaption>Not reported</figcaption><pre class="lang-dart"><code><span class="k">class</span> AlreadyConst {
+  <span class="k">const</span> AlreadyConst(<span class="k">this</span>.x);
+
+  <span class="k">final</span> int x;
+}</code></pre></figure><h2 id="configuration"><a class="anchor" href="#configuration" aria-hidden="true">#</a>Configuration</h2><p>Enable it in the <code>fvet:</code> section of <code>analysis_options.yaml</code>, shown with its options' defaults:</p><pre class="lang-yaml"><code><span class="a">fvet</span>:
+  <span class="a">rules</span>:
+    - <span class="a">prefer-declaring-const-constructor</span>:
+        <span class="a">allow-one</span>: <span class="k">false</span>
+        <span class="a">ignore-abstract</span>: <span class="k">true</span></code></pre>
+<p>To ignore an issue: <code>// ignore: prefer-declaring-const-constructor</code> on the line or the line before, or <code>// ignore_for_file: prefer-declaring-const-constructor</code> in the file (<a href="../../configuration/#ignore-comments">ignore comments</a>). Run only this rule with <code>fvet analyze --only-rules=prefer-declaring-const-constructor .</code></p>
+</article>
+</main>
+</div>
+<footer><span>fvet 1.0.0 · free for personal and commercial use · closed source</span><span><a href="../../feedback/">Feedback</a> · <a href="https://github.com/kem-labs/fvet/issues">Issues</a> · <a href="https://github.com/kem-labs/fvet/releases">Releases</a></span></footer>
+<script src="../../search-index.js" defer></script>
+<script src="../../assets/site.js" defer></script>
+</body>
+</html>

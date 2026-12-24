@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en" data-root="../../">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>prefer-correct-edge-insets-constructor · fvet</title>
+<meta name="description" content="Reports an EdgeInsets or EdgeInsetsDirectional created with fromLTRB, fromSTEB, only or symmetric where a simpler constructor gives the same insets: EdgeInsets.fromLTRB(8, 8, 8, 8) is EdgeInsets.all(8), EdgeInsets.only(left: 8, right: 8) is EdgeInsets.symmetric(horizontal: 8).">
+<link rel="canonical" href="https://kem-labs.github.io/fvet/rules/prefer-correct-edge-insets-constructor/">
+<link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/site.css">
+<script>try{var t=localStorage.getItem("fvet-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the content</a>
+<header class="top">
+<button class="menu" aria-label="Menu" aria-expanded="false"></button>
+<a class="brand" href="../../"><svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="var(--brand)"/><path d="M9 16.5l4.5 4.5L23 11.5" fill="none" stroke="var(--brand-fg)" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>fvet</span></a>
+<nav class="main" aria-label="Sections"><a href="../../rules/">Rules</a><a href="../../metrics/">Metrics</a><a href="../../commands/">Commands</a><a href="../../configuration/">Configuration</a><a href="../../ci/">CI</a></nav>
+<div class="search" role="search"><input type="search" id="q" placeholder="Search" aria-label="Search the documentation" autocomplete="off" spellcheck="false"><kbd>/</kbd><div class="results" id="results" role="listbox" hidden></div></div>
+<a class="gh" href="https://github.com/kem-labs/fvet" aria-label="fvet on GitHub" title="fvet on GitHub"><svg viewBox="0 0 16 16" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></a>
+<button class="theme" aria-label="Switch between light and dark" title="Light or dark"></button>
+</header>
+<div class="page">
+<nav class="side" aria-label="Documentation"><h2>Get started</h2><ul><li><a href="../../">Overview</a></li><li><a href="../../install/">Install</a></li><li><a href="../../quick-start/">Quick start</a></li></ul><h2>Guides</h2><ul><li><a href="../../configuration/">Configuration</a></li><li><a href="../../presets/">Presets</a></li><li><a href="../../baselines/">Baselines</a></li><li><a href="../../reporters/">Reporters</a></li><li><a href="../../ci/">CI</a></li><li><a href="../../custom-rules/">Custom rules</a></li></ul><h2>Reference</h2><ul><li><a href="../../rules/" aria-current="page">Rules</a></li><li><a href="../../metrics/">Metrics</a></li><li><a href="../../commands/">Commands</a></li></ul><h2>Help</h2><ul><li><a href="../../feedback/">Feedback</a></li></ul></nav>
+<main id="main">
+<article>
+<p class="crumbs"><a href="../../rules/">Rules</a> / <a href="../../rules/#flutter">flutter</a></p><h1 class="rule-id">prefer-correct-edge-insets-constructor</h1><dl class="facts"><div><dt>Category</dt><dd><a href="../../rules/#flutter">flutter</a></dd></div><div><dt>Severity</dt><dd><span class="sev sev-style">style</span></dd></div><div><dt>Fix</dt><dd><span class="badge fix">fix</span></dd></div><div><dt>In <code>recommended</code></dt><dd>no</dd></div><div><dt>Tags</dt><dd><a class="tag" href="../../presets/#consistency">consistency</a> <a class="tag" href="../../presets/#readability">readability</a></dd></div><div><dt>Effort</dt><dd>2 min</dd></div><div><dt>Since</dt><dd>fvet 1.0.0</dd></div></dl><p>Reports an <code>EdgeInsets</code> or <code>EdgeInsetsDirectional</code> created with <code>fromLTRB</code>, <code>fromSTEB</code>, <code>only</code> or <code>symmetric</code> where a simpler constructor gives the same insets: <code>EdgeInsets.fromLTRB(8, 8, 8, 8)</code> is <code>EdgeInsets.all(8)</code>, <code>EdgeInsets.only(left: 8, right: 8)</code> is <code>EdgeInsets.symmetric(horizontal: 8)</code>.</p>
+<p>Every argument must have a value the rule can read: a number literal, a name or property of a <code>const</code> variable or field, or one of these after <code>-</code>. A creation with any other argument (a variable, <code>(4)</code>, <code>2 * 2</code>) is not checked. Values are compared as numbers, so <code>8</code>, <code>8.0</code> and a <code>const k = 8.0</code> are equal, and <code>-0.0</code> is zero.</p>
+<p>For <code>fromLTRB</code>, <code>fromSTEB</code> and <code>only</code>, with the sides it gives (left or start, top, right or end, bottom):</p>
+<ul>
+<li>all four given and equal: <code>.zero</code> for zero, otherwise <code>.all(...)</code>;</li>
+<li>left equal to right and top equal to bottom, where two sides left out of <code>only</code> count as equal, and one of the two values is not zero: <code>.symmetric(...)</code>, without a zero direction;</li>
+<li>otherwise, when a side is given as zero: <code>.only(...)</code>.</li>
+</ul>
+<p>For <code>symmetric</code>, with both directions given: equal is <code>.zero</code> or <code>.all(...)</code>; one zero and the other not is <code>.symmetric(...)</code> with the other one. A single direction, or no zero, is not reported, nor is <code>all</code>.</p>
+<p>The class is recognized by the name written (with or without an import prefix; a type alias doesn&#39;t count). A dot shorthand is reported where its type is <code>EdgeInsets</code>, <code>EdgeInsetsDirectional</code> or <code>EdgeInsetsGeometry</code>. The code checked is the code of widget declarations (functions, methods and getters that return widgets, with their local functions and closures), and the initializers of top-level variables and fields. The constructor name is reported.</p>
+<h2 id="fix-2"><a class="anchor" href="#fix-2" aria-hidden="true">#</a>Fix</h2>
+<p>The fix writes the simpler creation: <code>const EdgeInsets.all(...)</code>, <code>const EdgeInsets.symmetric(...)</code> or <code>const EdgeInsets.only(...)</code> with the class as written, or <code>EdgeInsets.zero</code>. <code>.all</code> takes the top side (the horizontal one for <code>symmetric</code>), <code>.symmetric</code> the left and top sides, and <code>.only</code> keeps every side given, zeros included, in the order left, top, right, bottom. A number literal is written as the number it reads (<code>4.50</code> as <code>4.5</code>, <code>1e3</code> as <code>1000.0</code>, <code>0x10</code> as <code>16</code>, a literal with digit separators as written); anything else is copied. A dot shorthand becomes <code>.all(...)</code>, <code>.symmetric(...)</code>, <code>.only(...)</code> or <code>.zero</code>, without adding <code>const</code>. Where the type of a dot shorthand is <code>EdgeInsetsGeometry</code> there is no fix, and only Flutter&#39;s classes are fixed.</p>
+<p>Where the file imports Flutter only with a prefix, <code>EdgeInsets.zero</code> keeps the prefix. In a local function that returns a widget inside another widget declaration, the creation is reported once.</p>
+<h2 id="examples"><a class="anchor" href="#examples" aria-hidden="true">#</a>Examples</h2><figure class="example bad"><figcaption>Reported</figcaption><pre class="lang-dart"><code><span class="c">// Reported outside functions: a top-level variable, a field of any class.</span>
+<span class="hit"><span class="k">final</span> topLevel = <mark title="This &#39;EdgeInsets&#39; constructor can be simplified. Try to simplify it.">EdgeInsets.fromLTRB</mark>(<span class="n">1</span>, <span class="n">1</span>, <span class="n">1</span>, <span class="n">1</span>);</span></code></pre><ul class="messages"><li>This &#39;EdgeInsets&#39; constructor can be simplified. Try to simplify it.</li></ul></figure><figure class="example fixed"><figcaption>After <code>fvet fix</code></figcaption><pre class="lang-dart"><code><span class="c">// Reported outside functions: a top-level variable, a field of any class.</span>
+<span class="k">final</span> topLevel = <span class="k">const</span> EdgeInsets.all(<span class="n">1</span>);</code></pre></figure><figure class="example good"><figcaption>Not reported</figcaption><pre class="lang-dart"><code><span class="k">class</span> Sizes {
+  <span class="k">static</span> <span class="k">const</span> double small = <span class="n">3</span>;
+  <span class="k">static</span> <span class="k">final</span> double later = <span class="n">3</span>;
+}</code></pre></figure><h2 id="configuration"><a class="anchor" href="#configuration" aria-hidden="true">#</a>Configuration</h2><p>Enable it in the <code>fvet:</code> section of <code>analysis_options.yaml</code>:</p><pre class="lang-yaml"><code><span class="a">fvet</span>:
+  <span class="a">rules</span>:
+    - prefer-correct-edge-insets-constructor</code></pre>
+<p>To ignore an issue: <code>// ignore: prefer-correct-edge-insets-constructor</code> on the line or the line before, or <code>// ignore_for_file: prefer-correct-edge-insets-constructor</code> in the file (<a href="../../configuration/#ignore-comments">ignore comments</a>). Run only this rule with <code>fvet analyze --only-rules=prefer-correct-edge-insets-constructor .</code></p>
+</article>
+</main>
+</div>
+<footer><span>fvet 1.0.0 · free for personal and commercial use · closed source</span><span><a href="../../feedback/">Feedback</a> · <a href="https://github.com/kem-labs/fvet/issues">Issues</a> · <a href="https://github.com/kem-labs/fvet/releases">Releases</a></span></footer>
+<script src="../../search-index.js" defer></script>
+<script src="../../assets/site.js" defer></script>
+</body>
+</html>

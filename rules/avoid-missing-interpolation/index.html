@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en" data-root="../../">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>avoid-missing-interpolation · fvet</title>
+<meta name="description" content="Reports strings that look like a forgotten or cut-short interpolation, inside the body of a top-level function, a method or a constructor (and the initializer list of a constructor that has a body): - A plain string literal whose whole text is the name of a variable in scope, such as print(&#39;value&#39;) where value is a parameter.">
+<link rel="canonical" href="https://kem-labs.github.io/fvet/rules/avoid-missing-interpolation/">
+<link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/site.css">
+<script>try{var t=localStorage.getItem("fvet-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the content</a>
+<header class="top">
+<button class="menu" aria-label="Menu" aria-expanded="false"></button>
+<a class="brand" href="../../"><svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="var(--brand)"/><path d="M9 16.5l4.5 4.5L23 11.5" fill="none" stroke="var(--brand-fg)" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>fvet</span></a>
+<nav class="main" aria-label="Sections"><a href="../../rules/">Rules</a><a href="../../metrics/">Metrics</a><a href="../../commands/">Commands</a><a href="../../configuration/">Configuration</a><a href="../../ci/">CI</a></nav>
+<div class="search" role="search"><input type="search" id="q" placeholder="Search" aria-label="Search the documentation" autocomplete="off" spellcheck="false"><kbd>/</kbd><div class="results" id="results" role="listbox" hidden></div></div>
+<a class="gh" href="https://github.com/kem-labs/fvet" aria-label="fvet on GitHub" title="fvet on GitHub"><svg viewBox="0 0 16 16" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></a>
+<button class="theme" aria-label="Switch between light and dark" title="Light or dark"></button>
+</header>
+<div class="page">
+<nav class="side" aria-label="Documentation"><h2>Get started</h2><ul><li><a href="../../">Overview</a></li><li><a href="../../install/">Install</a></li><li><a href="../../quick-start/">Quick start</a></li></ul><h2>Guides</h2><ul><li><a href="../../configuration/">Configuration</a></li><li><a href="../../presets/">Presets</a></li><li><a href="../../baselines/">Baselines</a></li><li><a href="../../reporters/">Reporters</a></li><li><a href="../../ci/">CI</a></li><li><a href="../../custom-rules/">Custom rules</a></li></ul><h2>Reference</h2><ul><li><a href="../../rules/" aria-current="page">Rules</a></li><li><a href="../../metrics/">Metrics</a></li><li><a href="../../commands/">Commands</a></li></ul><h2>Help</h2><ul><li><a href="../../feedback/">Feedback</a></li></ul></nav>
+<main id="main">
+<article>
+<p class="crumbs"><a href="../../rules/">Rules</a> / <a href="../../rules/#common">common</a></p><h1 class="rule-id">avoid-missing-interpolation</h1><dl class="facts"><div><dt>Category</dt><dd><a href="../../rules/#common">common</a></dd></div><div><dt>Severity</dt><dd><span class="sev sev-warning">warning</span></dd></div><div><dt>Fix</dt><dd>no</dd></div><div><dt>In <code>recommended</code></dt><dd>no</dd></div><div><dt>Tags</dt><dd><a class="tag" href="../../presets/#correctness">correctness</a></dd></div><div><dt>Effort</dt><dd>2 min</dd></div><div><dt>Since</dt><dd>fvet 1.0.0</dd></div></dl><p>Reports strings that look like a forgotten or cut-short interpolation, inside the body of a top-level function, a method or a constructor (and the initializer list of a constructor that has a body):</p>
+<ul>
+<li>A plain string literal whose whole text is the name of a variable in scope, such as <code>print(&#39;value&#39;)</code> where <code>value</code> is a parameter. The variables looked at are the declaration&#39;s own parameters (not <code>this.</code> or <code>super.</code> parameters) and the local variables declared in its body, including loop and pattern variables, even inside closures. Parameters of closures and local functions and <code>catch</code> parameters are not. A local variable counts from its declaration to the end of the enclosing block, <code>for</code>, <code>if</code> or <code>switch</code> case, except inside its own initializer (<code>final id = json[&#39;id&#39;];</code> is not reported, even if an outer <code>id</code> exists); a loop or pattern variable counts from its name on, so <code>for (final id in [&#39;id&#39;])</code> is reported. By default only variables of type <code>String</code> or <code>String?</code> count. Map keys, a string compared or combined with the same name (<code>name == &#39;name&#39;</code>, <code>name ?? &#39;name&#39;</code>) and parameter default values are not reported.</li>
+<li>An interpolation of a name directly followed by text that was probably meant to be part of it: <code>&#39;$user.name&#39;</code> interpolates <code>user</code> and then writes <code>.name</code>, and <code>&#39;$format(value)&#39;</code> writes the function itself. The interpolation is reported when the text after it starts with <code>(</code> and the name is a function, a method, or a local variable or parameter of a function type; or when the text starts with <code>.member</code> followed by the end of the text or another <code>.</code>, and the class of the name&#39;s type (or the class the name refers to) declares a getter or field <code>member</code> itself. Writing <code>${user.name}</code> or <code>${format(value)}</code> fixes it.</li>
+</ul>
+<p>Strings passed directly as arguments to a constructor of a class listed in <code>ignored-instances</code> are not reported.</p>
+<p><code>fvet fix</code> has no fix for this rule.</p>
+<h2 id="options"><a class="anchor" href="#options" aria-hidden="true">#</a>Options</h2><div class="table"><table class="options"><thead><tr><th>Option</th><th>Type</th><th>Default</th><th>Meaning</th></tr></thead><tbody><tr><td><code>ignore-non-string-types</code></td><td>boolean</td><td><code>true</code></td><td>Only check string literals against variables of type <code>String</code> or <code>String?</code>. When <code>false</code>, variables of any type count. Interpolations are checked either way.</td></tr><tr><td><code>ignored-instances</code></td><td>list of strings</td><td><code>[]</code></td><td>Class names whose constructor arguments (direct, positional or named) are not checked, for both kinds of strings. A name with a dot, such as <code>Logger.log</code>, matches nothing.</td></tr></tbody></table></div><p class="note">Every rule also takes the <a href="../../configuration/#rule-options">common options</a> <code>severity</code>, <code>exclude</code> and <code>include</code>.</p><h2 id="examples"><a class="anchor" href="#examples" aria-hidden="true">#</a>Examples</h2><figure class="example bad"><figcaption>Reported</figcaption><pre class="lang-dart"><code><span class="k">class</span> SomeClass {
+  <span class="k">final</span> String value;
+  <span class="k">final</span> int count = <span class="n">0</span>;
+  <span class="k">static</span> String staticField = <span class="s">&#39;s&#39;</span>;
+  <span class="k">const</span> SomeClass(<span class="k">this</span>.value);
+  String <span class="k">get</span> getter =&gt; value;
+  <span class="k">set</span> only(String v) {}
+  String call(String x) =&gt; x;
+  <span class="k">void</span> method() {
+    print(<span class="s">&#39;value&#39;</span>);
+    print(<span class="s">&#39;staticField&#39;</span>);
+<span class="hit">    print(<span class="s">&#39;</span><mark title="This interpolation is potentially incomplete and should be wrapped into {}."><span class="s">$value</span></mark><span class="s">.length&#39;</span>);</span>
+  }
+}</code></pre><ul class="messages"><li>This interpolation is potentially incomplete and should be wrapped into {}.</li></ul></figure><figure class="example good"><figcaption>Not reported</figcaption><pre class="lang-dart"><code><span class="k">extension</span> <span class="k">on</span> String {
+  int <span class="k">get</span> extLen =&gt; length;
+}</code></pre></figure><h2 id="configuration"><a class="anchor" href="#configuration" aria-hidden="true">#</a>Configuration</h2><p>Enable it in the <code>fvet:</code> section of <code>analysis_options.yaml</code>, shown with its options' defaults:</p><pre class="lang-yaml"><code><span class="a">fvet</span>:
+  <span class="a">rules</span>:
+    - <span class="a">avoid-missing-interpolation</span>:
+        <span class="a">ignore-non-string-types</span>: <span class="k">true</span>
+        <span class="a">ignored-instances</span>: []</code></pre>
+<p>To ignore an issue: <code>// ignore: avoid-missing-interpolation</code> on the line or the line before, or <code>// ignore_for_file: avoid-missing-interpolation</code> in the file (<a href="../../configuration/#ignore-comments">ignore comments</a>). Run only this rule with <code>fvet analyze --only-rules=avoid-missing-interpolation .</code></p>
+</article>
+</main>
+</div>
+<footer><span>fvet 1.0.0 · free for personal and commercial use · closed source</span><span><a href="../../feedback/">Feedback</a> · <a href="https://github.com/kem-labs/fvet/issues">Issues</a> · <a href="https://github.com/kem-labs/fvet/releases">Releases</a></span></footer>
+<script src="../../search-index.js" defer></script>
+<script src="../../assets/site.js" defer></script>
+</body>
+</html>

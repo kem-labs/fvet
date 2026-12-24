@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en" data-root="../../">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>prefer-redirecting-superclass-constructor · fvet</title>
+<meta name="description" content="Reports code that builds a final class directly when one of its supertypes declares a redirecting factory constructor for it (factory Shape.circle(double r) = Circle;).">
+<link rel="canonical" href="https://kem-labs.github.io/fvet/rules/prefer-redirecting-superclass-constructor/">
+<link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/site.css">
+<script>try{var t=localStorage.getItem("fvet-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the content</a>
+<header class="top">
+<button class="menu" aria-label="Menu" aria-expanded="false"></button>
+<a class="brand" href="../../"><svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="var(--brand)"/><path d="M9 16.5l4.5 4.5L23 11.5" fill="none" stroke="var(--brand-fg)" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>fvet</span></a>
+<nav class="main" aria-label="Sections"><a href="../../rules/">Rules</a><a href="../../metrics/">Metrics</a><a href="../../commands/">Commands</a><a href="../../configuration/">Configuration</a><a href="../../ci/">CI</a></nav>
+<div class="search" role="search"><input type="search" id="q" placeholder="Search" aria-label="Search the documentation" autocomplete="off" spellcheck="false"><kbd>/</kbd><div class="results" id="results" role="listbox" hidden></div></div>
+<a class="gh" href="https://github.com/kem-labs/fvet" aria-label="fvet on GitHub" title="fvet on GitHub"><svg viewBox="0 0 16 16" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></a>
+<button class="theme" aria-label="Switch between light and dark" title="Light or dark"></button>
+</header>
+<div class="page">
+<nav class="side" aria-label="Documentation"><h2>Get started</h2><ul><li><a href="../../">Overview</a></li><li><a href="../../install/">Install</a></li><li><a href="../../quick-start/">Quick start</a></li></ul><h2>Guides</h2><ul><li><a href="../../configuration/">Configuration</a></li><li><a href="../../presets/">Presets</a></li><li><a href="../../baselines/">Baselines</a></li><li><a href="../../reporters/">Reporters</a></li><li><a href="../../ci/">CI</a></li><li><a href="../../custom-rules/">Custom rules</a></li></ul><h2>Reference</h2><ul><li><a href="../../rules/" aria-current="page">Rules</a></li><li><a href="../../metrics/">Metrics</a></li><li><a href="../../commands/">Commands</a></li></ul><h2>Help</h2><ul><li><a href="../../feedback/">Feedback</a></li></ul></nav>
+<main id="main">
+<article>
+<p class="crumbs"><a href="../../rules/">Rules</a> / <a href="../../rules/#common">common</a></p><h1 class="rule-id">prefer-redirecting-superclass-constructor</h1><dl class="facts"><div><dt>Category</dt><dd><a href="../../rules/#common">common</a></dd></div><div><dt>Severity</dt><dd><span class="sev sev-style">style</span></dd></div><div><dt>Fix</dt><dd>no</dd></div><div><dt>In <code>recommended</code></dt><dd>no</dd></div><div><dt>Tags</dt><dd><a class="tag" href="../../presets/#consistency">consistency</a> <a class="tag" href="../../presets/#readability">readability</a></dd></div><div><dt>Effort</dt><dd>2 min</dd></div><div><dt>Since</dt><dd>fvet 1.0.0</dd></div></dl><p>Reports code that builds a final class directly when one of its supertypes declares a redirecting factory constructor for it (<code>factory Shape.circle(double r) = Circle;</code>). Such a constructor is the API the hierarchy is meant to be used through: <code>Shape.circle(1)</code> keeps the concrete class an implementation detail.</p>
+<p>Each call of the redirect&#39;s target constructor (with <code>new</code> or <code>const</code> too) and each tear-off of it (<code>Circle.new</code>) is reported, at the constructor&#39;s name with its import prefix, when its class is <code>final</code> and a redirecting factory constructor of any of the class&#39;s supertypes (superclasses, interfaces, mixins) redirects to exactly that constructor. Classes that aren&#39;t <code>final</code> and generic classes are not checked. A call given as a positional argument for a parameter whose type is exactly the class&#39;s is not reported, while a nullable or wider parameter type, a named argument and any other place are.</p>
+<p><code>fvet fix</code> has no fix for this rule: a fix would also change the expression&#39;s static type to the supertype&#39;s, which code that uses the class&#39;s own members (<code>final c = Circle(1); c.roll();</code>) doesn&#39;t allow.</p>
+<h2 id="examples"><a class="anchor" href="#examples" aria-hidden="true">#</a>Examples</h2><figure class="example bad"><figcaption>Reported</figcaption><pre class="lang-dart"><code><span class="k">void</span> use() {
+<span class="hit">  <mark title="Prefer using the redirecting constructor declared in the superclass.">Circle</mark>(<span class="n">1</span>); <span class="c">// reported</span></span>
+<span class="hit">  <mark title="Prefer using the redirecting constructor declared in the superclass.">Circle.unit</mark>(); <span class="c">// reported</span></span>
+<span class="hit">  <span class="k">const</span> <mark title="Prefer using the redirecting constructor declared in the superclass.">Point</mark>(<span class="n">1</span>); <span class="c">// reported</span></span>
+<span class="hit">  <mark title="Prefer using the redirecting constructor declared in the superclass.">Point</mark>(<span class="n">2</span>); <span class="c">// reported</span></span>
+<span class="hit">  <mark title="Prefer using the redirecting constructor declared in the superclass.">Square</mark>(<span class="n">3</span>); <span class="c">// reported</span></span>
+<span class="hit">  <mark title="Prefer using the redirecting constructor declared in the superclass.">Rectangle</mark>(<span class="n">1</span>, <span class="n">2</span>); <span class="c">// reported</span></span>
+<span class="hit">  <mark title="Prefer using the redirecting constructor declared in the superclass.">Person</mark>(); <span class="c">// reported</span></span>
+<span class="hit">  <mark title="Prefer using the redirecting constructor declared in the superclass.">Deep</mark>(); <span class="c">// reported</span></span>
+<span class="hit">  <span class="k">new</span> <mark title="Prefer using the redirecting constructor declared in the superclass.">Circle</mark>(<span class="n">4</span>); <span class="c">// reported</span></span>
+<span class="hit">  <span class="k">final</span> circle = <mark title="Prefer using the redirecting constructor declared in the superclass.">Circle</mark>(<span class="n">1</span>); <span class="c">// reported</span></span>
+  circle.roll();
+<span class="hit">  Shape <span class="k">Function</span>(double) tearOff = <mark title="Prefer using the redirecting constructor declared in the superclass.">Circle.</mark><mark title="Prefer using the redirecting constructor declared in the superclass."><span class="k">new</span></mark>; <span class="c">// reported</span></span>
+  print([tearOff]);
+
+  <span class="c">// Not reported: another constructor.</span>
+  Circle.other(<span class="n">1</span>);
+}</code></pre><ul class="messages"><li>Prefer using the redirecting constructor declared in the superclass.</li></ul></figure><figure class="example good"><figcaption>Not reported</figcaption><pre class="lang-dart"><code><span class="c">// Not reported: classes that aren&#39;t final, generic classes.</span>
+<span class="k">abstract</span> <span class="k">class</span> Base {
+  Base();
+
+  <span class="k">factory</span> Base.plain() = Plain;
+  <span class="k">factory</span> Base.based() = Based;
+  <span class="k">factory</span> Base.<span class="k">interface</span>() = Interfaced;
+}</code></pre></figure><h2 id="configuration"><a class="anchor" href="#configuration" aria-hidden="true">#</a>Configuration</h2><p>Enable it in the <code>fvet:</code> section of <code>analysis_options.yaml</code>:</p><pre class="lang-yaml"><code><span class="a">fvet</span>:
+  <span class="a">rules</span>:
+    - prefer-redirecting-superclass-constructor</code></pre>
+<p>To ignore an issue: <code>// ignore: prefer-redirecting-superclass-constructor</code> on the line or the line before, or <code>// ignore_for_file: prefer-redirecting-superclass-constructor</code> in the file (<a href="../../configuration/#ignore-comments">ignore comments</a>). Run only this rule with <code>fvet analyze --only-rules=prefer-redirecting-superclass-constructor .</code></p>
+</article>
+</main>
+</div>
+<footer><span>fvet 1.0.0 · free for personal and commercial use · closed source</span><span><a href="../../feedback/">Feedback</a> · <a href="https://github.com/kem-labs/fvet/issues">Issues</a> · <a href="https://github.com/kem-labs/fvet/releases">Releases</a></span></footer>
+<script src="../../search-index.js" defer></script>
+<script src="../../assets/site.js" defer></script>
+</body>
+</html>

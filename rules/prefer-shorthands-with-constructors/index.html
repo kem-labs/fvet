@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en" data-root="../../">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>prefer-shorthands-with-constructors · fvet</title>
+<meta name="description" content="Reports a constructor call of one of the configured classes passed as an argument where the parameter&#39;s type already names the class, so a dot shorthand says the same with less noise: Padding(padding: EdgeInsets.all(8)) can be Padding(padding: .all(8)).">
+<link rel="canonical" href="https://kem-labs.github.io/fvet/rules/prefer-shorthands-with-constructors/">
+<link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/site.css">
+<script>try{var t=localStorage.getItem("fvet-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the content</a>
+<header class="top">
+<button class="menu" aria-label="Menu" aria-expanded="false"></button>
+<a class="brand" href="../../"><svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="var(--brand)"/><path d="M9 16.5l4.5 4.5L23 11.5" fill="none" stroke="var(--brand-fg)" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>fvet</span></a>
+<nav class="main" aria-label="Sections"><a href="../../rules/">Rules</a><a href="../../metrics/">Metrics</a><a href="../../commands/">Commands</a><a href="../../configuration/">Configuration</a><a href="../../ci/">CI</a></nav>
+<div class="search" role="search"><input type="search" id="q" placeholder="Search" aria-label="Search the documentation" autocomplete="off" spellcheck="false"><kbd>/</kbd><div class="results" id="results" role="listbox" hidden></div></div>
+<a class="gh" href="https://github.com/kem-labs/fvet" aria-label="fvet on GitHub" title="fvet on GitHub"><svg viewBox="0 0 16 16" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></a>
+<button class="theme" aria-label="Switch between light and dark" title="Light or dark"></button>
+</header>
+<div class="page">
+<nav class="side" aria-label="Documentation"><h2>Get started</h2><ul><li><a href="../../">Overview</a></li><li><a href="../../install/">Install</a></li><li><a href="../../quick-start/">Quick start</a></li></ul><h2>Guides</h2><ul><li><a href="../../configuration/">Configuration</a></li><li><a href="../../presets/">Presets</a></li><li><a href="../../baselines/">Baselines</a></li><li><a href="../../reporters/">Reporters</a></li><li><a href="../../ci/">CI</a></li><li><a href="../../custom-rules/">Custom rules</a></li></ul><h2>Reference</h2><ul><li><a href="../../rules/" aria-current="page">Rules</a></li><li><a href="../../metrics/">Metrics</a></li><li><a href="../../commands/">Commands</a></li></ul><h2>Help</h2><ul><li><a href="../../feedback/">Feedback</a></li></ul></nav>
+<main id="main">
+<article>
+<p class="crumbs"><a href="../../rules/">Rules</a> / <a href="../../rules/#common">common</a></p><h1 class="rule-id">prefer-shorthands-with-constructors</h1><dl class="facts"><div><dt>Category</dt><dd><a href="../../rules/#common">common</a></dd></div><div><dt>Severity</dt><dd><span class="sev sev-style">style</span></dd></div><div><dt>Fix</dt><dd><span class="badge fix">fix</span></dd></div><div><dt>In <code>recommended</code></dt><dd><span class="badge rec">recommended</span></dd></div><div><dt>Tags</dt><dd><a class="tag" href="../../presets/#consistency">consistency</a> <a class="tag" href="../../presets/#readability">readability</a> <a class="tag" href="../../presets/#recommended">recommended</a></dd></div><div><dt>Effort</dt><dd>2 min</dd></div><div><dt>Since</dt><dd>fvet 1.0.0</dd></div></dl><p>Reports a constructor call of one of the configured classes passed as an argument where the parameter&#39;s type already names the class, so a dot shorthand says the same with less noise: <code>Padding(padding: EdgeInsets.all(8))</code> can be <code>Padding(padding: .all(8))</code>. The rule needs Dart 3.10, where dot shorthands exist.</p>
+<p>The call counts as an argument when it is passed directly, by position or by name, or as an index (<code>bar[EdgeInsets.all(1)]</code> when <code>[]</code> takes an <code>EdgeInsets</code>), and also inside parentheses, a conditional, an arm of a switch expression, the target of a cascade, or an operand of an operator such as <code>+</code> or <code>??</code>, at any depth, but not directly as the left operand of an operator (<code>(EdgeInsets.all(1)) + base</code> counts, <code>EdgeInsets.all(1) + base</code> does not). What counts is the parameter of the argument the operator is in, not the operator&#39;s own: <code>insetsOf(base + EdgeInsets.all(1))</code> is reported for an <code>insetsOf(EdgeInsets e)</code>, while <code>final padding = base + EdgeInsets.all(1);</code> and <code>print(base + EdgeInsets.all(1))</code> are not. Arguments of constructor initializers (<code>super(...)</code>, <code>this(...)</code>), enum values and annotations count too. Calls inside list or set literals and records, after <code>!</code> or <code>as</code>, and values that are not arguments (variables, returns, assignments, defaults) are not reported, nor are static methods and calls written with an import prefix.</p>
+<p>The parameter&#39;s declared type must be the class itself or its direct superclass. A superclass counts only when it declares a constructor of the same name, as Flutter&#39;s <code>EdgeInsetsGeometry</code> declares <code>.all</code> and <code>.symmetric</code>; for the unnamed constructor the superclass must also not be abstract. A parameter of a type parameter, <code>Object</code> or <code>dynamic</code> is not a match.</p>
+<p>The fix removes the class name before the constructor name, or replaces the class name (and <code>new</code>) with <code>.new</code>; <code>const</code> stays. Files below Dart 3.10 are reported but not fixed.</p>
+<p>Calls where the shorthand would not compile are reported without a fix: calls with type arguments (<code>Box&lt;int&gt;(1)</code> would become <code>.new&lt;int&gt;(1)</code>); calls in a superclass context, where the shorthand would name the superclass constructor, when that constructor has other parameters, is a generative constructor of an abstract class, or is not const in a const call; and where an operator gives the shorthand another context type, as in <code>insetsOf(bar + .all(1))</code> with a <code>+</code> that takes an <code>Object</code>, or none, as in <code>insetsOf((.all(1)) + base)</code>.</p>
+<h2 id="options"><a class="anchor" href="#options" aria-hidden="true">#</a>Options</h2><div class="table"><table class="options"><thead><tr><th>Option</th><th>Type</th><th>Default</th><th>Meaning</th></tr></thead><tbody><tr><td><code>entries</code></td><td>list of strings</td><td><code>[&#34;EdgeInsets&#34;, &#34;BorderRadius&#34;, &#34;Radius&#34;, &#34;Border&#34;]</code></td><td>The names of the classes whose constructor calls are reported.</td></tr><tr><td><code>ignore-nested</code></td><td>boolean</td><td><code>false</code></td><td>When true, calls passed as arguments of a dot shorthand call (<code>.all(Radius.circular(8))</code>) are not reported, which avoids nesting one shorthand in another.</td></tr></tbody></table></div><p class="note">Every rule also takes the <a href="../../configuration/#rule-options">common options</a> <code>severity</code>, <code>exclude</code> and <code>include</code>.</p><h2 id="examples"><a class="anchor" href="#examples" aria-hidden="true">#</a>Examples</h2><figure class="example bad"><figcaption>Reported</figcaption><pre class="lang-dart"><code><span class="k">void</span> calls(bool flag, EdgeInsets? maybe) {
+<span class="gap">⋮</span>
+<span class="hit">  pad(<mark title="Prefer dot shorthands instead of explicit class instantiations. Try using the dot shorthand constructor.">EdgeInsets.all</mark>(<span class="n">8</span>));</span>
+<span class="gap">⋮</span>
+}</code></pre><ul class="messages"><li>Prefer dot shorthands instead of explicit class instantiations. Try using the dot shorthand constructor.</li></ul></figure><figure class="example good"><figcaption>Not reported</figcaption><pre class="lang-dart"><code><span class="k">void</span> padNamed({
+  EdgeInsets? padding,
+  BorderRadius? radius,
+  Border? border,
+  Radius? corner,
+  Object? any,
+  EdgeInsets margin = <span class="k">const</span> EdgeInsets.all(<span class="n">2</span>),
+}) {}</code></pre></figure><h2 id="configuration"><a class="anchor" href="#configuration" aria-hidden="true">#</a>Configuration</h2><p>Enable it in the <code>fvet:</code> section of <code>analysis_options.yaml</code>, shown with its options' defaults:</p><pre class="lang-yaml"><code><span class="a">fvet</span>:
+  <span class="a">rules</span>:
+    - <span class="a">prefer-shorthands-with-constructors</span>:
+        <span class="a">entries</span>: [&#34;EdgeInsets&#34;, &#34;BorderRadius&#34;, &#34;Radius&#34;, &#34;Border&#34;]
+        <span class="a">ignore-nested</span>: <span class="k">false</span></code></pre>
+<p>To ignore an issue: <code>// ignore: prefer-shorthands-with-constructors</code> on the line or the line before, or <code>// ignore_for_file: prefer-shorthands-with-constructors</code> in the file (<a href="../../configuration/#ignore-comments">ignore comments</a>). Run only this rule with <code>fvet analyze --only-rules=prefer-shorthands-with-constructors .</code></p>
+</article>
+</main>
+</div>
+<footer><span>fvet 1.0.0 · free for personal and commercial use · closed source</span><span><a href="../../feedback/">Feedback</a> · <a href="https://github.com/kem-labs/fvet/issues">Issues</a> · <a href="https://github.com/kem-labs/fvet/releases">Releases</a></span></footer>
+<script src="../../search-index.js" defer></script>
+<script src="../../assets/site.js" defer></script>
+</body>
+</html>

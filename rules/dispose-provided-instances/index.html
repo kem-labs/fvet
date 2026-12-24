@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en" data-root="../../">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>dispose-provided-instances · fvet</title>
+<meta name="description" content="Reports an object with a dispose, close or cancel method (a controller, a client, a Timer, a stream subscription, a keep-alive link) that a provider creates or keeps without disposing it in ref.onDispose.">
+<link rel="canonical" href="https://kem-labs.github.io/fvet/rules/dispose-provided-instances/">
+<link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/site.css">
+<script>try{var t=localStorage.getItem("fvet-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the content</a>
+<header class="top">
+<button class="menu" aria-label="Menu" aria-expanded="false"></button>
+<a class="brand" href="../../"><svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="var(--brand)"/><path d="M9 16.5l4.5 4.5L23 11.5" fill="none" stroke="var(--brand-fg)" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>fvet</span></a>
+<nav class="main" aria-label="Sections"><a href="../../rules/">Rules</a><a href="../../metrics/">Metrics</a><a href="../../commands/">Commands</a><a href="../../configuration/">Configuration</a><a href="../../ci/">CI</a></nav>
+<div class="search" role="search"><input type="search" id="q" placeholder="Search" aria-label="Search the documentation" autocomplete="off" spellcheck="false"><kbd>/</kbd><div class="results" id="results" role="listbox" hidden></div></div>
+<a class="gh" href="https://github.com/kem-labs/fvet" aria-label="fvet on GitHub" title="fvet on GitHub"><svg viewBox="0 0 16 16" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></a>
+<button class="theme" aria-label="Switch between light and dark" title="Light or dark"></button>
+</header>
+<div class="page">
+<nav class="side" aria-label="Documentation"><h2>Get started</h2><ul><li><a href="../../">Overview</a></li><li><a href="../../install/">Install</a></li><li><a href="../../quick-start/">Quick start</a></li></ul><h2>Guides</h2><ul><li><a href="../../configuration/">Configuration</a></li><li><a href="../../presets/">Presets</a></li><li><a href="../../baselines/">Baselines</a></li><li><a href="../../reporters/">Reporters</a></li><li><a href="../../ci/">CI</a></li><li><a href="../../custom-rules/">Custom rules</a></li></ul><h2>Reference</h2><ul><li><a href="../../rules/" aria-current="page">Rules</a></li><li><a href="../../metrics/">Metrics</a></li><li><a href="../../commands/">Commands</a></li></ul><h2>Help</h2><ul><li><a href="../../feedback/">Feedback</a></li></ul></nav>
+<main id="main">
+<article>
+<p class="crumbs"><a href="../../rules/">Rules</a> / <a href="../../rules/#riverpod">riverpod</a></p><h1 class="rule-id">dispose-provided-instances</h1><dl class="facts"><div><dt>Category</dt><dd><a href="../../rules/#riverpod">riverpod</a></dd></div><div><dt>Severity</dt><dd><span class="sev sev-warning">warning</span></dd></div><div><dt>Fix</dt><dd>no</dd></div><div><dt>In <code>recommended</code></dt><dd>no</dd></div><div><dt>Tags</dt><dd><a class="tag" href="../../presets/#correctness">correctness</a> <a class="tag" href="../../presets/#memory-leak">memory-leak</a></dd></div><div><dt>Effort</dt><dd>2 min</dd></div><div><dt>Since</dt><dd>fvet 1.0.0</dd></div></dl><p>Reports an object with a <code>dispose</code>, <code>close</code> or <code>cancel</code> method (a controller, a client, a <code>Timer</code>, a stream subscription, a keep-alive link) that a provider creates or keeps without disposing it in <code>ref.onDispose</code>. Riverpod disposes the provider&#39;s state, not the objects its function creates on the way; those leak unless the provider registers their disposal.</p>
+<p>The rule looks at the function passed as the first argument when a riverpod provider is created: <code>Provider</code>, <code>FutureProvider</code>, <code>StreamProvider</code>, <code>NotifierProvider</code>, <code>ChangeNotifierProvider</code> and the other classes that implement riverpod&#39;s <code>ProviderBase</code>, and their <code>autoDispose</code> and <code>family</code> forms (<code>Provider.autoDispose.family(...)</code>). Closures and local functions inside it are checked too. Functions passed by name, functions passed after a named argument, builders kept in a variable, overrides, notifier classes and functions annotated <code>@riverpod</code> are not checked.</p>
+<p>Reported are local variables whose declared type has one of the three methods, whatever they hold (an object created there, <code>ref.read(...)</code>, <code>ref.keepAlive()</code>), and objects of such a type created anywhere outside a variable&#39;s initializer: returned, passed to a function, put in a list, assigned. A variable is disposed when an <code>onDispose</code> call on a <code>Ref</code> calls or tears off <code>dispose</code>, <code>close</code> or <code>cancel</code> on it by its bare name anywhere in its argument (<code>ref.onDispose(s.dispose)</code>, <code>ref.onDispose(() =&gt; s?.close())</code>); calling the method directly, or in a local function passed to <code>onDispose</code>, does not count. Not reported are variables whose initializer calls <code>watch</code> on a <code>Ref</code> (their value belongs to another provider), variables declared with a type that has none of the methods (<code>final Object o = Service()</code>), objects created inside a variable&#39;s initializer (the variable is checked instead), and <code>StateNotifier</code>s in a <code>StateNotifierProvider</code>, which disposes its notifier. Nothing else is exempt: the <code>ChangeNotifier</code> a <code>ChangeNotifierProvider</code> returns is reported. The variable&#39;s name, or the constructor&#39;s name, is reported.</p>
+<p>An object created by a provider whose function is inside another provider&#39;s function is reported once.</p>
+<h2 id="examples"><a class="anchor" href="#examples" aria-hidden="true">#</a>Examples</h2><figure class="example bad"><figcaption>Reported</figcaption><pre class="lang-dart"><code><span class="c">// Reported: objects created outside a variable&#39;s initializer (returned,</span>
+<span class="c">// passed on, assigned), and local variables, that are not disposed in</span>
+<span class="c">// ref.onDispose.</span>
+<span class="hit"><span class="k">final</span> returnedProvider = Provider((ref) =&gt; <mark title="This instance is not disposed. Try calling its &#39;dispose&#39; method in &#39;ref.onDispose&#39;.">Service</mark>());</span></code></pre><ul class="messages"><li>This instance is not disposed. Try calling its &#39;dispose&#39; method in &#39;ref.onDispose&#39;.</li></ul></figure><figure class="example good"><figcaption>Not reported</figcaption><pre class="lang-dart"><code><span class="c">// Not reported: values from ref.watch, variables declared with a type that</span>
+<span class="c">// has no dispose, and objects created in a variable&#39;s initializer.</span>
+<span class="k">final</span> ownedProvider = Provider&lt;Object&gt;((ref) {
+  <span class="k">final</span> watched = ref.watch(serviceProvider);
+  <span class="k">final</span> fromWatched = makeService2(ref.watch(serviceProvider));
+  <span class="k">final</span> Object untyped = Service();
+  <span class="k">final</span> wrapper = Wrapper(Service());
+  <span class="k">final</span> create = () =&gt; Service();
+  <span class="k">return</span> [watched, fromWatched, untyped, wrapper, create];
+});</code></pre></figure><h2 id="configuration"><a class="anchor" href="#configuration" aria-hidden="true">#</a>Configuration</h2><p>Enable it in the <code>fvet:</code> section of <code>analysis_options.yaml</code>:</p><pre class="lang-yaml"><code><span class="a">fvet</span>:
+  <span class="a">rules</span>:
+    - dispose-provided-instances</code></pre>
+<p>To ignore an issue: <code>// ignore: dispose-provided-instances</code> on the line or the line before, or <code>// ignore_for_file: dispose-provided-instances</code> in the file (<a href="../../configuration/#ignore-comments">ignore comments</a>). Run only this rule with <code>fvet analyze --only-rules=dispose-provided-instances .</code></p>
+</article>
+</main>
+</div>
+<footer><span>fvet 1.0.0 · free for personal and commercial use · closed source</span><span><a href="../../feedback/">Feedback</a> · <a href="https://github.com/kem-labs/fvet/issues">Issues</a> · <a href="https://github.com/kem-labs/fvet/releases">Releases</a></span></footer>
+<script src="../../search-index.js" defer></script>
+<script src="../../assets/site.js" defer></script>
+</body>
+</html>

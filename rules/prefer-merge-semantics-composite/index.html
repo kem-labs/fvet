@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en" data-root="../../">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>prefer-merge-semantics-composite · fvet</title>
+<meta name="description" content="Reports a Row, Column or Flex whose two children together make one control, such as a label next to its checkbox, when it isn&#39;t wrapped in MergeSemantics.">
+<link rel="canonical" href="https://kem-labs.github.io/fvet/rules/prefer-merge-semantics-composite/">
+<link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/site.css">
+<script>try{var t=localStorage.getItem("fvet-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the content</a>
+<header class="top">
+<button class="menu" aria-label="Menu" aria-expanded="false"></button>
+<a class="brand" href="../../"><svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="var(--brand)"/><path d="M9 16.5l4.5 4.5L23 11.5" fill="none" stroke="var(--brand-fg)" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>fvet</span></a>
+<nav class="main" aria-label="Sections"><a href="../../rules/">Rules</a><a href="../../metrics/">Metrics</a><a href="../../commands/">Commands</a><a href="../../configuration/">Configuration</a><a href="../../ci/">CI</a></nav>
+<div class="search" role="search"><input type="search" id="q" placeholder="Search" aria-label="Search the documentation" autocomplete="off" spellcheck="false"><kbd>/</kbd><div class="results" id="results" role="listbox" hidden></div></div>
+<a class="gh" href="https://github.com/kem-labs/fvet" aria-label="fvet on GitHub" title="fvet on GitHub"><svg viewBox="0 0 16 16" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></a>
+<button class="theme" aria-label="Switch between light and dark" title="Light or dark"></button>
+</header>
+<div class="page">
+<nav class="side" aria-label="Documentation"><h2>Get started</h2><ul><li><a href="../../">Overview</a></li><li><a href="../../install/">Install</a></li><li><a href="../../quick-start/">Quick start</a></li></ul><h2>Guides</h2><ul><li><a href="../../configuration/">Configuration</a></li><li><a href="../../presets/">Presets</a></li><li><a href="../../baselines/">Baselines</a></li><li><a href="../../reporters/">Reporters</a></li><li><a href="../../ci/">CI</a></li><li><a href="../../custom-rules/">Custom rules</a></li></ul><h2>Reference</h2><ul><li><a href="../../rules/" aria-current="page">Rules</a></li><li><a href="../../metrics/">Metrics</a></li><li><a href="../../commands/">Commands</a></li></ul><h2>Help</h2><ul><li><a href="../../feedback/">Feedback</a></li></ul></nav>
+<main id="main">
+<article>
+<p class="crumbs"><a href="../../rules/">Rules</a> / <a href="../../rules/#flutter">flutter</a></p><h1 class="rule-id">prefer-merge-semantics-composite</h1><dl class="facts"><div><dt>Category</dt><dd><a href="../../rules/#flutter">flutter</a></dd></div><div><dt>Severity</dt><dd><span class="sev sev-warning">warning</span></dd></div><div><dt>Fix</dt><dd>no</dd></div><div><dt>In <code>recommended</code></dt><dd>no</dd></div><div><dt>Tags</dt><dd><a class="tag" href="../../presets/#correctness">correctness</a> <a class="tag" href="../../presets/#accessibility">accessibility</a></dd></div><div><dt>Effort</dt><dd>2 min</dd></div><div><dt>Since</dt><dd>fvet 1.0.0</dd></div></dl><p>Reports a <code>Row</code>, <code>Column</code> or <code>Flex</code> whose two children together make one control, such as a label next to its checkbox, when it isn&#39;t wrapped in <code>MergeSemantics</code>. Without it, a screen reader announces the label and the control as two separate items, and tapping the label in accessibility mode does nothing.</p>
+<p>Which pairs form one control is up to you, in <code>entries</code>; without them nothing is reported. The <code>children</code> argument must be a list literal of exactly two widget constructor calls whose class names, as written (a library prefix is fine; a type alias or a subclass is not), are the entry&#39;s two names in that order. A third child, a child wrapped in another widget, a variable, a spread or an <code>if</code> element doesn&#39;t match. The <code>Row</code>, <code>Column</code> or <code>Flex</code> is matched by its class name, through a type alias too; <code>Wrap</code>, <code>Stack</code> and list views are not checked.</p>
+<p>It isn&#39;t reported when it is the <code>child</code> of a <code>MergeSemantics</code> itself; a <code>MergeSemantics</code> further up, with another widget or a closure in between, doesn&#39;t count. As for the other Flutter rules that look at widgets, only code in a function, method or getter whose return type gives widgets is checked, closures and local functions in it included. The class name of the <code>Row</code>, <code>Column</code> or <code>Flex</code> is reported.</p>
+<p><code>fvet fix</code> has no fix for this rule.</p>
+<p>A widget is reported once, even in a local widget function of a <code>build</code> method.</p>
+<h2 id="options"><a class="anchor" href="#options" aria-hidden="true">#</a>Options</h2><div class="table"><table class="options"><thead><tr><th>Option</th><th>Type</th><th>Default</th><th>Meaning</th></tr></thead><tbody><tr><td><code>entries</code></td><td>list of strings</td><td><code>[]</code></td><td>Pairs of class names that make one control, each written <code>First + Second</code> (the spaces are optional). An entry with more or fewer than two names matches nothing.</td></tr></tbody></table></div><p class="note">Every rule also takes the <a href="../../configuration/#rule-options">common options</a> <code>severity</code>, <code>exclude</code> and <code>include</code>.</p><h2 id="examples"><a class="anchor" href="#examples" aria-hidden="true">#</a>Examples</h2><p>With this configuration:</p><pre class="lang-yaml"><code><span class="a">fvet</span>:
+  <span class="a">rules</span>:
+    - <span class="a">prefer-merge-semantics-composite</span>:
+        <span class="a">entries</span>:
+          - Text + Checkbox
+          - Icon+Radio
+          - Icon + Switch + Slider
+          - Image</code></pre>
+<figure class="example bad"><figcaption>Reported</figcaption><pre class="lang-dart"><code><span class="k">class</span> Holder {
+  <span class="k">final</span> field = Row(
+    children: [
+      <span class="k">const</span> Text(<span class="s">&#39;Field&#39;</span>),
+      Checkbox(value: <span class="k">true</span>, onChanged: (_) {}),
+    ],
+  );
+
+<span class="hit">  Widget <span class="k">get</span> getter =&gt; <mark title="This widget contains the configured interactive widgets and should be wrapped in &#39;MergeSemantics&#39;.">Row</mark>(</span>
+    children: [
+      <span class="k">const</span> Text(<span class="s">&#39;Getter&#39;</span>),
+      Checkbox(value: <span class="k">true</span>, onChanged: (_) {}),
+    ],
+  );
+}</code></pre><ul class="messages"><li>This widget contains the configured interactive widgets and should be wrapped in &#39;MergeSemantics&#39;.</li></ul></figure><figure class="example good"><figcaption>Not reported</figcaption><pre class="lang-dart"><code><span class="k">class</span> MyRow <span class="k">extends</span> Row {
+  <span class="k">const</span> MyRow({<span class="k">super</span>.key, <span class="k">super</span>.children});
+}</code></pre></figure><h2 id="configuration"><a class="anchor" href="#configuration" aria-hidden="true">#</a>Configuration</h2><p>Enable it in the <code>fvet:</code> section of <code>analysis_options.yaml</code>, shown with its options' defaults:</p><pre class="lang-yaml"><code><span class="a">fvet</span>:
+  <span class="a">rules</span>:
+    - <span class="a">prefer-merge-semantics-composite</span>:
+        <span class="a">entries</span>: []</code></pre>
+<p>To ignore an issue: <code>// ignore: prefer-merge-semantics-composite</code> on the line or the line before, or <code>// ignore_for_file: prefer-merge-semantics-composite</code> in the file (<a href="../../configuration/#ignore-comments">ignore comments</a>). Run only this rule with <code>fvet analyze --only-rules=prefer-merge-semantics-composite .</code></p>
+</article>
+</main>
+</div>
+<footer><span>fvet 1.0.0 · free for personal and commercial use · closed source</span><span><a href="../../feedback/">Feedback</a> · <a href="https://github.com/kem-labs/fvet/issues">Issues</a> · <a href="https://github.com/kem-labs/fvet/releases">Releases</a></span></footer>
+<script src="../../search-index.js" defer></script>
+<script src="../../assets/site.js" defer></script>
+</body>
+</html>

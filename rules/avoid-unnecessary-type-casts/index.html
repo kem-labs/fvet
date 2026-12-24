@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en" data-root="../../">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>avoid-unnecessary-type-casts · fvet</title>
+<meta name="description" content="Reports a cast that the static types make useless, such as dog as Animal with a Dog dog, or ids.cast&lt;int&gt;() on a List&lt;int&gt;.">
+<link rel="canonical" href="https://kem-labs.github.io/fvet/rules/avoid-unnecessary-type-casts/">
+<link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/site.css">
+<script>try{var t=localStorage.getItem("fvet-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the content</a>
+<header class="top">
+<button class="menu" aria-label="Menu" aria-expanded="false"></button>
+<a class="brand" href="../../"><svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="var(--brand)"/><path d="M9 16.5l4.5 4.5L23 11.5" fill="none" stroke="var(--brand-fg)" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>fvet</span></a>
+<nav class="main" aria-label="Sections"><a href="../../rules/">Rules</a><a href="../../metrics/">Metrics</a><a href="../../commands/">Commands</a><a href="../../configuration/">Configuration</a><a href="../../ci/">CI</a></nav>
+<div class="search" role="search"><input type="search" id="q" placeholder="Search" aria-label="Search the documentation" autocomplete="off" spellcheck="false"><kbd>/</kbd><div class="results" id="results" role="listbox" hidden></div></div>
+<a class="gh" href="https://github.com/kem-labs/fvet" aria-label="fvet on GitHub" title="fvet on GitHub"><svg viewBox="0 0 16 16" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></a>
+<button class="theme" aria-label="Switch between light and dark" title="Light or dark"></button>
+</header>
+<div class="page">
+<nav class="side" aria-label="Documentation"><h2>Get started</h2><ul><li><a href="../../">Overview</a></li><li><a href="../../install/">Install</a></li><li><a href="../../quick-start/">Quick start</a></li></ul><h2>Guides</h2><ul><li><a href="../../configuration/">Configuration</a></li><li><a href="../../presets/">Presets</a></li><li><a href="../../baselines/">Baselines</a></li><li><a href="../../reporters/">Reporters</a></li><li><a href="../../ci/">CI</a></li><li><a href="../../custom-rules/">Custom rules</a></li></ul><h2>Reference</h2><ul><li><a href="../../rules/" aria-current="page">Rules</a></li><li><a href="../../metrics/">Metrics</a></li><li><a href="../../commands/">Commands</a></li></ul><h2>Help</h2><ul><li><a href="../../feedback/">Feedback</a></li></ul></nav>
+<main id="main">
+<article>
+<p class="crumbs"><a href="../../rules/">Rules</a> / <a href="../../rules/#common">common</a></p><h1 class="rule-id">avoid-unnecessary-type-casts</h1><dl class="facts"><div><dt>Category</dt><dd><a href="../../rules/#common">common</a></dd></div><div><dt>Severity</dt><dd><span class="sev sev-warning">warning</span></dd></div><div><dt>Fix</dt><dd><span class="badge fix">fix</span></dd></div><div><dt>In <code>recommended</code></dt><dd><span class="badge rec">recommended</span></dd></div><div><dt>Tags</dt><dd><a class="tag" href="../../presets/#correctness">correctness</a> <a class="tag" href="../../presets/#unused-code">unused-code</a> <a class="tag" href="../../presets/#cwe">cwe</a> <a class="tag" href="../../presets/#types">types</a> <a class="tag" href="../../presets/#recommended">recommended</a></dd></div><div><dt>Effort</dt><dd>4 min</dd></div><div><dt>Since</dt><dd>fvet 1.0.0</dd></div></dl><p>Reports a cast that the static types make useless, such as <code>dog as Animal</code> with a <code>Dog dog</code>, or <code>ids.cast&lt;int&gt;()</code> on a <code>List&lt;int&gt;</code>. Such a cast only adds noise, and it may hide a change of mind about the types.</p>
+<p>Reported:</p>
+<ul>
+<li><code>x as T</code> when <code>x</code> always is a <code>T</code>, decided as <a href="../../rules/avoid-unnecessary-type-assertions/">avoid-unnecessary-type-assertions</a> decides it, except that extension types are compared as they are (<code>meters as double</code> is not reported for an extension type <code>Meters</code> over <code>double</code>);</li>
+<li><code>x as T</code> passed straight to a parameter (an argument, named or not, an index, the right operand of an operator such as <code>==</code>, or the value of an index assignment or a setter) when the type of <code>x</code> is the parameter&#39;s type without its <code>?</code>. The cast changes nothing the call accepts, even when <code>T</code> is narrower: <code>describe(json[&#39;id&#39;] as String)</code> is reported when <code>describe</code> takes a <code>dynamic</code>. A cast in parentheses is not checked this way;</li>
+<li>a cast pattern <code>p as T</code> when the type <code>p</code> tests always is a <code>T</code>, as in <code>case HomeAnimal() as Animal</code> or <code>case 1 as int</code>;</li>
+<li><code>.cast&lt;T&gt;()</code> on an iterable (a list, a set or another iterable, but not a map or a stream) whose elements always are <code>T</code>, with <code>T</code> written or inferred: <code>final List&lt;num&gt; view = ints.cast();</code> is reported. Here extension types are compared as their representation types, and without their <code>?</code>: <code>.cast&lt;Meters&gt;()</code> and <code>.cast&lt;double&gt;()</code> on a <code>List&lt;Meters?&gt;</code> are reported.</li>
+</ul>
+<p>A type parameter, or a type that does not resolve, only is the type it equals: <code>value as T?</code> with a <code>T value</code> is not reported.</p>
+<p>The <code>as</code> expression, the cast pattern, or the <code>cast</code> name is reported.</p>
+<p>The fix removes <code> as T</code> (keeping a comment before <code>as</code>), or replaces <code>x.cast&lt;T&gt;()</code> with <code>x</code>.</p>
+<p>There is no fix where removing the cast would leave code that does not compile:</p>
+<ul>
+<li>a cast to a wider type that initializes a <code>var</code> assigned again later, as in <code>var position = start as Position;</code> followed by <code>position = position.next();</code>: without the cast the variable gets the narrower type;</li>
+<li>a cast to a wider type returned by a closure passed to a generic method called without type arguments, whose result is used right away, as in <code>load().then((r) =&gt; r as Response?).timeout(limit, onTimeout: () =&gt; null)</code>: without the cast <code>then</code> infers the narrower type, and <code>null</code> no longer fits;</li>
+<li>a <code>.cast&lt;T&gt;()</code> to a wider type where the code needs that type, as in <code>methods.cast&lt;Member&gt;().followedBy(getters)</code> with <code>getters</code> a <code>List&lt;Getter&gt;</code>: without the cast <code>followedBy</code> takes only methods. Such a cast is removed only where the place takes the iterable as it is (an argument, a return, a typed variable);</li>
+<li><code>?.cast&lt;T&gt;()</code> followed by a member access or an index, as in <code>list?.cast&lt;int&gt;().length</code>, which would become <code>list.length</code>;</li>
+<li>a <code>.cast&lt;T&gt;()</code> that only extension types make unnecessary, where the code needs the cast&#39;s type, as in <code>final List&lt;int&gt; ints = meters.cast&lt;int&gt;();</code> or http&#39;s <code>return (pk, chain.asDart().cast&lt;X509Certificate&gt;());</code> for a <code>(PrivateKey, List&lt;X509Certificate&gt;)</code>.</li>
+</ul>
+<p>Nor is there a fix for a <code>.cast&lt;T&gt;()</code> that only extension types make unnecessary where it can throw: on a <code>List&lt;Meters?&gt;</code>, <code>.cast&lt;Meters&gt;()</code> throws when it reads a null, and removing it would let the null through.</p>
+<p><code>..cast&lt;T&gt;()</code> in a cascade is reported once, without a fix.</p>
+<h2 id="examples"><a class="anchor" href="#examples" aria-hidden="true">#</a>Examples</h2><figure class="example bad"><figcaption>Reported</figcaption><pre class="lang-dart"><code><span class="k">void</span> shapes() {
+<span class="hit">  print((<mark title="Avoid unnecessary &#39;as&#39; type cast. The target expression is already of the casted type.">home </mark><mark title="Avoid unnecessary &#39;as&#39; type cast. The target expression is already of the casted type."><span class="k">as</span></mark><mark title="Avoid unnecessary &#39;as&#39; type cast. The target expression is already of the casted type."> Animal</mark>).legs);</span>
+<span class="hit">  print((<mark title="Avoid unnecessary &#39;as&#39; type cast. The target expression is already of the casted type.">home </mark><mark title="Avoid unnecessary &#39;as&#39; type cast. The target expression is already of the casted type."><span class="k">as</span></mark><mark title="Avoid unnecessary &#39;as&#39; type cast. The target expression is already of the casted type."> Animal</mark>));</span>
+<span class="hit">  <span class="k">final</span> Animal a = <mark title="Avoid unnecessary &#39;as&#39; type cast. The target expression is already of the casted type.">home </mark><mark title="Avoid unnecessary &#39;as&#39; type cast. The target expression is already of the casted type."><span class="k">as</span></mark><mark title="Avoid unnecessary &#39;as&#39; type cast. The target expression is already of the casted type."> Animal</mark>;</span>
+<span class="hit">  <span class="k">final</span> b = <mark title="Avoid unnecessary &#39;as&#39; type cast. The target expression is already of the casted type.">home </mark><mark title="Avoid unnecessary &#39;as&#39; type cast. The target expression is already of the casted type."><span class="k">as</span></mark><mark title="Avoid unnecessary &#39;as&#39; type cast. The target expression is already of the casted type."> Animal</mark>;</span>
+  print([a, b]);
+<span class="hit">  print(-(<mark title="Avoid unnecessary &#39;as&#39; type cast. The target expression is already of the casted type.">number </mark><mark title="Avoid unnecessary &#39;as&#39; type cast. The target expression is already of the casted type."><span class="k">as</span></mark><mark title="Avoid unnecessary &#39;as&#39; type cast. The target expression is already of the casted type."> num</mark>));</span>
+<span class="hit">  print(<span class="s">&#39;${</span><mark title="Avoid unnecessary &#39;as&#39; type cast. The target expression is already of the casted type."><span class="s">number as num</span></mark><span class="s">}&#39;</span>);</span>
+<span class="hit">  print((<mark title="Avoid unnecessary &#39;as&#39; type cast. The target expression is already of the casted type.">number </mark><mark title="Avoid unnecessary &#39;as&#39; type cast. The target expression is already of the casted type."><span class="k">as</span></mark><mark title="Avoid unnecessary &#39;as&#39; type cast. The target expression is already of the casted type."> num</mark>) + <span class="n">1</span>);</span>
+<span class="hit">  print([<mark title="Avoid unnecessary &#39;as&#39; type cast. The target expression is already of the casted type.">home </mark><mark title="Avoid unnecessary &#39;as&#39; type cast. The target expression is already of the casted type."><span class="k">as</span></mark><mark title="Avoid unnecessary &#39;as&#39; type cast. The target expression is already of the casted type."> Animal</mark>, <mark title="Avoid unnecessary &#39;as&#39; type cast. The target expression is already of the casted type.">dog </mark><mark title="Avoid unnecessary &#39;as&#39; type cast. The target expression is already of the casted type."><span class="k">as</span></mark><mark title="Avoid unnecessary &#39;as&#39; type cast. The target expression is already of the casted type."> Animal</mark>]);</span>
+<span class="hit">  print(<mark title="Avoid unnecessary &#39;as&#39; type cast. The target expression is already of the casted type.">(</mark><mark title="Avoid unnecessary &#39;as&#39; type cast. The target expression is already of the casted type.">home </mark><mark title="Avoid unnecessary &#39;as&#39; type cast. The target expression is already of the casted type."><span class="k">as</span></mark><mark title="Avoid unnecessary &#39;as&#39; type cast. The target expression is already of the casted type."> Animal</mark><mark title="Avoid unnecessary &#39;as&#39; type cast. The target expression is already of the casted type.">) </mark><mark title="Avoid unnecessary &#39;as&#39; type cast. The target expression is already of the casted type."><span class="k">as</span></mark><mark title="Avoid unnecessary &#39;as&#39; type cast. The target expression is already of the casted type."> Animal</mark>);</span>
+}</code></pre><ul class="messages"><li>Avoid unnecessary &#39;as&#39; type cast. The target expression is already of the casted type.</li></ul></figure><figure class="example fixed"><figcaption>After <code>fvet fix</code></figcaption><pre class="lang-dart"><code><span class="k">void</span> shapes() {
+  print((home).legs);
+  print((home));
+  <span class="k">final</span> Animal a = home;
+  <span class="k">final</span> b = home;
+  print([a, b]);
+  print(-(number));
+  print(<span class="s">&#39;${number}&#39;</span>);
+  print((number) + <span class="n">1</span>);
+  print([home, dog]);
+  print((home));
+}</code></pre></figure><figure class="example good"><figcaption>Not reported</figcaption><pre class="lang-dart"><code><span class="k">class</span> Animal {
+  <span class="k">final</span> int legs = <span class="n">4</span>;
+}</code></pre></figure><h2 id="configuration"><a class="anchor" href="#configuration" aria-hidden="true">#</a>Configuration</h2><p>Enable it in the <code>fvet:</code> section of <code>analysis_options.yaml</code>:</p><pre class="lang-yaml"><code><span class="a">fvet</span>:
+  <span class="a">rules</span>:
+    - avoid-unnecessary-type-casts</code></pre>
+<p>To ignore an issue: <code>// ignore: avoid-unnecessary-type-casts</code> on the line or the line before, or <code>// ignore_for_file: avoid-unnecessary-type-casts</code> in the file (<a href="../../configuration/#ignore-comments">ignore comments</a>). Run only this rule with <code>fvet analyze --only-rules=avoid-unnecessary-type-casts .</code></p>
+</article>
+</main>
+</div>
+<footer><span>fvet 1.0.0 · free for personal and commercial use · closed source</span><span><a href="../../feedback/">Feedback</a> · <a href="https://github.com/kem-labs/fvet/issues">Issues</a> · <a href="https://github.com/kem-labs/fvet/releases">Releases</a></span></footer>
+<script src="../../search-index.js" defer></script>
+<script src="../../assets/site.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en" data-root="../../">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>prefer-semantics-header · fvet</title>
+<meta name="description" content="Reports the title of an AppBar that isn&#39;t marked as a header.">
+<link rel="canonical" href="https://kem-labs.github.io/fvet/rules/prefer-semantics-header/">
+<link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/site.css">
+<script>try{var t=localStorage.getItem("fvet-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the content</a>
+<header class="top">
+<button class="menu" aria-label="Menu" aria-expanded="false"></button>
+<a class="brand" href="../../"><svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="var(--brand)"/><path d="M9 16.5l4.5 4.5L23 11.5" fill="none" stroke="var(--brand-fg)" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>fvet</span></a>
+<nav class="main" aria-label="Sections"><a href="../../rules/">Rules</a><a href="../../metrics/">Metrics</a><a href="../../commands/">Commands</a><a href="../../configuration/">Configuration</a><a href="../../ci/">CI</a></nav>
+<div class="search" role="search"><input type="search" id="q" placeholder="Search" aria-label="Search the documentation" autocomplete="off" spellcheck="false"><kbd>/</kbd><div class="results" id="results" role="listbox" hidden></div></div>
+<a class="gh" href="https://github.com/kem-labs/fvet" aria-label="fvet on GitHub" title="fvet on GitHub"><svg viewBox="0 0 16 16" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></a>
+<button class="theme" aria-label="Switch between light and dark" title="Light or dark"></button>
+</header>
+<div class="page">
+<nav class="side" aria-label="Documentation"><h2>Get started</h2><ul><li><a href="../../">Overview</a></li><li><a href="../../install/">Install</a></li><li><a href="../../quick-start/">Quick start</a></li></ul><h2>Guides</h2><ul><li><a href="../../configuration/">Configuration</a></li><li><a href="../../presets/">Presets</a></li><li><a href="../../baselines/">Baselines</a></li><li><a href="../../reporters/">Reporters</a></li><li><a href="../../ci/">CI</a></li><li><a href="../../custom-rules/">Custom rules</a></li></ul><h2>Reference</h2><ul><li><a href="../../rules/" aria-current="page">Rules</a></li><li><a href="../../metrics/">Metrics</a></li><li><a href="../../commands/">Commands</a></li></ul><h2>Help</h2><ul><li><a href="../../feedback/">Feedback</a></li></ul></nav>
+<main id="main">
+<article>
+<p class="crumbs"><a href="../../rules/">Rules</a> / <a href="../../rules/#flutter">flutter</a></p><h1 class="rule-id">prefer-semantics-header</h1><dl class="facts"><div><dt>Category</dt><dd><a href="../../rules/#flutter">flutter</a></dd></div><div><dt>Severity</dt><dd><span class="sev sev-warning">warning</span></dd></div><div><dt>Fix</dt><dd><span class="badge fix">fix</span></dd></div><div><dt>In <code>recommended</code></dt><dd>no</dd></div><div><dt>Tags</dt><dd><a class="tag" href="../../presets/#correctness">correctness</a> <a class="tag" href="../../presets/#accessibility">accessibility</a></dd></div><div><dt>Effort</dt><dd>2 min</dd></div><div><dt>Since</dt><dd>fvet 1.0.0</dd></div></dl><p>Reports the <code>title</code> of an <code>AppBar</code> that isn&#39;t marked as a header. Screen reader users jump between headers to find their way around a screen; a title that isn&#39;t one can&#39;t be reached that way.</p>
+<p>The app bar is any widget class named <code>AppBar</code>, through a type alias too, from any package; subclasses, <code>SliverAppBar</code> and the Cupertino navigation bars are not checked. The title is not reported when it is <code>null</code> or when its static type is a class named <code>Semantics</code> (nullable or not). A subclass of <code>Semantics</code>, <code>MergeSemantics</code> or <code>ExcludeSemantics</code> is still reported, as is any other widget or expression.</p>
+<p>As for the other Flutter rules that look at widgets, only code in a function, method or getter whose return type gives widgets is checked, closures and local functions in it included. The title&#39;s value is reported.</p>
+<p>The fix wraps the title in <code>Semantics(header: true, child: ...)</code>. fvet doesn&#39;t offer it when the title&#39;s type is nullable (including <code>dynamic</code>), since a null title would become an empty <code>Semantics</code> and the app bar would lay out a title it didn&#39;t have, or when Flutter&#39;s <code>Semantics</code> isn&#39;t visible by that name in the file.</p>
+<p>A title is reported and wrapped once, even in a local widget function of a <code>build</code> method. Where <code>Semantics</code> isn&#39;t Flutter&#39;s class (a prefixed import or one that hides it, or another class named <code>Semantics</code>), and for a nullable title, the title is reported without a fix.</p>
+<h2 id="examples"><a class="anchor" href="#examples" aria-hidden="true">#</a>Examples</h2><figure class="example bad"><figcaption>Reported</figcaption><pre class="lang-dart"><code><span class="k">class</span> Screen <span class="k">extends</span> StatelessWidget {
+  <span class="k">const</span> Screen({<span class="k">super</span>.key, <span class="k">required</span> <span class="k">this</span>.name});
+
+  <span class="k">final</span> String name;
+
+  <span class="a">@override</span>
+  Widget build(BuildContext context) {
+<span class="hit">    <span class="k">return</span> Scaffold(appBar: AppBar(title: <mark title="Prefer adding header semantics to top-level screen titles. Try wrapping this widget in &#39;Semantics&#39;.">Text(name)</mark>));</span>
+  }
+}</code></pre><ul class="messages"><li>Prefer adding header semantics to top-level screen titles. Try wrapping this widget in &#39;Semantics&#39;.</li></ul></figure><figure class="example fixed"><figcaption>After <code>fvet fix</code></figcaption><pre class="lang-dart"><code><span class="k">class</span> Screen <span class="k">extends</span> StatelessWidget {
+  <span class="k">const</span> Screen({<span class="k">super</span>.key, <span class="k">required</span> <span class="k">this</span>.name});
+
+  <span class="k">final</span> String name;
+
+  <span class="a">@override</span>
+  Widget build(BuildContext context) {
+    <span class="k">return</span> Scaffold(
+      appBar: AppBar(title: Semantics(header: <span class="k">true</span>, child: Text(name))),
+    );
+  }
+}</code></pre></figure><figure class="example good"><figcaption>Not reported</figcaption><pre class="lang-dart"><code><span class="k">class</span> MySemantics <span class="k">extends</span> Semantics {
+  MySemantics({<span class="k">super</span>.key, <span class="k">super</span>.child});
+}</code></pre></figure><h2 id="configuration"><a class="anchor" href="#configuration" aria-hidden="true">#</a>Configuration</h2><p>Enable it in the <code>fvet:</code> section of <code>analysis_options.yaml</code>:</p><pre class="lang-yaml"><code><span class="a">fvet</span>:
+  <span class="a">rules</span>:
+    - prefer-semantics-header</code></pre>
+<p>To ignore an issue: <code>// ignore: prefer-semantics-header</code> on the line or the line before, or <code>// ignore_for_file: prefer-semantics-header</code> in the file (<a href="../../configuration/#ignore-comments">ignore comments</a>). Run only this rule with <code>fvet analyze --only-rules=prefer-semantics-header .</code></p>
+</article>
+</main>
+</div>
+<footer><span>fvet 1.0.0 · free for personal and commercial use · closed source</span><span><a href="../../feedback/">Feedback</a> · <a href="https://github.com/kem-labs/fvet/issues">Issues</a> · <a href="https://github.com/kem-labs/fvet/releases">Releases</a></span></footer>
+<script src="../../search-index.js" defer></script>
+<script src="../../assets/site.js" defer></script>
+</body>
+</html>

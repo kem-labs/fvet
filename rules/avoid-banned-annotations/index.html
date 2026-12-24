@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en" data-root="../../">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>avoid-banned-annotations · fvet</title>
+<meta name="description" content="Reports annotations that a project has decided not to use in some of its files, such as @visibleForTesting in production code or a code generator&#39;s annotation outside the models folder.">
+<link rel="canonical" href="https://kem-labs.github.io/fvet/rules/avoid-banned-annotations/">
+<link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/site.css">
+<script>try{var t=localStorage.getItem("fvet-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the content</a>
+<header class="top">
+<button class="menu" aria-label="Menu" aria-expanded="false"></button>
+<a class="brand" href="../../"><svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="var(--brand)"/><path d="M9 16.5l4.5 4.5L23 11.5" fill="none" stroke="var(--brand-fg)" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>fvet</span></a>
+<nav class="main" aria-label="Sections"><a href="../../rules/">Rules</a><a href="../../metrics/">Metrics</a><a href="../../commands/">Commands</a><a href="../../configuration/">Configuration</a><a href="../../ci/">CI</a></nav>
+<div class="search" role="search"><input type="search" id="q" placeholder="Search" aria-label="Search the documentation" autocomplete="off" spellcheck="false"><kbd>/</kbd><div class="results" id="results" role="listbox" hidden></div></div>
+<a class="gh" href="https://github.com/kem-labs/fvet" aria-label="fvet on GitHub" title="fvet on GitHub"><svg viewBox="0 0 16 16" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></a>
+<button class="theme" aria-label="Switch between light and dark" title="Light or dark"></button>
+</header>
+<div class="page">
+<nav class="side" aria-label="Documentation"><h2>Get started</h2><ul><li><a href="../../">Overview</a></li><li><a href="../../install/">Install</a></li><li><a href="../../quick-start/">Quick start</a></li></ul><h2>Guides</h2><ul><li><a href="../../configuration/">Configuration</a></li><li><a href="../../presets/">Presets</a></li><li><a href="../../baselines/">Baselines</a></li><li><a href="../../reporters/">Reporters</a></li><li><a href="../../ci/">CI</a></li><li><a href="../../custom-rules/">Custom rules</a></li></ul><h2>Reference</h2><ul><li><a href="../../rules/" aria-current="page">Rules</a></li><li><a href="../../metrics/">Metrics</a></li><li><a href="../../commands/">Commands</a></li></ul><h2>Help</h2><ul><li><a href="../../feedback/">Feedback</a></li></ul></nav>
+<main id="main">
+<article>
+<p class="crumbs"><a href="../../rules/">Rules</a> / <a href="../../rules/#common">common</a></p><h1 class="rule-id">avoid-banned-annotations</h1><dl class="facts"><div><dt>Category</dt><dd><a href="../../rules/#common">common</a></dd></div><div><dt>Severity</dt><dd><span class="sev sev-warning">warning</span></dd></div><div><dt>Fix</dt><dd>no</dd></div><div><dt>In <code>recommended</code></dt><dd>no</dd></div><div><dt>Tags</dt><dd><a class="tag" href="../../presets/#maintainability">maintainability</a> <a class="tag" href="../../presets/#requires-config">requires-config</a></dd></div><div><dt>Effort</dt><dd>4 min</dd></div><div><dt>Since</dt><dd>fvet 1.0.0</dd></div></dl><p>Reports annotations that a project has decided not to use in some of its files, such as <code>@visibleForTesting</code> in production code or a code generator&#39;s annotation outside the models folder. Nothing is reported until entries are configured.</p>
+<p>Each entry has regular expressions in <code>annotations</code>, matched somewhere in the annotation&#39;s name as written, without the <code>@</code> and the arguments: <code>immutable</code>, <code>meta.immutable</code> with an import prefix, <code>Tag.named</code> for <code>@Tag.named()</code>, but <code>prefix.Tag</code> for <code>@prefix.Tag.named()</code>. Matching is case-sensitive, so <code>Deprecated</code> does not match <code>@deprecated</code>. Annotations are checked wherever they are: on declarations, members, parameters, enum values and local variables. The whole annotation is reported, with the entry&#39;s <code>message</code> after the rule&#39;s own and the entry&#39;s <code>severity</code> if it has one.</p>
+<p><code>paths</code> and <code>exclude-paths</code> limit an entry to files whose absolute path they match. Each matching entry reports the annotation once. An entry with a missing, empty or invalid <code>annotations</code> list, or an empty or invalid <code>paths</code>, reports nothing; an invalid <code>exclude-paths</code> and an unknown <code>severity</code> are ignored.</p>
+<h2 id="options"><a class="anchor" href="#options" aria-hidden="true">#</a>Options</h2><div class="table"><table class="options"><thead><tr><th>Option</th><th>Type</th><th>Default</th><th>Meaning</th></tr></thead><tbody><tr><td><code>entries</code></td><td>list of maps</td><td><code>[]</code></td><td>The rules for annotations, each with the keys below.</td></tr><tr class="sub"><td><code>entries[].annotations</code></td><td></td><td>none</td><td>Patterns for the annotation names that are not allowed.</td></tr><tr class="sub"><td><code>entries[].paths</code></td><td></td><td>every file</td><td>Patterns for the files the entry applies to.</td></tr><tr class="sub"><td><code>entries[].exclude-paths</code></td><td></td><td>none</td><td>Patterns for files the entry leaves alone.</td></tr><tr class="sub"><td><code>entries[].message</code></td><td></td><td>none</td><td>Text added to the issue&#39;s message; a value that is not a string counts as none.</td></tr><tr class="sub"><td><code>entries[].severity</code></td><td></td><td>the rule&#39;s</td><td><code>error</code>, <code>warning</code> or <code>style</code> for this entry&#39;s issues.</td></tr></tbody></table></div><p class="note">Every rule also takes the <a href="../../configuration/#rule-options">common options</a> <code>severity</code>, <code>exclude</code> and <code>include</code>.</p><h2 id="fix-2"><a class="anchor" href="#fix-2" aria-hidden="true">#</a>Fix</h2>
+<p><code>fvet fix</code> has no fix for this rule.</p>
+<h2 id="examples"><a class="anchor" href="#examples" aria-hidden="true">#</a>Examples</h2><p>With this configuration:</p><pre class="lang-yaml"><code><span class="a">fvet</span>:
+  <span class="a">rules</span>:
+    - <span class="a">avoid-banned-annotations</span>:
+        <span class="a">entries</span>:
+          - <span class="a">annotations</span>: [&#39;visibleForTesting&#39;]
+            <span class="a">message</span>: <span class="s">&#39;Test through the public API.&#39;</span>
+          - <span class="a">annotations</span>: [&#39;^immutable$&#39;]
+            <span class="a">message</span>: <span class="s">&#39;Exact name.&#39;</span>
+            <span class="a">severity</span>: error
+          - <span class="a">annotations</span>: [&#39;^meta\.&#39;]
+            <span class="a">message</span>: <span class="s">&#39;Prefixed.&#39;</span>
+          - <span class="a">annotations</span>: [&#39;named&#39;]
+            <span class="a">message</span>: <span class="s">&#39;Named constructor.&#39;</span>
+          - <span class="a">annotations</span>: [&#39;^local\.Tag$&#39;]
+          - <span class="a">paths</span>: [&#39;entries/models/&#39;]
+            <span class="a">exclude-paths</span>: [&#39;\.g\.dart$&#39;]
+            <span class="a">annotations</span>: [&#39;^Deprecated$&#39;, &#39;^deprecated$&#39;]
+            <span class="a">message</span>: <span class="s">&#39;&#39;</span>
+          - <span class="a">annotations</span>: [&#39;^override$&#39;, &#39;(&#39;]
+          - <span class="a">annotations</span>: <span class="s">&#39;override&#39;</span>
+          - <span class="a">paths</span>: <span class="s">&#39;entries/&#39;</span>
+            <span class="a">annotations</span>: [&#39;^override$&#39;]</code></pre>
+<figure class="example bad"><figcaption>Reported</figcaption><pre class="lang-dart"><code><span class="hit"><mark title="Use of this annotation is not allowed. Prefixed."><span class="a">@meta.immutable</span></mark></span>
+<span class="k">class</span> Other {}</code></pre><ul class="messages"><li>Use of this annotation is not allowed. Prefixed.</li></ul></figure><figure class="example good"><figcaption>Not reported</figcaption><pre class="lang-dart"><code><span class="k">class</span> Tag {
+  <span class="k">const</span> Tag([<span class="k">this</span>.value = <span class="n">0</span>]);
+  <span class="k">const</span> Tag.named() : value = <span class="n">1</span>;
+
+  <span class="k">final</span> int value;
+}</code></pre></figure><h2 id="configuration"><a class="anchor" href="#configuration" aria-hidden="true">#</a>Configuration</h2><p>Enable it in the <code>fvet:</code> section of <code>analysis_options.yaml</code>, shown with its options' defaults:</p><pre class="lang-yaml"><code><span class="a">fvet</span>:
+  <span class="a">rules</span>:
+    - <span class="a">avoid-banned-annotations</span>:
+        <span class="a">entries</span>: []</code></pre>
+<p>To ignore an issue: <code>// ignore: avoid-banned-annotations</code> on the line or the line before, or <code>// ignore_for_file: avoid-banned-annotations</code> in the file (<a href="../../configuration/#ignore-comments">ignore comments</a>). Run only this rule with <code>fvet analyze --only-rules=avoid-banned-annotations .</code></p>
+</article>
+</main>
+</div>
+<footer><span>fvet 1.0.0 · free for personal and commercial use · closed source</span><span><a href="../../feedback/">Feedback</a> · <a href="https://github.com/kem-labs/fvet/issues">Issues</a> · <a href="https://github.com/kem-labs/fvet/releases">Releases</a></span></footer>
+<script src="../../search-index.js" defer></script>
+<script src="../../assets/site.js" defer></script>
+</body>
+</html>

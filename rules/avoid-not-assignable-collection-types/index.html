@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en" data-root="../../">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>avoid-not-assignable-collection-types · fvet</title>
+<meta name="description" content="Reports a collection with non-nullable elements, such as a List&lt;String&gt;, passed to a parameter whose elements are nullable, such as List&lt;String?&gt;, when the function may put null into its collection parameters.">
+<link rel="canonical" href="https://kem-labs.github.io/fvet/rules/avoid-not-assignable-collection-types/">
+<link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/site.css">
+<script>try{var t=localStorage.getItem("fvet-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the content</a>
+<header class="top">
+<button class="menu" aria-label="Menu" aria-expanded="false"></button>
+<a class="brand" href="../../"><svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="var(--brand)"/><path d="M9 16.5l4.5 4.5L23 11.5" fill="none" stroke="var(--brand-fg)" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>fvet</span></a>
+<nav class="main" aria-label="Sections"><a href="../../rules/">Rules</a><a href="../../metrics/">Metrics</a><a href="../../commands/">Commands</a><a href="../../configuration/">Configuration</a><a href="../../ci/">CI</a></nav>
+<div class="search" role="search"><input type="search" id="q" placeholder="Search" aria-label="Search the documentation" autocomplete="off" spellcheck="false"><kbd>/</kbd><div class="results" id="results" role="listbox" hidden></div></div>
+<a class="gh" href="https://github.com/kem-labs/fvet" aria-label="fvet on GitHub" title="fvet on GitHub"><svg viewBox="0 0 16 16" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></a>
+<button class="theme" aria-label="Switch between light and dark" title="Light or dark"></button>
+</header>
+<div class="page">
+<nav class="side" aria-label="Documentation"><h2>Get started</h2><ul><li><a href="../../">Overview</a></li><li><a href="../../install/">Install</a></li><li><a href="../../quick-start/">Quick start</a></li></ul><h2>Guides</h2><ul><li><a href="../../configuration/">Configuration</a></li><li><a href="../../presets/">Presets</a></li><li><a href="../../baselines/">Baselines</a></li><li><a href="../../reporters/">Reporters</a></li><li><a href="../../ci/">CI</a></li><li><a href="../../custom-rules/">Custom rules</a></li></ul><h2>Reference</h2><ul><li><a href="../../rules/" aria-current="page">Rules</a></li><li><a href="../../metrics/">Metrics</a></li><li><a href="../../commands/">Commands</a></li></ul><h2>Help</h2><ul><li><a href="../../feedback/">Feedback</a></li></ul></nav>
+<main id="main">
+<article>
+<p class="crumbs"><a href="../../rules/">Rules</a> / <a href="../../rules/#common">common</a></p><h1 class="rule-id">avoid-not-assignable-collection-types</h1><dl class="facts"><div><dt>Category</dt><dd><a href="../../rules/#common">common</a></dd></div><div><dt>Severity</dt><dd><span class="sev sev-warning">warning</span></dd></div><div><dt>Fix</dt><dd>no</dd></div><div><dt>In <code>recommended</code></dt><dd>no</dd></div><div><dt>Tags</dt><dd><a class="tag" href="../../presets/#correctness">correctness</a> <a class="tag" href="../../presets/#cwe">cwe</a> <a class="tag" href="../../presets/#types">types</a> <a class="tag" href="../../presets/#collections">collections</a> <a class="tag" href="../../presets/#nullability">nullability</a></dd></div><div><dt>Effort</dt><dd>3 min</dd></div><div><dt>Since</dt><dd>fvet 1.0.0</dd></div></dl><p>Reports a collection with non-nullable elements, such as a <code>List&lt;String&gt;</code>, passed to a parameter whose elements are nullable, such as <code>List&lt;String?&gt;</code>, when the function may put <code>null</code> into its collection parameters. Dart allows the call, because a <code>List&lt;String&gt;</code> is a <code>List&lt;String?&gt;</code>, but the list still only accepts strings at run time: when the function then adds <code>null</code>, the program throws. Either the collection should accept nullable elements, or the parameter should only accept non-nullable ones.</p>
+<p>The parameter must be a <code>List</code>, <code>Set</code> or <code>Map</code> with a type argument marked nullable (<code>String?</code>, <code>Object?</code>, <code>T?</code>; not <code>dynamic</code>), of a function, method or constructor declared with a body in the same file; calls of declarations in other files, and of abstract methods, are not checked. The body, closures inside it included, may put <code>null</code> into a collection parameter when it calls, directly on the parameter:</p>
+<ul>
+<li><code>add</code> or <code>insert</code> with a nullable element, or assigns a nullable value (or uses a nullable key) with <code>[]=</code>;</li>
+<li><code>putIfAbsent</code>, <code>update</code> or <code>updateAll</code> with a function that returns the <code>null</code> literal;</li>
+<li><code>insertAll</code>, <code>setAll</code>, <code>setRange</code>, <code>replaceRange</code> or <code>fillRange</code>, with any arguments;</li>
+<li>one of the <code>additional-methods</code> with a nullable argument.</li>
+</ul>
+<p>Calls through a cascade or another variable don&#39;t count. When the body does any of these, every argument of a call that passes non-nullable elements to a nullable-element collection parameter is reported, not only the one for the parameter written to. An argument passes non-nullable elements when it is a collection literal whose elements all have non-nullable types (whatever its type arguments say), or otherwise, an empty literal included, when its static type has a non-nullable type argument where the parameter&#39;s is nullable. The issue covers the argument.</p>
+<h2 id="options"><a class="anchor" href="#options" aria-hidden="true">#</a>Options</h2><div class="table"><table class="options"><thead><tr><th>Option</th><th>Type</th><th>Default</th><th>Meaning</th></tr></thead><tbody><tr><td><code>additional-methods</code></td><td>list of strings</td><td><code>[&#34;add&#34;, &#34;addAll&#34;, &#34;addEntries&#34;, &#34;insert&#34;, &#34;insertAll&#34;, &#34;fillRange&#34;, &#34;putIfAbsent&#34;, &#34;replaceRange&#34;, &#34;setAll&#34;, &#34;setRange&#34;, &#34;update&#34;, &#34;updateAll&#34;]</code></td><td>Names of further methods that may put <code>null</code> into a collection, checked in addition to the default ones: a call on the parameter with a nullable argument counts.</td></tr></tbody></table></div><p class="note">Every rule also takes the <a href="../../configuration/#rule-options">common options</a> <code>severity</code>, <code>exclude</code> and <code>include</code>.</p><h2 id="examples"><a class="anchor" href="#examples" aria-hidden="true">#</a>Examples</h2><figure class="example bad"><figcaption>Reported</figcaption><pre class="lang-dart"><code><span class="k">class</span> Impl <span class="k">implements</span> Base {
+  <span class="a">@override</span>
+  <span class="k">void</span> m(List&lt;int?&gt; items) {
+    items.add(<span class="k">null</span>);
+  }
+
+  <span class="k">void</span> _own(List&lt;int?&gt; items) {
+    items.add(<span class="k">null</span>);
+  }
+
+  <span class="k">void</span> run() {
+<span class="hit">    _own(<mark title="Passing a collection with non-nullable elements can lead to a runtime exception if the collection is updated with a null value inside the invocation. Try changing the collection to accept nullable values or make the parameter type to accept only non-nullable elements.">&lt;int&gt;[]</mark>);</span>
+  }
+}</code></pre><ul class="messages"><li>Passing a collection with non-nullable elements can lead to a runtime exception if the collection is updated with a null value inside the invocation. Try changing the collection to accept nullable values or make the parameter type to accept only non-nullable elements.</li></ul></figure><figure class="example good"><figcaption>Not reported</figcaption><pre class="lang-dart"><code><span class="c">// Declarations in other files are not looked at.</span>
+<span class="k">void</span> fromOtherFile() {
+  publicAdd(&lt;int&gt;[<span class="n">1</span>]);
+}</code></pre></figure><h2 id="configuration"><a class="anchor" href="#configuration" aria-hidden="true">#</a>Configuration</h2><p>Enable it in the <code>fvet:</code> section of <code>analysis_options.yaml</code>, shown with its options' defaults:</p><pre class="lang-yaml"><code><span class="a">fvet</span>:
+  <span class="a">rules</span>:
+    - <span class="a">avoid-not-assignable-collection-types</span>:
+        <span class="a">additional-methods</span>: [&#34;add&#34;, &#34;addAll&#34;, &#34;addEntries&#34;, &#34;insert&#34;, &#34;insertAll&#34;, &#34;fillRange&#34;, &#34;putIfAbsent&#34;, &#34;replaceRange&#34;, &#34;setAll&#34;, &#34;setRange&#34;, &#34;update&#34;, &#34;updateAll&#34;]</code></pre>
+<p>To ignore an issue: <code>// ignore: avoid-not-assignable-collection-types</code> on the line or the line before, or <code>// ignore_for_file: avoid-not-assignable-collection-types</code> in the file (<a href="../../configuration/#ignore-comments">ignore comments</a>). Run only this rule with <code>fvet analyze --only-rules=avoid-not-assignable-collection-types .</code></p>
+</article>
+</main>
+</div>
+<footer><span>fvet 1.0.0 · free for personal and commercial use · closed source</span><span><a href="../../feedback/">Feedback</a> · <a href="https://github.com/kem-labs/fvet/issues">Issues</a> · <a href="https://github.com/kem-labs/fvet/releases">Releases</a></span></footer>
+<script src="../../search-index.js" defer></script>
+<script src="../../assets/site.js" defer></script>
+</body>
+</html>

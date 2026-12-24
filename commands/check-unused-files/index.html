@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en" data-root="../../">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>fvet check-unused-files · fvet</title>
+<meta name="description" content="Check for unused *.dart files.">
+<link rel="canonical" href="https://kem-labs.github.io/fvet/commands/check-unused-files/">
+<link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/site.css">
+<script>try{var t=localStorage.getItem("fvet-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the content</a>
+<header class="top">
+<button class="menu" aria-label="Menu" aria-expanded="false"></button>
+<a class="brand" href="../../"><svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="var(--brand)"/><path d="M9 16.5l4.5 4.5L23 11.5" fill="none" stroke="var(--brand-fg)" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>fvet</span></a>
+<nav class="main" aria-label="Sections"><a href="../../rules/">Rules</a><a href="../../metrics/">Metrics</a><a href="../../commands/">Commands</a><a href="../../configuration/">Configuration</a><a href="../../ci/">CI</a></nav>
+<div class="search" role="search"><input type="search" id="q" placeholder="Search" aria-label="Search the documentation" autocomplete="off" spellcheck="false"><kbd>/</kbd><div class="results" id="results" role="listbox" hidden></div></div>
+<a class="gh" href="https://github.com/kem-labs/fvet" aria-label="fvet on GitHub" title="fvet on GitHub"><svg viewBox="0 0 16 16" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></a>
+<button class="theme" aria-label="Switch between light and dark" title="Light or dark"></button>
+</header>
+<div class="page">
+<nav class="side" aria-label="Documentation"><h2>Get started</h2><ul><li><a href="../../">Overview</a></li><li><a href="../../install/">Install</a></li><li><a href="../../quick-start/">Quick start</a></li></ul><h2>Guides</h2><ul><li><a href="../../configuration/">Configuration</a></li><li><a href="../../presets/">Presets</a></li><li><a href="../../baselines/">Baselines</a></li><li><a href="../../reporters/">Reporters</a></li><li><a href="../../ci/">CI</a></li><li><a href="../../custom-rules/">Custom rules</a></li></ul><h2>Reference</h2><ul><li><a href="../../rules/">Rules</a></li><li><a href="../../metrics/">Metrics</a></li><li><a href="../../commands/" aria-current="page">Commands</a></li></ul><h2>Help</h2><ul><li><a href="../../feedback/">Feedback</a></li></ul></nav>
+<main id="main">
+<article>
+<p class="crumbs"><a href="../../commands/">Commands</a></p><h1><code>fvet check-unused-files</code></h1><p class="lead">Check for unused *.dart files.</p><h2 id="usage"><a class="anchor" href="#usage" aria-hidden="true">#</a>Usage</h2><pre class="lang-shell"><code>fvet check-unused-files [arguments] &lt;directories&gt;</code></pre>
+<div class="table"><table class="cli"><thead><tr><th>Option</th><th>Meaning</th></tr></thead><tbody><tr><td><code>-h, --help</code></td><td>Print this usage information.</td></tr><tr class="group"><td><code>--exclude-public-api</code></td><td>Exclude publicly exported files from the analysis output.</td></tr><tr class="group"><td><code>-r, --reporter=&#34;console&#34;</code></td><td>Analysis output format.<br>[console (default), json, codeclimate, gitlab, checkstyle, sonar, github, sarif, junit]</td></tr><tr><td><code>-a, --absolute-path</code></td><td>Show absolute paths in console reporter output.</td></tr><tr><td><code>-c, --concise</code></td><td>A single-line per-violation format for console reporter output.</td></tr><tr><td><code>--output-to=&#34;path/to/file&#34;</code></td><td>Path to the file with the analysis output.</td></tr><tr class="group"><td><code>--print-config</code></td><td>Print resolved config.</td></tr><tr class="group"><td><code>--root-folder=&#34;./&#34;</code></td><td>Root folder.<br>(defaults to the current folder)</td></tr><tr><td><code>-s, --sdk-path</code></td><td>The path to the Dart SDK directory.</td></tr><tr><td><code>-e, --exclude=&#34;{**/*.g.dart}&#34;</code></td><td>Files to exclude (in Glob syntax).<br>(defaults to &#34;{**/*.g.dart,**/*.freezed.dart,**/*.mapper.dart}&#34;)</td></tr><tr><td><code>--root-exclude</code></td><td>Files to exclude, relative to the root folder (in Glob syntax).</td></tr><tr class="group"><td><code>--[no-]congratulate</code></td><td>Show output even when there are no issues.</td></tr><tr class="group"><td><code>--verbose</code></td><td>Show verbose logs.</td></tr><tr class="group"><td><code>--[no-]fatal-unused</code></td><td>Treat unused files as fatal.<br>(defaults to on)</td></tr><tr class="group"><td><code>--no-cache</code></td><td>Do not read or write fvet&#39;s cache (also FVET_NO_CACHE=1).</td></tr><tr><td><code>--cache-dir=&#34;folder&#34;</code></td><td>fvet&#39;s cache folder (also FVET_CACHE_DIR).<br>(defaults to the user cache folder)</td></tr><tr><td><code>--timings</code></td><td>Print phase timings and peak memory to stderr.</td></tr><tr><td><code>--workers=&#34;n&#34;</code></td><td>Worker goroutines (default: one per CPU).</td></tr></tbody></table></div><p>Reports the Dart files nothing uses. Two kinds of issues, both <code>unused-file-issue</code> (effort 5), told apart by the JSON field <code>usedOnlyInTests</code>:</p>
+<div class="table"><table>
+<thead><tr><th>message</th><th>when</th></tr></thead>
+<tbody>
+<tr><td><code>Unused file</code></td><td>no file makes it used</td></tr>
+<tr><td><code>This file is used only in tests</code></td><td>only test files (<code>test/</code>, <code>test_driver/</code>, <code>integration_test/</code>) make it used</td></tr>
+</tbody></table></div>
+<p>The exit code is 2 when there are issues, unless <code>--no-fatal-unused</code>.</p>
+<h2 id="what-counts-as-a-use"><a class="anchor" href="#what-counts-as-a-use" aria-hidden="true">#</a>What counts as a use</h2>
+<p>fvet does not follow the imports from the entry points: it looks at each file&#39;s importers, the files that import, export or include it as a part, through any URI of a conditional directive.</p>
+<ul>
+<li>A file that declares a top-level <code>main</code>, or <code>testExecutable</code> (<code>flutter_test_config.dart</code>), is used, and so is one that declares a top-level function or getter annotated <code>@pragma(&#39;vm:entry-point&#39;)</code> (a plugin&#39;s callback dispatcher; not a class, a method, a variable or a pragma named through a constant), in any folder.</li>
+<li>A file with an importer is used, unless it and its importer import only each other: two files that only import each other are unused, three in a cycle are used, and a file imported only by an unused file is used. A file importing itself counts.</li>
+<li>A file outside the test folders is judged on its importers outside them first; when these don&#39;t make it used, it is &#34;used only in tests&#34; if a test file imports it (the two not importing only each other), unused otherwise. A test file is unused when nothing imports it and it declares no <code>main</code>.</li>
+</ul>
+<p>Left out: files <code>--exclude</code>, <code>--root-exclude</code> or <code>fvet: exclude: unused-files:</code> leave out, files with <code>// ignore_for_file: unused-files</code>, and with <code>--exclude-public-api</code> (or <code>fvet: exclude-public-api: true</code>) the package&#39;s public files (under <code>lib/</code>, not <code>lib/src/</code>).</p>
+<h2 id="report"><a class="anchor" href="#report" aria-hidden="true">#</a>Report</h2>
+<p>The console report lists the files sorted by path, one issue per file. The JSON report lists them in this order: first the files that have no importer, in analysis order (by analysis context or options file folder, in the order of a depth-first walk, each folder&#39;s entries sorted by name), then the pairs of files that import only each other, each beside its partner. The console report ends with the hint about <code>--exclude-public-api</code> when it is not given.</p>
+<h2 id="sarif-junit-and-github-reporters"><a class="anchor" href="#sarif-junit-and-github-reporters" aria-hidden="true">#</a>SARIF, JUnit and GitHub reporters</h2>
+<p><code>-r/--reporter</code> also takes <code>github</code>, <code>sarif</code> and <code>junit</code> (<a href="../../reporters/#sarif-junit-and-github-annotations">reporters</a>). <code>github</code> here writes one GitHub Actions annotation, a warning, per issue, at its location (the file alone when it has none).</p>
+<h2 id="options"><a class="anchor" href="#options" aria-hidden="true">#</a>Options</h2>
+<p><code>--exclude-public-api</code>, <code>-r/--reporter</code> (<code>console</code>, <code>json</code>, and <code>codeclimate</code>, <code>gitlab</code>, <code>checkstyle</code> and <code>sonar</code> as in <a href="../../reporters/">reporters</a>), <code>-a</code>, <code>-c</code>, <code>--output-to</code>, <code>--print-config</code> (per analysis context: the options file, <code>exclude-public-files</code> and the <code>global-excludes</code>, without the analyzer&#39;s), <code>--root-folder</code>, <code>-s/--sdk-path</code>, <code>-e/--exclude</code>, <code>--root-exclude</code>, <code>--[no-]congratulate</code>, <code>--[no-]fatal-unused</code>.</p>
+<h2 id="fix"><a class="anchor" href="#fix" aria-hidden="true">#</a>Fix</h2>
+<p><code>fix --type=unused-files</code> deletes the files reported as unused, not those used only in tests. <code>--apply-to</code>, when given, limits the files deleted (<code>lib/{a,c}.dart</code>); <code>--dry-run</code> lists them (<code>Unused file: PATH</code>, after the completion line) and deletes nothing. A deleted library&#39;s parts stay: they are then unused, and the next run deletes them; a part no library includes is not analyzed, so nothing breaks.</p>
+<p>With the <code>sonar</code> reporter, stdout has the report alone, without progress lines.</p>
+
+</article>
+</main>
+</div>
+<footer><span>fvet 1.0.0 · free for personal and commercial use · closed source</span><span><a href="../../feedback/">Feedback</a> · <a href="https://github.com/kem-labs/fvet/issues">Issues</a> · <a href="https://github.com/kem-labs/fvet/releases">Releases</a></span></footer>
+<script src="../../search-index.js" defer></script>
+<script src="../../assets/site.js" defer></script>
+</body>
+</html>

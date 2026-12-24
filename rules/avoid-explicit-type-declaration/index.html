@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en" data-root="../../">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>avoid-explicit-type-declaration · fvet</title>
+<meta name="description" content="Reports the type written on a final or const variable that has an initializer (final int count = 0), on a final for-in loop variable (for (final String name in names)), and on each variable of a record pattern declaration (final (int a, b) = ..., var (...) too, but not in nested records).">
+<link rel="canonical" href="https://kem-labs.github.io/fvet/rules/avoid-explicit-type-declaration/">
+<link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/site.css">
+<script>try{var t=localStorage.getItem("fvet-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the content</a>
+<header class="top">
+<button class="menu" aria-label="Menu" aria-expanded="false"></button>
+<a class="brand" href="../../"><svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="var(--brand)"/><path d="M9 16.5l4.5 4.5L23 11.5" fill="none" stroke="var(--brand-fg)" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>fvet</span></a>
+<nav class="main" aria-label="Sections"><a href="../../rules/">Rules</a><a href="../../metrics/">Metrics</a><a href="../../commands/">Commands</a><a href="../../configuration/">Configuration</a><a href="../../ci/">CI</a></nav>
+<div class="search" role="search"><input type="search" id="q" placeholder="Search" aria-label="Search the documentation" autocomplete="off" spellcheck="false"><kbd>/</kbd><div class="results" id="results" role="listbox" hidden></div></div>
+<a class="gh" href="https://github.com/kem-labs/fvet" aria-label="fvet on GitHub" title="fvet on GitHub"><svg viewBox="0 0 16 16" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></a>
+<button class="theme" aria-label="Switch between light and dark" title="Light or dark"></button>
+</header>
+<div class="page">
+<nav class="side" aria-label="Documentation"><h2>Get started</h2><ul><li><a href="../../">Overview</a></li><li><a href="../../install/">Install</a></li><li><a href="../../quick-start/">Quick start</a></li></ul><h2>Guides</h2><ul><li><a href="../../configuration/">Configuration</a></li><li><a href="../../presets/">Presets</a></li><li><a href="../../baselines/">Baselines</a></li><li><a href="../../reporters/">Reporters</a></li><li><a href="../../ci/">CI</a></li><li><a href="../../custom-rules/">Custom rules</a></li></ul><h2>Reference</h2><ul><li><a href="../../rules/" aria-current="page">Rules</a></li><li><a href="../../metrics/">Metrics</a></li><li><a href="../../commands/">Commands</a></li></ul><h2>Help</h2><ul><li><a href="../../feedback/">Feedback</a></li></ul></nav>
+<main id="main">
+<article>
+<p class="crumbs"><a href="../../rules/">Rules</a> / <a href="../../rules/#common">common</a></p><h1 class="rule-id">avoid-explicit-type-declaration</h1><dl class="facts"><div><dt>Category</dt><dd><a href="../../rules/#common">common</a></dd></div><div><dt>Severity</dt><dd><span class="sev sev-style">style</span></dd></div><div><dt>Fix</dt><dd><span class="badge fix">fix</span></dd></div><div><dt>In <code>recommended</code></dt><dd>no</dd></div><div><dt>Tags</dt><dd><a class="tag" href="../../presets/#consistency">consistency</a> <a class="tag" href="../../presets/#readability">readability</a></dd></div><div><dt>Effort</dt><dd>2 min</dd></div><div><dt>Since</dt><dd>fvet 1.0.0</dd></div></dl><p>Reports the type written on a final or const variable that has an initializer (<code>final int count = 0</code>), on a final <code>for</code>-in loop variable (<code>for (final String name in names)</code>), and on each variable of a record pattern declaration (<code>final (int a, b) = ...</code>, <code>var (...)</code> too, but not in nested records). Dart infers these types from the initializer, so writing them out adds noise. Mutable variables are not reported.</p>
+<p>Some declarations are left alone: those whose type is a typedef&#39;s name, and those whose initializer is a function (a closure, a tear-off, a call that returns one), has a dynamic or unknown type or a type parameter&#39;s type (<code>T</code>), is a dot shorthand, or is a call without type arguments that may take them from the declared type or whose type contains a type parameter (<code>makeList()</code> for <code>List&lt;T&gt; makeList&lt;T&gt;()</code>, <code>items.toList()</code> on a <code>List&lt;T&gt;</code>), also behind parentheses, <code>await</code>, in a conditional&#39;s first branch or a binary expression&#39;s left operand.</p>
+<p>The fix removes the type; a type with a comment inside it or between it and the name has no fix, as the comment would go with it. It writes the declared type arguments into an empty collection literal (<code>final items = &lt;int&gt;[]</code>) and into the creation of a generic class without type arguments (<code>Box&lt;int&gt;(1)</code>).</p>
+<p>The fix is offered only where the variable keeps its type, and the others are reported without a fix. Without its written type a variable can get another one: <code>final num n = 1</code> becomes an <code>int</code>, <code>final Object o = Color.red</code> a <code>Color</code>, <code>final int? n = null</code> a <code>Null</code>, <code>final Map&lt;String, num&gt; m = {&#39;a&#39;: 1}</code> a <code>Map&lt;String, int&gt;</code>, a variable declared alongside one without initializer becomes <code>dynamic</code>, an overriding field takes the type of the member it overrides, and a call of a generic function value, a conditional&#39;s or a <code>switch</code> expression&#39;s branches, or a cascade&#39;s target (<code>[]..add(1)</code>) lose the type arguments the declared type gave them. And some results would no longer compile: <code>final Color c = flag ? .red : .green</code>, whose dot shorthands lose their context type, <code>final LinkedList&lt;Entry&gt; s = LinkedList()..add(e)</code>, where <code>LinkedList()</code> can&#39;t infer its type argument, an initializer that reads the variable it initializes (<code>late final Router router = Router(() =&gt; router.go())</code>), and <code>final double size = (height - 200).clamp(200, 500)</code> returned as a double: <code>clamp</code> passes the declared <code>double</code> on to its arguments, so without it the result is a <code>num</code>.</p>
+<p>With <a href="../../rules/prefer-shorthands-with-static-fields/">prefer-shorthands-with-static-fields</a> in the same run, the two fixes together would turn <code>final Zone zone = Zone.current</code> into <code>final zone = .current</code>, a dot shorthand with no type to resolve against, which does not compile. This rule&#39;s fix covers the initializer, so no other fix inside it is applied in the same round; the next round sees the declaration without its type and has nothing to shorten.</p>
+<h2 id="examples"><a class="anchor" href="#examples" aria-hidden="true">#</a>Examples</h2><figure class="example bad"><figcaption>Reported</figcaption><pre class="lang-dart"><code><span class="k">class</span> Settings {
+<span class="hit">  <span class="k">static</span> <span class="k">const</span> <mark title="Avoid explicit variable type declaration. Try removing the type.">String</mark> name = <span class="s">&#39;settings&#39;</span>;</span>
+<span class="hit">  <span class="k">static</span> <span class="k">final</span> <mark title="Avoid explicit variable type declaration. Try removing the type.">int</mark> count = <span class="n">1</span>;</span>
+  <span class="k">static</span> int mutable = <span class="n">1</span>;
+
+<span class="hit">  <span class="k">final</span> <mark title="Avoid explicit variable type declaration. Try removing the type.">int</mark> field = <span class="n">1</span>;</span>
+  int mutableField = <span class="n">1</span>;
+<span class="hit">  <span class="k">late</span> <span class="k">final</span> <mark title="Avoid explicit variable type declaration. Try removing the type.">int</mark> lazy = <span class="n">1</span>;</span>
+  <span class="k">late</span> <span class="k">final</span> int unset;
+<span class="hit">  <span class="k">final</span> <mark title="Avoid explicit variable type declaration. Try removing the type.">List&lt;int&gt;</mark> items = [];</span>
+<span class="hit">  <span class="k">final</span> <mark title="Avoid explicit variable type declaration. Try removing the type.">int</mark> first = <span class="n">1</span>, second = <span class="n">2</span>;</span>
+
+  Settings(<span class="k">this</span>.unset);
+}</code></pre><ul class="messages"><li>Avoid explicit variable type declaration. Try removing the type.</li></ul></figure><figure class="example fixed"><figcaption>After <code>fvet fix</code></figcaption><pre class="lang-dart"><code><span class="k">class</span> Settings {
+  <span class="k">static</span> <span class="k">const</span> name = <span class="s">&#39;settings&#39;</span>;
+  <span class="k">static</span> <span class="k">final</span> count = <span class="n">1</span>;
+  <span class="k">static</span> int mutable = <span class="n">1</span>;
+
+  <span class="k">final</span> field = <span class="n">1</span>;
+  int mutableField = <span class="n">1</span>;
+  <span class="k">late</span> <span class="k">final</span> lazy = <span class="n">1</span>;
+  <span class="k">late</span> <span class="k">final</span> int unset;
+  <span class="k">final</span> items = &lt;int&gt;[];
+  <span class="k">final</span> first = <span class="n">1</span>, second = <span class="n">2</span>;
+
+  Settings(<span class="k">this</span>.unset);
+}</code></pre></figure><figure class="example good"><figcaption>Not reported</figcaption><pre class="lang-dart"><code><span class="k">class</span> Box&lt;T&gt; {
+  Box(<span class="k">this</span>.value);
+
+  <span class="k">final</span> T value;
+}</code></pre></figure><h2 id="configuration"><a class="anchor" href="#configuration" aria-hidden="true">#</a>Configuration</h2><p>Enable it in the <code>fvet:</code> section of <code>analysis_options.yaml</code>:</p><pre class="lang-yaml"><code><span class="a">fvet</span>:
+  <span class="a">rules</span>:
+    - avoid-explicit-type-declaration</code></pre>
+<p>To ignore an issue: <code>// ignore: avoid-explicit-type-declaration</code> on the line or the line before, or <code>// ignore_for_file: avoid-explicit-type-declaration</code> in the file (<a href="../../configuration/#ignore-comments">ignore comments</a>). Run only this rule with <code>fvet analyze --only-rules=avoid-explicit-type-declaration .</code></p>
+</article>
+</main>
+</div>
+<footer><span>fvet 1.0.0 · free for personal and commercial use · closed source</span><span><a href="../../feedback/">Feedback</a> · <a href="https://github.com/kem-labs/fvet/issues">Issues</a> · <a href="https://github.com/kem-labs/fvet/releases">Releases</a></span></footer>
+<script src="../../search-index.js" defer></script>
+<script src="../../assets/site.js" defer></script>
+</body>
+</html>

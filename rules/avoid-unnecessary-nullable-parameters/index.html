@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en" data-root="../../">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>avoid-unnecessary-nullable-parameters · fvet</title>
+<meta name="description" content="Reports the ? of a parameter type when every call passes a value that isn&#39;t null.">
+<link rel="canonical" href="https://kem-labs.github.io/fvet/rules/avoid-unnecessary-nullable-parameters/">
+<link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/site.css">
+<script>try{var t=localStorage.getItem("fvet-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the content</a>
+<header class="top">
+<button class="menu" aria-label="Menu" aria-expanded="false"></button>
+<a class="brand" href="../../"><svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="var(--brand)"/><path d="M9 16.5l4.5 4.5L23 11.5" fill="none" stroke="var(--brand-fg)" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>fvet</span></a>
+<nav class="main" aria-label="Sections"><a href="../../rules/">Rules</a><a href="../../metrics/">Metrics</a><a href="../../commands/">Commands</a><a href="../../configuration/">Configuration</a><a href="../../ci/">CI</a></nav>
+<div class="search" role="search"><input type="search" id="q" placeholder="Search" aria-label="Search the documentation" autocomplete="off" spellcheck="false"><kbd>/</kbd><div class="results" id="results" role="listbox" hidden></div></div>
+<a class="gh" href="https://github.com/kem-labs/fvet" aria-label="fvet on GitHub" title="fvet on GitHub"><svg viewBox="0 0 16 16" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></a>
+<button class="theme" aria-label="Switch between light and dark" title="Light or dark"></button>
+</header>
+<div class="page">
+<nav class="side" aria-label="Documentation"><h2>Get started</h2><ul><li><a href="../../">Overview</a></li><li><a href="../../install/">Install</a></li><li><a href="../../quick-start/">Quick start</a></li></ul><h2>Guides</h2><ul><li><a href="../../configuration/">Configuration</a></li><li><a href="../../presets/">Presets</a></li><li><a href="../../baselines/">Baselines</a></li><li><a href="../../reporters/">Reporters</a></li><li><a href="../../ci/">CI</a></li><li><a href="../../custom-rules/">Custom rules</a></li></ul><h2>Reference</h2><ul><li><a href="../../rules/" aria-current="page">Rules</a></li><li><a href="../../metrics/">Metrics</a></li><li><a href="../../commands/">Commands</a></li></ul><h2>Help</h2><ul><li><a href="../../feedback/">Feedback</a></li></ul></nav>
+<main id="main">
+<article>
+<p class="crumbs"><a href="../../rules/">Rules</a> / <a href="../../rules/#common">common</a></p><h1 class="rule-id">avoid-unnecessary-nullable-parameters</h1><dl class="facts"><div><dt>Category</dt><dd><a href="../../rules/#common">common</a></dd></div><div><dt>Severity</dt><dd><span class="sev sev-warning">warning</span></dd></div><div><dt>Fix</dt><dd><span class="badge fix">fix</span></dd></div><div><dt>In <code>recommended</code></dt><dd><span class="badge rec">recommended</span></dd></div><div><dt>Tags</dt><dd><a class="tag" href="../../presets/#correctness">correctness</a> <a class="tag" href="../../presets/#maintainability">maintainability</a> <a class="tag" href="../../presets/#nullability">nullability</a> <a class="tag" href="../../presets/#recommended">recommended</a></dd></div><div><dt>Effort</dt><dd>2 min</dd></div><div><dt>Since</dt><dd>fvet 1.0.0</dd></div></dl><p>Reports the <code>?</code> of a parameter type when every call passes a value that isn&#39;t <code>null</code>. Making the type non-nullable removes null checks from the function and lets the compiler keep callers honest.</p>
+<p>The declarations checked are the same as for <code>avoid-always-null-parameters</code>: private and local functions, private methods, methods of private types and primary constructors of private classes, not abstract, external or <code>@override</code> ones, and not parameters whose type mentions a type parameter of the enclosing class. Only calls in the declaring file count, and every one of them must pass the parameter: a call that leaves it out, even with a non-null default, keeps the <code>?</code>.</p>
+<p>A value counts as non-null when its static type isn&#39;t nullable, after flow analysis: <code>x!</code>, <code>x ?? 0</code> and a promoted local are non-null, a type parameter such as <code>T</code> is too, while <code>dynamic</code> is not. A value of an extension type counts as non-null even when its type has a <code>?</code>, and so does a value whose type doesn&#39;t resolve. A function passed by name as an argument gets what the function type it is passed as declares; for a constructor&#39;s parameter that is the type before the class&#39;s type arguments are filled in. Other references, including <code>object.method</code> as an argument, keep the function from being checked; tear-offs of local functions, constructor tear-offs, doc comments and <code>function.call(...)</code> are ignored.</p>
+<p>For a type with one type argument, such as <code>List&lt;int?&gt;</code>, the type argument is reported too when every call passes a list or set literal whose elements are all non-null, or a value whose one type argument is non-null; an empty literal counts by its type argument (<code>&lt;JSAny?&gt;[]</code> passes, as an extension type, <code>&lt;int?&gt;[]</code> doesn&#39;t).</p>
+<p>The fix removes the <code>?</code>, but not from a record type. It is not offered where the result wouldn&#39;t compile: an optional parameter without a default, a value that can still be null (an extension type, also as the type argument of <code>List&lt;JSAny?&gt;</code>, a type parameter), a call from another file of the library that passes <code>null</code>, a tear-off used as a function that gets <code>null</code>, a parameter that is assigned or is a <code>var</code> field, and a method that overrides another. These are reported without a fix.</p>
+<h2 id="examples"><a class="anchor" href="#examples" aria-hidden="true">#</a>Examples</h2><figure class="example bad"><figcaption>Reported</figcaption><pre class="lang-dart"><code><span class="hit"><span class="k">void</span> _always(<mark title="Declared type is unnecessary marked as nullable. Try removing &#39;?&#39;.">int?</mark> count) =&gt; print(count);</span></code></pre><ul class="messages"><li>Declared type is unnecessary marked as nullable. Try removing &#39;?&#39;.</li></ul></figure><figure class="example fixed"><figcaption>After <code>fvet fix</code></figcaption><pre class="lang-dart"><code><span class="k">void</span> _always(int count) =&gt; print(count);</code></pre></figure><figure class="example good"><figcaption>Not reported</figcaption><pre class="lang-dart"><code><span class="c">// Private functions and methods whose nullable parameters only ever get</span>
+<span class="c">// non-null values.</span>
+bool check() =&gt; <span class="k">true</span>;</code></pre></figure><h2 id="configuration"><a class="anchor" href="#configuration" aria-hidden="true">#</a>Configuration</h2><p>Enable it in the <code>fvet:</code> section of <code>analysis_options.yaml</code>:</p><pre class="lang-yaml"><code><span class="a">fvet</span>:
+  <span class="a">rules</span>:
+    - avoid-unnecessary-nullable-parameters</code></pre>
+<p>To ignore an issue: <code>// ignore: avoid-unnecessary-nullable-parameters</code> on the line or the line before, or <code>// ignore_for_file: avoid-unnecessary-nullable-parameters</code> in the file (<a href="../../configuration/#ignore-comments">ignore comments</a>). Run only this rule with <code>fvet analyze --only-rules=avoid-unnecessary-nullable-parameters .</code></p>
+</article>
+</main>
+</div>
+<footer><span>fvet 1.0.0 · free for personal and commercial use · closed source</span><span><a href="../../feedback/">Feedback</a> · <a href="https://github.com/kem-labs/fvet/issues">Issues</a> · <a href="https://github.com/kem-labs/fvet/releases">Releases</a></span></footer>
+<script src="../../search-index.js" defer></script>
+<script src="../../assets/site.js" defer></script>
+</body>
+</html>

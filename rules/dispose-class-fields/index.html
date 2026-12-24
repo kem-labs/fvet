@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en" data-root="../../">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>dispose-class-fields · fvet</title>
+<meta name="description" content="Reports a field of a class that has its own disposal method (dispose or close by default) when the field holds something to be released and that method does not release it.">
+<link rel="canonical" href="https://kem-labs.github.io/fvet/rules/dispose-class-fields/">
+<link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/site.css">
+<script>try{var t=localStorage.getItem("fvet-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the content</a>
+<header class="top">
+<button class="menu" aria-label="Menu" aria-expanded="false"></button>
+<a class="brand" href="../../"><svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="var(--brand)"/><path d="M9 16.5l4.5 4.5L23 11.5" fill="none" stroke="var(--brand-fg)" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>fvet</span></a>
+<nav class="main" aria-label="Sections"><a href="../../rules/">Rules</a><a href="../../metrics/">Metrics</a><a href="../../commands/">Commands</a><a href="../../configuration/">Configuration</a><a href="../../ci/">CI</a></nav>
+<div class="search" role="search"><input type="search" id="q" placeholder="Search" aria-label="Search the documentation" autocomplete="off" spellcheck="false"><kbd>/</kbd><div class="results" id="results" role="listbox" hidden></div></div>
+<a class="gh" href="https://github.com/kem-labs/fvet" aria-label="fvet on GitHub" title="fvet on GitHub"><svg viewBox="0 0 16 16" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></a>
+<button class="theme" aria-label="Switch between light and dark" title="Light or dark"></button>
+</header>
+<div class="page">
+<nav class="side" aria-label="Documentation"><h2>Get started</h2><ul><li><a href="../../">Overview</a></li><li><a href="../../install/">Install</a></li><li><a href="../../quick-start/">Quick start</a></li></ul><h2>Guides</h2><ul><li><a href="../../configuration/">Configuration</a></li><li><a href="../../presets/">Presets</a></li><li><a href="../../baselines/">Baselines</a></li><li><a href="../../reporters/">Reporters</a></li><li><a href="../../ci/">CI</a></li><li><a href="../../custom-rules/">Custom rules</a></li></ul><h2>Reference</h2><ul><li><a href="../../rules/" aria-current="page">Rules</a></li><li><a href="../../metrics/">Metrics</a></li><li><a href="../../commands/">Commands</a></li></ul><h2>Help</h2><ul><li><a href="../../feedback/">Feedback</a></li></ul></nav>
+<main id="main">
+<article>
+<p class="crumbs"><a href="../../rules/">Rules</a> / <a href="../../rules/#common">common</a></p><h1 class="rule-id">dispose-class-fields</h1><dl class="facts"><div><dt>Category</dt><dd><a href="../../rules/#common">common</a></dd></div><div><dt>Severity</dt><dd><span class="sev sev-warning">warning</span></dd></div><div><dt>Fix</dt><dd>no</dd></div><div><dt>In <code>recommended</code></dt><dd><span class="badge rec">recommended</span></dd></div><div><dt>Tags</dt><dd><a class="tag" href="../../presets/#correctness">correctness</a> <a class="tag" href="../../presets/#memory-leak">memory-leak</a> <a class="tag" href="../../presets/#recommended">recommended</a></dd></div><div><dt>Effort</dt><dd>4 min</dd></div><div><dt>Since</dt><dd>fvet 1.0.0</dd></div></dl><p>Reports a field of a class that has its own disposal method (<code>dispose</code> or <code>close</code> by default) when the field holds something to be released and that method does not release it. Whatever owns the object should release it when it is released itself; otherwise the object&#39;s listeners, streams and timers outlive it. Flutter <code>State</code> classes are left to <code>dispose-fields</code>.</p>
+<p>In detail:</p>
+<ul>
+<li>The class is checked when it declares one of the <code>methods</code> as a concrete instance method; when it declares several, the first in the option&#39;s list is used, and the message names it. Mixins, enums and extension types are not checked.</li>
+<li>A field needs releasing when its type, or the element type of a <code>List</code> field, has an instance method named <code>dispose</code>, <code>close</code> or <code>cancel</code>, its own or inherited (<code>Timer</code> included, extension types excluded).</li>
+<li>A field counts as released when the method, a closure in it, or a method of the class that it calls directly calls <code>dispose</code>, <code>close</code> or <code>cancel</code> on it by its bare name (<code>_c.dispose()</code>, <code>_c?.close()</code>, <code>_c!.cancel()</code>, <code>_c..dispose()</code>, not <code>this._c.dispose()</code> or <code>(_c).dispose()</code>), or when the method itself sets it to null. A <code>List</code> field is released by a <code>for</code>-in loop or a <code>forEach</code> closure that releases each element.</li>
+<li>What is reported is where the field gets its value: the last constructor initializer that gives it one other than a plain name (<code>_c = Resource()</code>, <code>_c = null</code>; <code>_c = r</code> and <code>_c = Foo.shared</code> are not counted), or else the declaration, when its first variable has an initializer, or is not <code>final</code> and has a nullable type. A field without either (one set only by <code>this._c</code> parameters or from parameters) is not reported. The declaration is reported from after its doc comment and annotations.</li>
+<li>A field that a method (not a constructor) assigns a value reached from a name is not the class&#39;s to release: <code>_c = r</code>, <code>_c = other._c</code>, <code>_c = r.child</code>, <code>_c = Foo.create()</code>, <code>_c = await future</code>, <code>_c = flag ? r : Resource()</code>. A value it creates (<code>Resource()</code>, <code>[...]</code>, <code>r ?? Resource()</code>, <code>makeResource()</code>, <code>this</code>) does not exempt it.</li>
+</ul>
+<h2 id="options"><a class="anchor" href="#options" aria-hidden="true">#</a>Options</h2><div class="table"><table class="options"><thead><tr><th>Option</th><th>Type</th><th>Default</th><th>Meaning</th></tr></thead><tbody><tr><td><code>methods</code></td><td>list of strings</td><td><code>[&#34;dispose&#34;, &#34;close&#34;]</code></td><td>the names of the disposal methods to look for, in order of preference.</td></tr></tbody></table></div><p class="note">Every rule also takes the <a href="../../configuration/#rule-options">common options</a> <code>severity</code>, <code>exclude</code> and <code>include</code>.</p><h2 id="examples"><a class="anchor" href="#examples" aria-hidden="true">#</a>Examples</h2><figure class="example bad"><figcaption>Reported</figcaption><pre class="lang-dart"><code><span class="k">class</span> Holder {
+  <span class="k">final</span> Resource _disposed = Resource();
+<span class="hit">  <mark title="This field is not disposed, which can lead to a memory leak. Try disposing this field in the &#39;dispose&#39; method."><span class="k">final</span></mark><mark title="This field is not disposed, which can lead to a memory leak. Try disposing this field in the &#39;dispose&#39; method."> Resource _leaked = Resource();</mark></span>
+<span class="hit">  <mark title="This field is not disposed, which can lead to a memory leak. Try disposing this field in the &#39;dispose&#39; method."><span class="k">final</span></mark><mark title="This field is not disposed, which can lead to a memory leak. Try disposing this field in the &#39;dispose&#39; method."> Closer _closer = Closer();</mark></span>
+<span class="hit">  <mark title="This field is not disposed, which can lead to a memory leak. Try disposing this field in the &#39;dispose&#39; method."><span class="k">final</span></mark><mark title="This field is not disposed, which can lead to a memory leak. Try disposing this field in the &#39;dispose&#39; method."> Canceller _canceller = Canceller();</mark></span>
+  <span class="k">final</span> Plain _plain = Plain();
+<span class="hit">  <mark title="This field is not disposed, which can lead to a memory leak. Try disposing this field in the &#39;dispose&#39; method."><span class="k">final</span></mark><mark title="This field is not disposed, which can lead to a memory leak. Try disposing this field in the &#39;dispose&#39; method."> StreamController&lt;int&gt; _controller = StreamController&lt;int&gt;();</mark></span>
+<span class="hit">  <mark title="This field is not disposed, which can lead to a memory leak. Try disposing this field in the &#39;dispose&#39; method.">StreamSubscription&lt;int&gt;? _subscription;</mark></span>
+<span class="hit">  <mark title="This field is not disposed, which can lead to a memory leak. Try disposing this field in the &#39;dispose&#39; method.">Timer? _timer;</mark></span>
+<span class="hit">  <mark title="This field is not disposed, which can lead to a memory leak. Try disposing this field in the &#39;dispose&#39; method."><span class="k">final</span></mark><mark title="This field is not disposed, which can lead to a memory leak. Try disposing this field in the &#39;dispose&#39; method."> List&lt;Resource&gt; _resources = [];</mark></span>
+  <span class="k">final</span> List&lt;Plain&gt; _plains = [];
+  <span class="k">static</span> <span class="k">final</span> Resource shared = Resource();
+
+  <span class="k">void</span> dispose() {
+    _disposed.dispose();
+  }
+}</code></pre><ul class="messages"><li>This field is not disposed, which can lead to a memory leak. Try disposing this field in the &#39;dispose&#39; method.</li></ul></figure><figure class="example good"><figcaption>Not reported</figcaption><pre class="lang-dart"><code><span class="k">class</span> Resource {
+  <span class="k">void</span> dispose() {}
+}</code></pre></figure><h2 id="configuration"><a class="anchor" href="#configuration" aria-hidden="true">#</a>Configuration</h2><p>Enable it in the <code>fvet:</code> section of <code>analysis_options.yaml</code>, shown with its options' defaults:</p><pre class="lang-yaml"><code><span class="a">fvet</span>:
+  <span class="a">rules</span>:
+    - <span class="a">dispose-class-fields</span>:
+        <span class="a">methods</span>: [&#34;dispose&#34;, &#34;close&#34;]</code></pre>
+<p>To ignore an issue: <code>// ignore: dispose-class-fields</code> on the line or the line before, or <code>// ignore_for_file: dispose-class-fields</code> in the file (<a href="../../configuration/#ignore-comments">ignore comments</a>). Run only this rule with <code>fvet analyze --only-rules=dispose-class-fields .</code></p>
+</article>
+</main>
+</div>
+<footer><span>fvet 1.0.0 · free for personal and commercial use · closed source</span><span><a href="../../feedback/">Feedback</a> · <a href="https://github.com/kem-labs/fvet/issues">Issues</a> · <a href="https://github.com/kem-labs/fvet/releases">Releases</a></span></footer>
+<script src="../../search-index.js" defer></script>
+<script src="../../assets/site.js" defer></script>
+</body>
+</html>

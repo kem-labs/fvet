@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en" data-root="../../">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>avoid-suspicious-global-reference · fvet</title>
+<meta name="description" content="Reports a bare name in a class, mixin or extension that reads a top-level function while the parent type has a method of the same name, or a top-level variable or getter while the parent type has a field or getter of the same name (static ones too).">
+<link rel="canonical" href="https://kem-labs.github.io/fvet/rules/avoid-suspicious-global-reference/">
+<link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/site.css">
+<script>try{var t=localStorage.getItem("fvet-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the content</a>
+<header class="top">
+<button class="menu" aria-label="Menu" aria-expanded="false"></button>
+<a class="brand" href="../../"><svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="var(--brand)"/><path d="M9 16.5l4.5 4.5L23 11.5" fill="none" stroke="var(--brand-fg)" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>fvet</span></a>
+<nav class="main" aria-label="Sections"><a href="../../rules/">Rules</a><a href="../../metrics/">Metrics</a><a href="../../commands/">Commands</a><a href="../../configuration/">Configuration</a><a href="../../ci/">CI</a></nav>
+<div class="search" role="search"><input type="search" id="q" placeholder="Search" aria-label="Search the documentation" autocomplete="off" spellcheck="false"><kbd>/</kbd><div class="results" id="results" role="listbox" hidden></div></div>
+<a class="gh" href="https://github.com/kem-labs/fvet" aria-label="fvet on GitHub" title="fvet on GitHub"><svg viewBox="0 0 16 16" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></a>
+<button class="theme" aria-label="Switch between light and dark" title="Light or dark"></button>
+</header>
+<div class="page">
+<nav class="side" aria-label="Documentation"><h2>Get started</h2><ul><li><a href="../../">Overview</a></li><li><a href="../../install/">Install</a></li><li><a href="../../quick-start/">Quick start</a></li></ul><h2>Guides</h2><ul><li><a href="../../configuration/">Configuration</a></li><li><a href="../../presets/">Presets</a></li><li><a href="../../baselines/">Baselines</a></li><li><a href="../../reporters/">Reporters</a></li><li><a href="../../ci/">CI</a></li><li><a href="../../custom-rules/">Custom rules</a></li></ul><h2>Reference</h2><ul><li><a href="../../rules/" aria-current="page">Rules</a></li><li><a href="../../metrics/">Metrics</a></li><li><a href="../../commands/">Commands</a></li></ul><h2>Help</h2><ul><li><a href="../../feedback/">Feedback</a></li></ul></nav>
+<main id="main">
+<article>
+<p class="crumbs"><a href="../../rules/">Rules</a> / <a href="../../rules/#common">common</a></p><h1 class="rule-id">avoid-suspicious-global-reference</h1><dl class="facts"><div><dt>Category</dt><dd><a href="../../rules/#common">common</a></dd></div><div><dt>Severity</dt><dd><span class="sev sev-warning">warning</span></dd></div><div><dt>Fix</dt><dd>no</dd></div><div><dt>In <code>recommended</code></dt><dd><span class="badge rec">recommended</span></dd></div><div><dt>Tags</dt><dd><a class="tag" href="../../presets/#correctness">correctness</a> <a class="tag" href="../../presets/#maintainability">maintainability</a> <a class="tag" href="../../presets/#cwe">cwe</a> <a class="tag" href="../../presets/#recommended">recommended</a></dd></div><div><dt>Effort</dt><dd>2 min</dd></div><div><dt>Since</dt><dd>fvet 1.0.0</dd></div></dl><p>Reports a bare name in a class, mixin or extension that reads a top-level function while the parent type has a method of the same name, or a top-level variable or getter while the parent type has a field or getter of the same name (static ones too). Dart resolves a bare name through the enclosing scopes first, and inherited members are not in those scopes, so the top-level declaration wins where <code>this.name</code> or <code>super.name</code> was probably meant. <code>print</code> from <code>dart:core</code> counts as a top-level function.</p>
+<p>The parent type is the class&#39;s <code>extends</code> type, with its own mixins and interfaces, but not the mixins or interfaces of the class itself; the <code>on</code> types of a mixin; or the type an extension is on. Names are compared as written, so a private member of a parent class in another library counts. Classes without <code>extends</code>, widgets and <code>State</code> classes (whatever extends a class named <code>Widget</code> or <code>State</code>), enums and extension types are not checked. Writes (<code>name = value</code>, <code>name += 1</code>, <code>name++</code>), names after a prefix or a dot and references in doc comments are not reported.</p>
+<h2 id="examples"><a class="anchor" href="#examples" aria-hidden="true">#</a>Examples</h2><figure class="example bad"><figcaption>Reported</figcaption><pre class="lang-dart"><code><span class="k">class</span> Child <span class="k">extends</span> Base {
+<span class="hit">  int readLimit() =&gt; <mark title="This identifier refers to a global declaration, but the parent class has a field or method with the same name. Consider checking for the missing &#39;this&#39; or &#39;super&#39;.">limit</mark>;</span>
+<span class="hit">  int readCounter() =&gt; <mark title="This identifier refers to a global declaration, but the parent class has a field or method with the same name. Consider checking for the missing &#39;this&#39; or &#39;super&#39;.">counter</mark>;</span>
+  <span class="k">void</span> writeCounter() =&gt; counter = <span class="n">5</span>;
+  <span class="k">void</span> increment() =&gt; counter++;
+<span class="hit">  int callCompute() =&gt; <mark title="This identifier refers to a global declaration, but the parent class has a field or method with the same name. Consider checking for the missing &#39;this&#39; or &#39;super&#39;.">compute</mark>();</span>
+<span class="hit">  int <span class="k">Function</span>() tearOff() =&gt; <mark title="This identifier refers to a global declaration, but the parent class has a field or method with the same name. Consider checking for the missing &#39;this&#39; or &#39;super&#39;.">compute</mark>;</span>
+<span class="hit">  int readTotal() =&gt; <mark title="This identifier refers to a global declaration, but the parent class has a field or method with the same name. Consider checking for the missing &#39;this&#39; or &#39;super&#39;.">total</mark>;</span>
+  <span class="k">void</span> writeTotal() =&gt; total = <span class="n">1</span>;
+<span class="hit">  String readHidden() =&gt; <mark title="This identifier refers to a global declaration, but the parent class has a field or method with the same name. Consider checking for the missing &#39;this&#39; or &#39;super&#39;.">_hidden</mark>;</span>
+  String callDescribe() =&gt; describe(<span class="k">this</span>);
+  int qualified() =&gt; <span class="k">this</span>.limit + <span class="k">super</span>.counter;
+<span class="hit">  <span class="k">late</span> <span class="k">final</span> int initial = <mark title="This identifier refers to a global declaration, but the parent class has a field or method with the same name. Consider checking for the missing &#39;this&#39; or &#39;super&#39;.">limit</mark>;</span>
+<span class="hit">  <span class="k">static</span> int fromStatic() =&gt; <mark title="This identifier refers to a global declaration, but the parent class has a field or method with the same name. Consider checking for the missing &#39;this&#39; or &#39;super&#39;.">limit</mark>;</span>
+  int shadowed(int limit) =&gt; limit;
+  int local() {
+    <span class="k">const</span> counter = <span class="n">7</span>;
+    <span class="k">return</span> counter;
+  }
+}</code></pre><ul class="messages"><li>This identifier refers to a global declaration, but the parent class has a field or method with the same name. Consider checking for the missing &#39;this&#39; or &#39;super&#39;.</li></ul></figure><figure class="example good"><figcaption>Not reported</figcaption><pre class="lang-dart"><code><span class="k">class</span> Base {
+  int limit = <span class="n">1</span>;
+  int counter = <span class="n">2</span>;
+  int compute() =&gt; <span class="n">2</span>;
+  int <span class="k">get</span> total =&gt; <span class="n">4</span>;
+  <span class="k">set</span> total(int value) {}
+  String <span class="k">get</span> _hidden =&gt; <span class="s">&#39;base&#39;</span>;
+  <span class="k">static</span> <span class="k">const</span> describe = <span class="s">&#39;static&#39;</span>;
+  String label() =&gt; <span class="s">&#39;base&#39;</span>;
+}</code></pre></figure><h2 id="configuration"><a class="anchor" href="#configuration" aria-hidden="true">#</a>Configuration</h2><p>Enable it in the <code>fvet:</code> section of <code>analysis_options.yaml</code>:</p><pre class="lang-yaml"><code><span class="a">fvet</span>:
+  <span class="a">rules</span>:
+    - avoid-suspicious-global-reference</code></pre>
+<p>To ignore an issue: <code>// ignore: avoid-suspicious-global-reference</code> on the line or the line before, or <code>// ignore_for_file: avoid-suspicious-global-reference</code> in the file (<a href="../../configuration/#ignore-comments">ignore comments</a>). Run only this rule with <code>fvet analyze --only-rules=avoid-suspicious-global-reference .</code></p>
+</article>
+</main>
+</div>
+<footer><span>fvet 1.0.0 · free for personal and commercial use · closed source</span><span><a href="../../feedback/">Feedback</a> · <a href="https://github.com/kem-labs/fvet/issues">Issues</a> · <a href="https://github.com/kem-labs/fvet/releases">Releases</a></span></footer>
+<script src="../../search-index.js" defer></script>
+<script src="../../assets/site.js" defer></script>
+</body>
+</html>

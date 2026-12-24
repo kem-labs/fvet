@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en" data-root="../../">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>avoid-unnecessary-call · fvet</title>
+<meta name="description" content="Reports an explicit .call(...) on a value that can be called directly: a function, a closure stored in a field, or an object whose class declares a call method. onChanged.call(value) says the same as onChanged(value) with more noise. ?.call() is not reported, since it is the way to call a nullable function.">
+<link rel="canonical" href="https://kem-labs.github.io/fvet/rules/avoid-unnecessary-call/">
+<link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/site.css">
+<script>try{var t=localStorage.getItem("fvet-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the content</a>
+<header class="top">
+<button class="menu" aria-label="Menu" aria-expanded="false"></button>
+<a class="brand" href="../../"><svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="var(--brand)"/><path d="M9 16.5l4.5 4.5L23 11.5" fill="none" stroke="var(--brand-fg)" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>fvet</span></a>
+<nav class="main" aria-label="Sections"><a href="../../rules/">Rules</a><a href="../../metrics/">Metrics</a><a href="../../commands/">Commands</a><a href="../../configuration/">Configuration</a><a href="../../ci/">CI</a></nav>
+<div class="search" role="search"><input type="search" id="q" placeholder="Search" aria-label="Search the documentation" autocomplete="off" spellcheck="false"><kbd>/</kbd><div class="results" id="results" role="listbox" hidden></div></div>
+<a class="gh" href="https://github.com/kem-labs/fvet" aria-label="fvet on GitHub" title="fvet on GitHub"><svg viewBox="0 0 16 16" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></a>
+<button class="theme" aria-label="Switch between light and dark" title="Light or dark"></button>
+</header>
+<div class="page">
+<nav class="side" aria-label="Documentation"><h2>Get started</h2><ul><li><a href="../../">Overview</a></li><li><a href="../../install/">Install</a></li><li><a href="../../quick-start/">Quick start</a></li></ul><h2>Guides</h2><ul><li><a href="../../configuration/">Configuration</a></li><li><a href="../../presets/">Presets</a></li><li><a href="../../baselines/">Baselines</a></li><li><a href="../../reporters/">Reporters</a></li><li><a href="../../ci/">CI</a></li><li><a href="../../custom-rules/">Custom rules</a></li></ul><h2>Reference</h2><ul><li><a href="../../rules/" aria-current="page">Rules</a></li><li><a href="../../metrics/">Metrics</a></li><li><a href="../../commands/">Commands</a></li></ul><h2>Help</h2><ul><li><a href="../../feedback/">Feedback</a></li></ul></nav>
+<main id="main">
+<article>
+<p class="crumbs"><a href="../../rules/">Rules</a> / <a href="../../rules/#common">common</a></p><h1 class="rule-id">avoid-unnecessary-call</h1><dl class="facts"><div><dt>Category</dt><dd><a href="../../rules/#common">common</a></dd></div><div><dt>Severity</dt><dd><span class="sev sev-style">style</span></dd></div><div><dt>Fix</dt><dd><span class="badge fix">fix</span></dd></div><div><dt>In <code>recommended</code></dt><dd><span class="badge rec">recommended</span></dd></div><div><dt>Tags</dt><dd><a class="tag" href="../../presets/#readability">readability</a> <a class="tag" href="../../presets/#recommended">recommended</a></dd></div><div><dt>Effort</dt><dd>2 min</dd></div><div><dt>Since</dt><dd>fvet 1.0.0</dd></div></dl><p>Reports an explicit <code>.call(...)</code> on a value that can be called directly: a function, a closure stored in a field, or an object whose class declares a <code>call</code> method. <code>onChanged.call(value)</code> says the same as <code>onChanged(value)</code> with more noise.</p>
+<p><code>?.call()</code> is not reported, since it is the way to call a nullable function. The target must be written before <code>.call</code>: a name, <code>object.member</code>, an index, <code>value!</code>, <code>this</code>, <code>super</code> or a literal. A call on the result of another call (<code>build().call()</code>), on a new instance (<code>Greeter().call()</code>) or on an expression in parentheses is left alone, as is a field or getter that happens to be named <code>call</code>. The fix removes <code>.call</code>, so <code>callback!.call()</code> becomes <code>callback!()</code> and <code>generic.call&lt;int&gt;(1)</code> becomes <code>generic&lt;int&gt;(1)</code>.</p>
+<h2 id="examples"><a class="anchor" href="#examples" aria-hidden="true">#</a>Examples</h2><figure class="example bad"><figcaption>Reported</figcaption><pre class="lang-dart"><code><span class="k">class</span> Widget {
+  <span class="k">final</span> <span class="k">void</span> <span class="k">Function</span>()? onTap;
+  <span class="k">final</span> <span class="k">void</span> <span class="k">Function</span>(int) onChange;
+  <span class="k">final</span> Greeter greeter = Greeter();
+
+  Widget(<span class="k">this</span>.onTap, <span class="k">this</span>.onChange);
+
+  <span class="k">void</span> use() {
+<span class="hit">    onChange.<mark title="This invocation is unnecessary and can be simplified. Try removing it.">call</mark>(<span class="n">1</span>);</span>
+<span class="hit">    <span class="k">this</span>.onChange.<mark title="This invocation is unnecessary and can be simplified. Try removing it.">call</mark>(<span class="n">2</span>);</span>
+    onTap?.call();
+<span class="hit">    onTap!.<mark title="This invocation is unnecessary and can be simplified. Try removing it.">call</mark>();</span>
+<span class="hit">    greeter.<mark title="This invocation is unnecessary and can be simplified. Try removing it.">call</mark>(<span class="s">&#39;a&#39;</span>);</span>
+  }
+}</code></pre><ul class="messages"><li>This invocation is unnecessary and can be simplified. Try removing it.</li></ul></figure><figure class="example fixed"><figcaption>After <code>fvet fix</code></figcaption><pre class="lang-dart"><code><span class="k">class</span> Widget {
+  <span class="k">final</span> <span class="k">void</span> <span class="k">Function</span>()? onTap;
+  <span class="k">final</span> <span class="k">void</span> <span class="k">Function</span>(int) onChange;
+  <span class="k">final</span> Greeter greeter = Greeter();
+
+  Widget(<span class="k">this</span>.onTap, <span class="k">this</span>.onChange);
+
+  <span class="k">void</span> use() {
+    onChange(<span class="n">1</span>);
+    <span class="k">this</span>.onChange(<span class="n">2</span>);
+    onTap?.call();
+    onTap!();
+    greeter(<span class="s">&#39;a&#39;</span>);
+  }
+}</code></pre></figure><figure class="example good"><figcaption>Not reported</figcaption><pre class="lang-dart"><code><span class="c">// avoid-unnecessary-call: `.call(...)` where calling the value works.</span>
+<span class="k">class</span> Greeter {
+  String call(String name) =&gt; <span class="s">&#39;Hello $name&#39;</span>;
+}</code></pre></figure><h2 id="configuration"><a class="anchor" href="#configuration" aria-hidden="true">#</a>Configuration</h2><p>Enable it in the <code>fvet:</code> section of <code>analysis_options.yaml</code>:</p><pre class="lang-yaml"><code><span class="a">fvet</span>:
+  <span class="a">rules</span>:
+    - avoid-unnecessary-call</code></pre>
+<p>To ignore an issue: <code>// ignore: avoid-unnecessary-call</code> on the line or the line before, or <code>// ignore_for_file: avoid-unnecessary-call</code> in the file (<a href="../../configuration/#ignore-comments">ignore comments</a>). Run only this rule with <code>fvet analyze --only-rules=avoid-unnecessary-call .</code></p>
+</article>
+</main>
+</div>
+<footer><span>fvet 1.0.0 · free for personal and commercial use · closed source</span><span><a href="../../feedback/">Feedback</a> · <a href="https://github.com/kem-labs/fvet/issues">Issues</a> · <a href="https://github.com/kem-labs/fvet/releases">Releases</a></span></footer>
+<script src="../../search-index.js" defer></script>
+<script src="../../assets/site.js" defer></script>
+</body>
+</html>

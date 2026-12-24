@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en" data-root="../../">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>prefer-localized-semantic-labels · fvet</title>
+<meta name="description" content="Reports a label meant for screen readers, or a tooltip, that is written as a string literal.">
+<link rel="canonical" href="https://kem-labs.github.io/fvet/rules/prefer-localized-semantic-labels/">
+<link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/site.css">
+<script>try{var t=localStorage.getItem("fvet-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the content</a>
+<header class="top">
+<button class="menu" aria-label="Menu" aria-expanded="false"></button>
+<a class="brand" href="../../"><svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="var(--brand)"/><path d="M9 16.5l4.5 4.5L23 11.5" fill="none" stroke="var(--brand-fg)" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>fvet</span></a>
+<nav class="main" aria-label="Sections"><a href="../../rules/">Rules</a><a href="../../metrics/">Metrics</a><a href="../../commands/">Commands</a><a href="../../configuration/">Configuration</a><a href="../../ci/">CI</a></nav>
+<div class="search" role="search"><input type="search" id="q" placeholder="Search" aria-label="Search the documentation" autocomplete="off" spellcheck="false"><kbd>/</kbd><div class="results" id="results" role="listbox" hidden></div></div>
+<a class="gh" href="https://github.com/kem-labs/fvet" aria-label="fvet on GitHub" title="fvet on GitHub"><svg viewBox="0 0 16 16" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></a>
+<button class="theme" aria-label="Switch between light and dark" title="Light or dark"></button>
+</header>
+<div class="page">
+<nav class="side" aria-label="Documentation"><h2>Get started</h2><ul><li><a href="../../">Overview</a></li><li><a href="../../install/">Install</a></li><li><a href="../../quick-start/">Quick start</a></li></ul><h2>Guides</h2><ul><li><a href="../../configuration/">Configuration</a></li><li><a href="../../presets/">Presets</a></li><li><a href="../../baselines/">Baselines</a></li><li><a href="../../reporters/">Reporters</a></li><li><a href="../../ci/">CI</a></li><li><a href="../../custom-rules/">Custom rules</a></li></ul><h2>Reference</h2><ul><li><a href="../../rules/" aria-current="page">Rules</a></li><li><a href="../../metrics/">Metrics</a></li><li><a href="../../commands/">Commands</a></li></ul><h2>Help</h2><ul><li><a href="../../feedback/">Feedback</a></li></ul></nav>
+<main id="main">
+<article>
+<p class="crumbs"><a href="../../rules/">Rules</a> / <a href="../../rules/#flutter">flutter</a></p><h1 class="rule-id">prefer-localized-semantic-labels</h1><dl class="facts"><div><dt>Category</dt><dd><a href="../../rules/#flutter">flutter</a></dd></div><div><dt>Severity</dt><dd><span class="sev sev-warning">warning</span></dd></div><div><dt>Fix</dt><dd>no</dd></div><div><dt>In <code>recommended</code></dt><dd>no</dd></div><div><dt>Tags</dt><dd><a class="tag" href="../../presets/#correctness">correctness</a> <a class="tag" href="../../presets/#accessibility">accessibility</a></dd></div><div><dt>Effort</dt><dd>8 min</dd></div><div><dt>Since</dt><dd>fvet 1.0.0</dd></div></dl><p>Reports a label meant for screen readers, or a tooltip, that is written as a string literal. Such text is read out in the app&#39;s source language whatever the user&#39;s locale; it should come from the app&#39;s localizations instead.</p>
+<p>These arguments are checked: <code>label</code> of <code>Semantics</code>, <code>semanticLabel</code> of <code>Icon</code>, <code>ImageIcon</code> and <code>Image</code>, <code>imageSemanticLabel</code> of <code>FadeInImage</code>, <code>tooltip</code> of <code>IconButton</code> and <code>FloatingActionButton</code>, <code>semanticsLabel</code> of <code>CircularProgressIndicator</code> and <code>LinearProgressIndicator</code>, and <code>labelText</code> of <code>InputDecoration</code>, with any named constructor. The class is matched by the name written in the code: a library prefix is fine, but a type alias or a subclass (such as <code>RefreshProgressIndicator</code>) is not checked, and a class of that name from another package is.</p>
+<p>A value is reported when it is a string literal of any form (an interpolation too, and an empty string), a parenthesized one, a conditional expression with such a value in either branch, or a binary expression such as <code>name ?? &#39;Untitled&#39;</code> with one on the right side. The left side of a binary expression isn&#39;t looked at. Calls, property accesses, casts and <code>switch</code> expressions are not reported.</p>
+<p>As for the other Flutter rules that look at widgets, only code in a function, method or getter whose return type gives widgets is checked, closures and local functions in it included. A named argument is reported whole; a positional one (from <code>additional-widgets</code>) at its value.</p>
+<p>An argument is reported once, even in a local widget function of a <code>build</code> method.</p>
+<h2 id="options"><a class="anchor" href="#options" aria-hidden="true">#</a>Options</h2><div class="table"><table class="options"><thead><tr><th>Option</th><th>Type</th><th>Default</th><th>Meaning</th></tr></thead><tbody><tr><td><code>additional-widgets</code></td><td>list</td><td><code>[]</code></td><td>More widgets to check, on top of the built-in ones, each as <code>{name: ClassName, args: [parameter, ...]}</code> or as the short <code>ClassName: parameter</code> (an entry with a single key and a string value). A positional argument is checked when its parameter has one of the names. A later entry for a widget replaces an earlier one; a long entry without <code>args</code>, or a short one with another kind of value or more keys, is skipped.</td></tr><tr><td><code>allowed-literals</code></td><td>list of strings</td><td><code>[]</code></td><td>String values that are not reported, compared with the literal&#39;s value (case-sensitive). An interpolation never matches.</td></tr><tr><td><code>ignore-identifiers</code></td><td>boolean</td><td><code>true</code></td><td>When <code>false</code>, a plain or prefixed identifier (<code>label</code>, <code>Strings.save</code>, <code>widget.title</code>; not <code>this.label</code> or a longer chain) is reported too, in the same places as a literal.</td></tr></tbody></table></div><p class="note">Every rule also takes the <a href="../../configuration/#rule-options">common options</a> <code>severity</code>, <code>exclude</code> and <code>include</code>.</p><h2 id="examples"><a class="anchor" href="#examples" aria-hidden="true">#</a>Examples</h2><figure class="example bad"><figcaption>Reported</figcaption><pre class="lang-dart"><code><span class="c">// The class is matched by the name written: a prefix is allowed, a type</span>
+<span class="c">// alias or a subclass is not, and a class of that name from anywhere counts.</span>
+Widget names() =&gt; Column(
+      children: [
+<span class="hit">        <span class="k">const</span> m.Icon(Icons.add, <mark title="Provide a localized semantic label.">semanticLabel: </mark><mark title="Provide a localized semantic label."><span class="s">&#39;Prefixed&#39;</span></mark>),</span>
+        <span class="k">const</span> MyIcon(Icons.add, semanticLabel: <span class="s">&#39;Subclass&#39;</span>),
+        <span class="k">const</span> IconAlias(Icons.add, semanticLabel: <span class="s">&#39;Alias&#39;</span>),
+<span class="hit">        Icon.<span class="k">new</span>(Icons.add, <mark title="Provide a localized semantic label.">semanticLabel: </mark><mark title="Provide a localized semantic label."><span class="s">&#39;Tear-off name&#39;</span></mark>),</span>
+<span class="hit">        o.Icon(<mark title="Provide a localized semantic label.">semanticLabel: </mark><mark title="Provide a localized semantic label."><span class="s">&#39;Not a widget&#39;</span></mark>).widget,</span>
+      ],
+    );</code></pre><ul class="messages"><li>Provide a localized semantic label.</li></ul></figure><figure class="example good"><figcaption>Not reported</figcaption><pre class="lang-dart"><code><span class="k">class</span> Strings {
+  <span class="k">static</span> <span class="k">const</span> save = <span class="s">&#39;Save&#39;</span>;
+  String <span class="k">get</span> title =&gt; <span class="s">&#39;Title&#39;</span>;
+}</code></pre></figure><h2 id="configuration"><a class="anchor" href="#configuration" aria-hidden="true">#</a>Configuration</h2><p>Enable it in the <code>fvet:</code> section of <code>analysis_options.yaml</code>, shown with its options' defaults:</p><pre class="lang-yaml"><code><span class="a">fvet</span>:
+  <span class="a">rules</span>:
+    - <span class="a">prefer-localized-semantic-labels</span>:
+        <span class="a">additional-widgets</span>: []
+        <span class="a">allowed-literals</span>: []
+        <span class="a">ignore-identifiers</span>: <span class="k">true</span></code></pre>
+<p>To ignore an issue: <code>// ignore: prefer-localized-semantic-labels</code> on the line or the line before, or <code>// ignore_for_file: prefer-localized-semantic-labels</code> in the file (<a href="../../configuration/#ignore-comments">ignore comments</a>). Run only this rule with <code>fvet analyze --only-rules=prefer-localized-semantic-labels .</code></p>
+</article>
+</main>
+</div>
+<footer><span>fvet 1.0.0 · free for personal and commercial use · closed source</span><span><a href="../../feedback/">Feedback</a> · <a href="https://github.com/kem-labs/fvet/issues">Issues</a> · <a href="https://github.com/kem-labs/fvet/releases">Releases</a></span></footer>
+<script src="../../search-index.js" defer></script>
+<script src="../../assets/site.js" defer></script>
+</body>
+</html>

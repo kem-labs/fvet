@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en" data-root="../../">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>fvet check-unnecessarily-public-code · fvet</title>
+<meta name="description" content="Check for unnecessarily public code in *.dart files.">
+<link rel="canonical" href="https://kem-labs.github.io/fvet/commands/check-unnecessarily-public-code/">
+<link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/site.css">
+<script>try{var t=localStorage.getItem("fvet-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the content</a>
+<header class="top">
+<button class="menu" aria-label="Menu" aria-expanded="false"></button>
+<a class="brand" href="../../"><svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="var(--brand)"/><path d="M9 16.5l4.5 4.5L23 11.5" fill="none" stroke="var(--brand-fg)" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>fvet</span></a>
+<nav class="main" aria-label="Sections"><a href="../../rules/">Rules</a><a href="../../metrics/">Metrics</a><a href="../../commands/">Commands</a><a href="../../configuration/">Configuration</a><a href="../../ci/">CI</a></nav>
+<div class="search" role="search"><input type="search" id="q" placeholder="Search" aria-label="Search the documentation" autocomplete="off" spellcheck="false"><kbd>/</kbd><div class="results" id="results" role="listbox" hidden></div></div>
+<a class="gh" href="https://github.com/kem-labs/fvet" aria-label="fvet on GitHub" title="fvet on GitHub"><svg viewBox="0 0 16 16" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></a>
+<button class="theme" aria-label="Switch between light and dark" title="Light or dark"></button>
+</header>
+<div class="page">
+<nav class="side" aria-label="Documentation"><h2>Get started</h2><ul><li><a href="../../">Overview</a></li><li><a href="../../install/">Install</a></li><li><a href="../../quick-start/">Quick start</a></li></ul><h2>Guides</h2><ul><li><a href="../../configuration/">Configuration</a></li><li><a href="../../presets/">Presets</a></li><li><a href="../../baselines/">Baselines</a></li><li><a href="../../reporters/">Reporters</a></li><li><a href="../../ci/">CI</a></li><li><a href="../../custom-rules/">Custom rules</a></li></ul><h2>Reference</h2><ul><li><a href="../../rules/">Rules</a></li><li><a href="../../metrics/">Metrics</a></li><li><a href="../../commands/" aria-current="page">Commands</a></li></ul><h2>Help</h2><ul><li><a href="../../feedback/">Feedback</a></li></ul></nav>
+<main id="main">
+<article>
+<p class="crumbs"><a href="../../commands/">Commands</a></p><h1><code>fvet check-unnecessarily-public-code</code></h1><p class="lead">Check for unnecessarily public code in *.dart files.</p><h2 id="usage"><a class="anchor" href="#usage" aria-hidden="true">#</a>Usage</h2><pre class="lang-shell"><code>fvet check-unnecessarily-public-code [arguments] &lt;directories&gt;</code></pre>
+<div class="table"><table class="cli"><thead><tr><th>Option</th><th>Meaning</th></tr></thead><tbody><tr><td><code>-h, --help</code></td><td>Print this usage information.</td></tr><tr class="group"><td><code>--exclude-public-api</code></td><td>Exclude publicly exported code from the analysis output.</td></tr><tr class="group"><td><code>-r, --reporter=&#34;console&#34;</code></td><td>Analysis output format.<br>[console (default), json, codeclimate, gitlab, checkstyle, sonar, github, sarif, junit]</td></tr><tr><td><code>-a, --absolute-path</code></td><td>Show absolute paths in console reporter output.</td></tr><tr><td><code>-c, --concise</code></td><td>A single-line per-violation format for console reporter output.</td></tr><tr><td><code>--output-to=&#34;path/to/file&#34;</code></td><td>Path to the file with the analysis output.</td></tr><tr class="group"><td><code>--print-config</code></td><td>Print resolved config.</td></tr><tr class="group"><td><code>--root-folder=&#34;./&#34;</code></td><td>Root folder.<br>(defaults to the current folder)</td></tr><tr><td><code>-s, --sdk-path</code></td><td>The path to the Dart SDK directory.</td></tr><tr><td><code>-e, --exclude=&#34;{**/*.g.dart}&#34;</code></td><td>Files to exclude (in Glob syntax).<br>(defaults to &#34;{**/*.g.dart,**/*.freezed.dart,**/*.mapper.dart}&#34;)</td></tr><tr><td><code>--root-exclude</code></td><td>Files to exclude, relative to the root folder (in Glob syntax).</td></tr><tr class="group"><td><code>--[no-]congratulate</code></td><td>Show output even when there are no issues.</td></tr><tr class="group"><td><code>--verbose</code></td><td>Show verbose logs.</td></tr><tr class="group"><td><code>--[no-]fatal-found</code></td><td>Treat unnecessarily public code as fatal.<br>(defaults to on)</td></tr><tr class="group"><td><code>--no-cache</code></td><td>Do not read or write fvet&#39;s cache (also FVET_NO_CACHE=1).</td></tr><tr><td><code>--cache-dir=&#34;folder&#34;</code></td><td>fvet&#39;s cache folder (also FVET_CACHE_DIR).<br>(defaults to the user cache folder)</td></tr><tr><td><code>--timings</code></td><td>Print phase timings and peak memory to stderr.</td></tr><tr><td><code>--workers=&#34;n&#34;</code></td><td>Worker goroutines (default: one per CPU).</td></tr></tbody></table></div><p>Reports the public declarations that no code outside their library refers to, which could be private: top-level declarations (classes, mixins, enums, extensions, extension types, type aliases, functions, getters, setters, variables) and members (constructors, methods, getters, setters, fields, a primary constructor&#39;s declaring parameters). A declaration nothing uses at all is reported too. One kind of issue:</p>
+<div class="table"><table>
+<thead><tr><th>id</th><th>message</th><th>effort</th></tr></thead>
+<tbody>
+<tr><td><code>unnecessarily-public-issue</code></td><td><code>The public class &#39;C&#39; is referenced only within its library and can be made private</code></td><td>2</td></tr>
+</tbody></table></div>
+<p>The console says it in lower case (<code>the public class &#39;C&#39; ...</code>). Each issue&#39;s JSON has <code>declarationName</code> and <code>declarationType</code> (&#34;class&#34;, &#34;top level variable&#34;, &#34;parameter&#34; for a declaring parameter, ...). A private named declaring parameter (<code>{final int _x}</code>) is reported as <code>x</code>, the name its callers write; a private positional one (<code>(final int _x)</code>) as <code>_x</code>. The exit code is 2 when there are issues, unless <code>--no-fatal-found</code>.</p>
+<h2 id="what-counts-as-a-use-from-outside"><a class="anchor" href="#what-counts-as-a-use-from-outside" aria-hidden="true">#</a>What counts as a use from outside</h2>
+<p>A library is a file with its parts. Any reference from another library of the run is a use: a read, a write, a call, a tear-off, a type, a combinator, an annotation, inside an assert or not; a test file is a library of its own, so a use in a test counts (unlike check-unused-code, there is no &#34;used only in tests&#34;), and so does one in a file the analyzer&#39;s excludes leave out. Also:</p>
+<ul>
+<li>a write to a setter (<code>o.x = v</code>) uses the getter of that name, not the other way round;</li>
+<li>a use of a type&#39;s static member, enum constant or named constructor uses the type, a dot shorthand too (<code>.red</code>, <code>.named()</code>; not <code>.new()</code>), and a dot shorthand calling a static method or reading a static getter also uses the type of its value (<code>g(.it())</code>, where <code>static Impl it()</code>, uses <code>Impl</code>; <code>Cond.it()</code> does not);</li>
+<li>a class without constructors, and a class&#39;s default constructor (its unnamed constructor taking no required argument), are used by a public subtype in a file the command reports on (any kind of subtype: <code>extends</code>, <code>implements</code>, <code>with</code> a mixin class, an enum&#39;s or an extension type&#39;s <code>implements</code>; through private types between them). A private subtype does not count, a mixin is not covered, and an implicit <code>super()</code> call is a use only when the constructor takes arguments (super parameters);</li>
+<li>through a conditional import or export, a use of a name in the library the directive resolves to is one in each of the others it can resolve to;</li>
+<li>using a class as an annotation (<code>@A(1)</code>) uses its fields, getters and setters.</li>
+</ul>
+<p>A use of an override is not a use of what it overrides; a named argument does not use the field of its <code>this.x</code> parameter. An extension is reported only when nothing refers to it at all.</p>
+<h2 id="what-is-not-reported"><a class="anchor" href="#what-is-not-reported" aria-hidden="true">#</a>What is not reported</h2>
+<ul>
+<li>private declarations, and the members of private types and of extensions without a name (those extensions themselves too);</li>
+<li><code>main</code> and <code>testExecutable</code>, and top-level functions and getters annotated <code>@pragma(&#39;vm:entry-point&#39;)</code> (a method with the pragma is reported);</li>
+<li>enum constants, operators, primary constructors (their declaring parameters are reported), an extension type&#39;s representation, external declarations (but top-level variables);</li>
+<li>methods named <code>toJson</code> (static too; <code>jsonEncode</code> calls them), the generative constructors of a class annotated <code>@JsonSerializable(...)</code>, and the unnamed factory constructor of a class annotated <code>@freezed</code> or <code>@Freezed(...)</code> (the generated code calls them);</li>
+<li>members annotated <code>@protected</code> (but declaring parameters);</li>
+<li>instance <code>toString</code>, <code>hashCode</code> and <code>noSuchMethod</code>;</li>
+<li>members annotated <code>@override</code>, and members a public subtype overrides with <code>@override</code> (in a file the analyzer&#39;s excludes leave in) or through a mixin it mixes in (unless the member is a mixin&#39;s); a declaring parameter only by its own <code>@override</code>;</li>
+<li>a mixin&#39;s member that overrides the member of a mixin applied before it (<code>with M1, M2</code>), or of a mixin the superclass has;</li>
+<li>the setter of a mixin&#39;s getter and setter pair, once a type mixes the mixin in;</li>
+<li>with <code>--exclude-public-api</code> (or <code>fvet: exclude-public-api: true</code>): the package&#39;s public API, as for check-unused-code;</li>
+<li>declarations in files <code>--exclude</code>, <code>--root-exclude</code> or <code>fvet: exclude: unnecessarily-public-code:</code> leave out, in files with <code>// ignore_for_file: unnecessarily-public-code</code>, or after <code>// ignore: unnecessarily-public-code</code>.</li>
+</ul>
+<h2 id="report"><a class="anchor" href="#report" aria-hidden="true">#</a>Report</h2>
+<p>As check-unused-code&#39;s: the console groups the issues by file, sorted by path, the JSON lists the files in analysis order; in a file the issues go by line, and on one line a type&#39;s members before it. The console ends with the hint about <code>--exclude-public-api</code> when it is not given.</p>
+<h2 id="sarif-junit-and-github-reporters"><a class="anchor" href="#sarif-junit-and-github-reporters" aria-hidden="true">#</a>SARIF, JUnit and GitHub reporters</h2>
+<p><code>-r/--reporter</code> also takes <code>github</code>, <code>sarif</code> and <code>junit</code> (<a href="../../reporters/#sarif-junit-and-github-annotations">reporters</a>). <code>github</code> here writes one GitHub Actions annotation, a warning, per issue, at its location (the file alone when it has none).</p>
+<h2 id="options"><a class="anchor" href="#options" aria-hidden="true">#</a>Options</h2>
+<p><code>--exclude-public-api</code>, <code>-r/--reporter</code> (<code>console</code>, <code>json</code>, and <code>codeclimate</code>, <code>gitlab</code>, <code>checkstyle</code> and <code>sonar</code> as in <a href="../../reporters/">reporters</a>), <code>-a</code>, <code>-c</code>, <code>--output-to</code>, <code>--print-config</code>, <code>--root-folder</code>, <code>-s/--sdk-path</code>, <code>-e/--exclude</code>, <code>--root-exclude</code>, <code>--[no-]congratulate</code>, <code>--[no-]fatal-found</code>.</p>
+<h2 id="fix"><a class="anchor" href="#fix" aria-hidden="true">#</a>Fix</h2>
+<p><code>fix --type=unnecessarily-public-code</code> puts <code>_</code> before the name of each declaration reported (<code>C.named</code> becomes <code>C._named</code>) and before every reference to it in its library, parts included: identifiers, type names, constructor names, enum constants&#39; constructors (<code>a.named(1)</code>), extension overrides, <code>this.x</code> parameters and their uses in initializers. A named <code>this.x</code> or declaring parameter becomes a private named parameter (<code>{this._x}</code>), which callers still pass as <code>x:</code>. References in doc comments (<code>[C]</code>) stay. Then the files with an issue are formatted, changed or not. <code>--apply-to</code>, when given, limits the files changed; <code>--dry-run</code> prints each changed file&#39;s new text after <code>File: PATH</code>. It leaves:</p>
+<ul>
+<li>unnamed constructors;</li>
+<li>fields where the language has no private named parameters (before Dart 3.12), static ones too;</li>
+<li>a member that overrides another or that a subtype overrides, unless every member of that chain is renamed with it, all in its library.</li>
+</ul>
+<p>The fix renames only where the result compiles and does what the code did:</p>
+<ul>
+<li>Every reference to a renamed field, top-level variable, setter or declaring parameter is renamed too, reads and writes alike.</li>
+<li>A declaration whose new name its library already has (<code>_taken</code> beside <code>_taken</code>, a getter <code>_size</code> beside the field <code>_size</code>), or that a local of that name would hide where the declaration is used (<code>count()</code> becoming <code>_count()</code> under <code>var _count</code>), stays public. A local of that name elsewhere is no collision (<code>collisions</code>).</li>
+<li>A tear-off of the unnamed constructor, <code>C.new</code>, becomes <code>_C.new</code>: only the class is renamed (<code>collisions</code>).</li>
+<li><code>_x</code>, a private named declaring parameter, stays as it is (<code>primary</code>).</li>
+<li>A member that a subtype in another library (a test) overrides stays public (<code>overrides</code>).</li>
+<li><code>--dry-run</code> prints each file as the fix leaves it (<code>dry_run</code>).</li>
+</ul>
+<p>fvet&#39;s fix engine also checks that the rename adds no compile error (in any Dart file of the run), and keeps a declaration public when it would, saying so (<code>fvet: not making private the field &#39;x&#39; at lib/a.dart:3: the code would not compile</code>).</p>
+<p>With the <code>sonar</code> reporter, stdout has the report alone, without progress lines.</p>
+
+</article>
+</main>
+</div>
+<footer><span>fvet 1.0.0 · free for personal and commercial use · closed source</span><span><a href="../../feedback/">Feedback</a> · <a href="https://github.com/kem-labs/fvet/issues">Issues</a> · <a href="https://github.com/kem-labs/fvet/releases">Releases</a></span></footer>
+<script src="../../search-index.js" defer></script>
+<script src="../../assets/site.js" defer></script>
+</body>
+</html>

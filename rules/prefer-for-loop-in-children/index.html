@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en" data-root="../../">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>prefer-for-loop-in-children · fvet</title>
+<meta name="description" content="Reports a list of widgets built with .map(...), .expand(...) or List.generate(...) for an argument such as children.">
+<link rel="canonical" href="https://kem-labs.github.io/fvet/rules/prefer-for-loop-in-children/">
+<link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/site.css">
+<script>try{var t=localStorage.getItem("fvet-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the content</a>
+<header class="top">
+<button class="menu" aria-label="Menu" aria-expanded="false"></button>
+<a class="brand" href="../../"><svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="var(--brand)"/><path d="M9 16.5l4.5 4.5L23 11.5" fill="none" stroke="var(--brand-fg)" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>fvet</span></a>
+<nav class="main" aria-label="Sections"><a href="../../rules/">Rules</a><a href="../../metrics/">Metrics</a><a href="../../commands/">Commands</a><a href="../../configuration/">Configuration</a><a href="../../ci/">CI</a></nav>
+<div class="search" role="search"><input type="search" id="q" placeholder="Search" aria-label="Search the documentation" autocomplete="off" spellcheck="false"><kbd>/</kbd><div class="results" id="results" role="listbox" hidden></div></div>
+<a class="gh" href="https://github.com/kem-labs/fvet" aria-label="fvet on GitHub" title="fvet on GitHub"><svg viewBox="0 0 16 16" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></a>
+<button class="theme" aria-label="Switch between light and dark" title="Light or dark"></button>
+</header>
+<div class="page">
+<nav class="side" aria-label="Documentation"><h2>Get started</h2><ul><li><a href="../../">Overview</a></li><li><a href="../../install/">Install</a></li><li><a href="../../quick-start/">Quick start</a></li></ul><h2>Guides</h2><ul><li><a href="../../configuration/">Configuration</a></li><li><a href="../../presets/">Presets</a></li><li><a href="../../baselines/">Baselines</a></li><li><a href="../../reporters/">Reporters</a></li><li><a href="../../ci/">CI</a></li><li><a href="../../custom-rules/">Custom rules</a></li></ul><h2>Reference</h2><ul><li><a href="../../rules/" aria-current="page">Rules</a></li><li><a href="../../metrics/">Metrics</a></li><li><a href="../../commands/">Commands</a></li></ul><h2>Help</h2><ul><li><a href="../../feedback/">Feedback</a></li></ul></nav>
+<main id="main">
+<article>
+<p class="crumbs"><a href="../../rules/">Rules</a> / <a href="../../rules/#flutter">flutter</a></p><h1 class="rule-id">prefer-for-loop-in-children</h1><dl class="facts"><div><dt>Category</dt><dd><a href="../../rules/#flutter">flutter</a></dd></div><div><dt>Severity</dt><dd><span class="sev sev-style">style</span></dd></div><div><dt>Fix</dt><dd>no</dd></div><div><dt>In <code>recommended</code></dt><dd>no</dd></div><div><dt>Tags</dt><dd><a class="tag" href="../../presets/#readability">readability</a> <a class="tag" href="../../presets/#maintainability">maintainability</a></dd></div><div><dt>Effort</dt><dd>4 min</dd></div><div><dt>Since</dt><dd>fvet 1.0.0</dd></div></dl><p>Reports a list of widgets built with <code>.map(...)</code>, <code>.expand(...)</code> or <code>List.generate(...)</code> for an argument such as <code>children</code>. A <code>for</code> element in a list literal (<code>[for (final item in items) Text(item)]</code>) says the same thing without the extra closure and <code>.toList()</code> call, and mixes easily with other children and <code>if</code> elements.</p>
+<p>The argument must be a named one (of a constructor, a method or a function) whose parameter is a <code>List</code>, <code>Set</code> or <code>Iterable</code> of a class that extends Flutter&#39;s <code>Widget</code>, nullable or not (<code>List&lt;Widget&gt;</code>, <code>List&lt;Text&gt;</code>, <code>Iterable&lt;Widget?&gt;</code>; not <code>List&lt;PreferredSizeWidget&gt;</code>, since that class only implements <code>Widget</code>, nor <code>List&lt;dynamic&gt;</code> or <code>Object</code>). Positional arguments are not checked.</p>
+<p>Only some shapes of the argument are looked into:</p>
+<ul>
+<li>A <code>map</code> or <code>expand</code> call on an <code>Iterable</code> (or a class that extends it) is reported, with its target. In a chain the outermost one is reported (<code>items.where(...).map(...)</code>). Calls named <code>map</code> on other classes, or extension methods with other names (<code>mapIndexed</code>), are not.</li>
+<li>A call of another method is looked into through its target: <code>items.map(...).toList()</code>, <code>items.map(...).where(...).toList()</code>, <code>maybe?.map(...).toList()</code>.</li>
+<li><code>List.generate(...)</code> is reported (not <code>Iterable.generate</code>, <code>List.of</code> or <code>List.from</code>).</li>
+<li>A binary expression is looked into through its left operand only: <code>items.map(...).toList() + []</code> and <code>x?.map(...).toList() ?? []</code> are reported, <code>[] + items.map(...).toList()</code> is not.</li>
+<li>A list literal is looked into through its spread elements (<code>...items.map(...)</code>, <code>...?items.map(...)</code>) and through the spread of an <code>if</code> element without <code>else</code> (<code>if (show) ...items.map(...)</code>). Other elements, <code>for</code> elements, <code>if</code> elements with an <code>else</code> and set literals are not.</li>
+</ul>
+<p>Parentheses, conditional expressions, <code>as</code>, <code>!</code>, cascades, <code>switch</code> expressions and property accesses (<code>.reversed</code>) stop the search.</p>
+<p>Only code in a function, local function, method or getter whose return type gives widgets is checked (a class that extends <code>Widget</code>, a record with such a field, or a <code>Future</code>, <code>FutureOr</code>, <code>Stream</code>, <code>Iterable</code>, <code>List</code> or <code>Set</code> of either); constructors and field initializers are not.</p>
+<p>An expression is reported once, even inside a local function of a <code>build</code> method.</p>
+<h2 id="examples"><a class="anchor" href="#examples" aria-hidden="true">#</a>Examples</h2><figure class="example bad"><figcaption>Reported</figcaption><pre class="lang-dart"><code>  <span class="a">@override</span>
+  Widget build(BuildContext context) {
+    <span class="k">final</span> local = items.map((e) =&gt; Text(e)).toList();
+    <span class="k">return</span> Column(
+      children: [
+<span class="hit">        Column(children: <mark title="Prefer for-loops in arguments that accept a list of widgets. Try rewriting this expression to be a for-loop.">items.map((e) =&gt; Text(e))</mark>.toList()),</span>
+<span class="hit">        Column(children: [...<mark title="Prefer for-loops in arguments that accept a list of widgets. Try rewriting this expression to be a for-loop.">items.map((e) =&gt; Text(e))</mark>]),</span>
+<span class="hit">        Column(children: <mark title="Prefer for-loops in arguments that accept a list of widgets. Try rewriting this expression to be a for-loop.">List.generate(</mark><mark title="Prefer for-loops in arguments that accept a list of widgets. Try rewriting this expression to be a for-loop."><span class="n">3</span></mark><mark title="Prefer for-loops in arguments that accept a list of widgets. Try rewriting this expression to be a for-loop.">, (i) =&gt; Text(</mark><mark title="Prefer for-loops in arguments that accept a list of widgets. Try rewriting this expression to be a for-loop."><span class="s">&#39;$i&#39;</span></mark><mark title="Prefer for-loops in arguments that accept a list of widgets. Try rewriting this expression to be a for-loop.">))</mark>),</span>
+<span class="hit">        Column(children: <mark title="Prefer for-loops in arguments that accept a list of widgets. Try rewriting this expression to be a for-loop.">items.map((e) =&gt; Text(e))</mark>.toList(growable: <span class="k">false</span>)),</span>
+        Column(children: [<span class="k">for</span> (<span class="k">final</span> e <span class="k">in</span> items) Text(e)]),
+<span class="hit">        Column(children: <mark title="Prefer for-loops in arguments that accept a list of widgets. Try rewriting this expression to be a for-loop.">items.expand((e) =&gt; [Text(e)])</mark>.toList()),</span>
+<span class="hit">        Column(children: <mark title="Prefer for-loops in arguments that accept a list of widgets. Try rewriting this expression to be a for-loop.">items.where((e) =&gt; e.isEmpty).map((e) =&gt; Text(e))</mark>.toList()),</span></code></pre><ul class="messages"><li>Prefer for-loops in arguments that accept a list of widgets. Try rewriting this expression to be a for-loop.</li></ul></figure><figure class="example good"><figcaption>Not reported</figcaption><pre class="lang-dart"><code><span class="k">class</span> Sub <span class="k">extends</span> Column {
+  Sub(List&lt;String&gt; items) : <span class="k">super</span>(children: items.map((e) =&gt; Text(e)).toList());
+}</code></pre></figure><h2 id="configuration"><a class="anchor" href="#configuration" aria-hidden="true">#</a>Configuration</h2><p>Enable it in the <code>fvet:</code> section of <code>analysis_options.yaml</code>:</p><pre class="lang-yaml"><code><span class="a">fvet</span>:
+  <span class="a">rules</span>:
+    - prefer-for-loop-in-children</code></pre>
+<p>To ignore an issue: <code>// ignore: prefer-for-loop-in-children</code> on the line or the line before, or <code>// ignore_for_file: prefer-for-loop-in-children</code> in the file (<a href="../../configuration/#ignore-comments">ignore comments</a>). Run only this rule with <code>fvet analyze --only-rules=prefer-for-loop-in-children .</code></p>
+</article>
+</main>
+</div>
+<footer><span>fvet 1.0.0 · free for personal and commercial use · closed source</span><span><a href="../../feedback/">Feedback</a> · <a href="https://github.com/kem-labs/fvet/issues">Issues</a> · <a href="https://github.com/kem-labs/fvet/releases">Releases</a></span></footer>
+<script src="../../search-index.js" defer></script>
+<script src="../../assets/site.js" defer></script>
+</body>
+</html>

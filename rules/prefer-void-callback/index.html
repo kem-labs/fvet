@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en" data-root="../../">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>prefer-void-callback · fvet</title>
+<meta name="description" content="Reports the function type void Function(), nullable or not.">
+<link rel="canonical" href="https://kem-labs.github.io/fvet/rules/prefer-void-callback/">
+<link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/site.css">
+<script>try{var t=localStorage.getItem("fvet-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the content</a>
+<header class="top">
+<button class="menu" aria-label="Menu" aria-expanded="false"></button>
+<a class="brand" href="../../"><svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="var(--brand)"/><path d="M9 16.5l4.5 4.5L23 11.5" fill="none" stroke="var(--brand-fg)" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>fvet</span></a>
+<nav class="main" aria-label="Sections"><a href="../../rules/">Rules</a><a href="../../metrics/">Metrics</a><a href="../../commands/">Commands</a><a href="../../configuration/">Configuration</a><a href="../../ci/">CI</a></nav>
+<div class="search" role="search"><input type="search" id="q" placeholder="Search" aria-label="Search the documentation" autocomplete="off" spellcheck="false"><kbd>/</kbd><div class="results" id="results" role="listbox" hidden></div></div>
+<a class="gh" href="https://github.com/kem-labs/fvet" aria-label="fvet on GitHub" title="fvet on GitHub"><svg viewBox="0 0 16 16" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></a>
+<button class="theme" aria-label="Switch between light and dark" title="Light or dark"></button>
+</header>
+<div class="page">
+<nav class="side" aria-label="Documentation"><h2>Get started</h2><ul><li><a href="../../">Overview</a></li><li><a href="../../install/">Install</a></li><li><a href="../../quick-start/">Quick start</a></li></ul><h2>Guides</h2><ul><li><a href="../../configuration/">Configuration</a></li><li><a href="../../presets/">Presets</a></li><li><a href="../../baselines/">Baselines</a></li><li><a href="../../reporters/">Reporters</a></li><li><a href="../../ci/">CI</a></li><li><a href="../../custom-rules/">Custom rules</a></li></ul><h2>Reference</h2><ul><li><a href="../../rules/" aria-current="page">Rules</a></li><li><a href="../../metrics/">Metrics</a></li><li><a href="../../commands/">Commands</a></li></ul><h2>Help</h2><ul><li><a href="../../feedback/">Feedback</a></li></ul></nav>
+<main id="main">
+<article>
+<p class="crumbs"><a href="../../rules/">Rules</a> / <a href="../../rules/#flutter">flutter</a></p><h1 class="rule-id">prefer-void-callback</h1><dl class="facts"><div><dt>Category</dt><dd><a href="../../rules/#flutter">flutter</a></dd></div><div><dt>Severity</dt><dd><span class="sev sev-style">style</span></dd></div><div><dt>Fix</dt><dd><span class="badge fix">fix</span></dd></div><div><dt>In <code>recommended</code></dt><dd>no</dd></div><div><dt>Tags</dt><dd><a class="tag" href="../../presets/#readability">readability</a> <a class="tag" href="../../presets/#consistency">consistency</a></dd></div><div><dt>Effort</dt><dd>2 min</dd></div><div><dt>Since</dt><dd>fvet 1.0.0</dd></div></dl><p>Reports the function type <code>void Function()</code>, nullable or not. Flutter names this type <code>VoidCallback</code>, and code that uses the name everywhere reads more uniformly.</p>
+<p>Only a function type whose return type is <code>void</code>, with no parameters and no type parameters, is reported: <code>void Function(int)</code>, <code>void Function&lt;T&gt;()</code>, <code>Future&lt;void&gt; Function()</code> and <code>dynamic Function()</code> are not. It is reported wherever a type is written (fields, parameters, return types, type arguments, <code>is</code> and <code>as</code>, bounds, record types), except inside a typedef, which is how <code>VoidCallback</code> itself is declared. Function-typed parameters written the old way (<code>void callback()</code>) are not reported. Every file is checked, whether it uses Flutter or not.</p>
+<h2 id="fix-2"><a class="anchor" href="#fix-2" aria-hidden="true">#</a>Fix</h2>
+<p>The fix writes <code>VoidCallback</code> in place of the type, keeping the <code>?</code> of a nullable one; comments inside the type go.</p>
+<p>The fix is offered only where <code>VoidCallback</code>, without a prefix, names a typedef of <code>void Function()</code> (Flutter&#39;s, <code>dart:ui</code>&#39;s or another package&#39;s). Elsewhere the name means nothing or something else (a file that doesn&#39;t import Flutter or <code>dart:ui</code>, a prefixed import only, a class of that name that hides Flutter&#39;s), and the function type is reported without a fix.</p>
+<h2 id="examples"><a class="anchor" href="#examples" aria-hidden="true">#</a>Examples</h2><figure class="example bad"><figcaption>Reported</figcaption><pre class="lang-dart"><code><span class="c">// `void Function()` is reported wherever a type is written, nullable or not.</span>
+<span class="k">class</span> Toolbar <span class="k">extends</span> StatelessWidget {
+  <span class="k">const</span> Toolbar({<span class="k">super</span>.key, <span class="k">required</span> <span class="k">this</span>.onSave, <span class="k">this</span>.onClose});
+
+<span class="hit">  <span class="k">final</span> <mark title="Prefer using VoidCallback instead of void Function()."><span class="k">void</span></mark><mark title="Prefer using VoidCallback instead of void Function()."> </mark><mark title="Prefer using VoidCallback instead of void Function()."><span class="k">Function</span></mark><mark title="Prefer using VoidCallback instead of void Function().">()</mark> onSave;</span>
+<span class="hit">  <span class="k">final</span> <mark title="Prefer using VoidCallback instead of void Function()."><span class="k">void</span></mark><mark title="Prefer using VoidCallback instead of void Function()."> </mark><mark title="Prefer using VoidCallback instead of void Function()."><span class="k">Function</span></mark><mark title="Prefer using VoidCallback instead of void Function().">()?</mark> onClose;</span>
+
+<span class="hit">  <mark title="Prefer using VoidCallback instead of void Function()."><span class="k">void</span></mark><mark title="Prefer using VoidCallback instead of void Function()."> </mark><mark title="Prefer using VoidCallback instead of void Function()."><span class="k">Function</span></mark><mark title="Prefer using VoidCallback instead of void Function().">()?</mark> <span class="k">get</span> closer =&gt; onClose;</span>
+
+<span class="hit">  <span class="k">void</span> register(<mark title="Prefer using VoidCallback instead of void Function()."><span class="k">void</span></mark><mark title="Prefer using VoidCallback instead of void Function()."> </mark><mark title="Prefer using VoidCallback instead of void Function()."><span class="k">Function</span></mark><mark title="Prefer using VoidCallback instead of void Function().">()</mark> action, {<mark title="Prefer using VoidCallback instead of void Function()."><span class="k">void</span></mark><mark title="Prefer using VoidCallback instead of void Function()."> </mark><mark title="Prefer using VoidCallback instead of void Function()."><span class="k">Function</span></mark><mark title="Prefer using VoidCallback instead of void Function().">()?</mark> fallback}) {}</span>
+
+<span class="hit">  <mark title="Prefer using VoidCallback instead of void Function()."><span class="k">void</span></mark><mark title="Prefer using VoidCallback instead of void Function()."> </mark><mark title="Prefer using VoidCallback instead of void Function()."><span class="k">Function</span></mark><mark title="Prefer using VoidCallback instead of void Function().">()</mark> wrap() =&gt; onSave;</span>
+
+<span class="hit">  List&lt;<mark title="Prefer using VoidCallback instead of void Function()."><span class="k">void</span></mark><mark title="Prefer using VoidCallback instead of void Function()."> </mark><mark title="Prefer using VoidCallback instead of void Function()."><span class="k">Function</span></mark><mark title="Prefer using VoidCallback instead of void Function().">()</mark>&gt; <span class="k">get</span> actions =&gt; [onSave];</span>
+
+<span class="hit">  <mark title="Prefer using VoidCallback instead of void Function()."><span class="k">void</span></mark><mark title="Prefer using VoidCallback instead of void Function()."> </mark><mark title="Prefer using VoidCallback instead of void Function()."><span class="k">Function</span></mark><mark title="Prefer using VoidCallback instead of void Function().">()</mark> <span class="k">Function</span>() <span class="k">get</span> factoryOf =&gt; () =&gt; onSave;</span>
+
+  <span class="a">@override</span>
+  Widget build(BuildContext context) =&gt; <span class="k">const</span> SizedBox();
+}</code></pre><ul class="messages"><li>Prefer using VoidCallback instead of void Function().</li></ul></figure><figure class="example fixed"><figcaption>After <code>fvet fix</code></figcaption><pre class="lang-dart"><code><span class="c">// `void Function()` is reported wherever a type is written, nullable or not.</span>
+<span class="k">class</span> Toolbar <span class="k">extends</span> StatelessWidget {
+  <span class="k">const</span> Toolbar({<span class="k">super</span>.key, <span class="k">required</span> <span class="k">this</span>.onSave, <span class="k">this</span>.onClose});
+
+  <span class="k">final</span> VoidCallback onSave;
+  <span class="k">final</span> VoidCallback? onClose;
+
+  VoidCallback? <span class="k">get</span> closer =&gt; onClose;
+
+  <span class="k">void</span> register(VoidCallback action, {VoidCallback? fallback}) {}
+
+  VoidCallback wrap() =&gt; onSave;
+
+  List&lt;VoidCallback&gt; <span class="k">get</span> actions =&gt; [onSave];
+
+  VoidCallback <span class="k">Function</span>() <span class="k">get</span> factoryOf =&gt;
+      () =&gt; onSave;
+
+  <span class="a">@override</span>
+  Widget build(BuildContext context) =&gt; <span class="k">const</span> SizedBox();
+}</code></pre></figure><figure class="example good"><figcaption>Not reported</figcaption><pre class="lang-dart"><code><span class="c">// Other function types are not reported: a return type other than `void`,</span>
+<span class="c">// parameters or type parameters.</span>
+Future&lt;<span class="k">void</span>&gt; <span class="k">Function</span>() asyncTask = () <span class="k">async</span> {};</code></pre></figure><h2 id="configuration"><a class="anchor" href="#configuration" aria-hidden="true">#</a>Configuration</h2><p>Enable it in the <code>fvet:</code> section of <code>analysis_options.yaml</code>:</p><pre class="lang-yaml"><code><span class="a">fvet</span>:
+  <span class="a">rules</span>:
+    - prefer-void-callback</code></pre>
+<p>To ignore an issue: <code>// ignore: prefer-void-callback</code> on the line or the line before, or <code>// ignore_for_file: prefer-void-callback</code> in the file (<a href="../../configuration/#ignore-comments">ignore comments</a>). Run only this rule with <code>fvet analyze --only-rules=prefer-void-callback .</code></p>
+</article>
+</main>
+</div>
+<footer><span>fvet 1.0.0 · free for personal and commercial use · closed source</span><span><a href="../../feedback/">Feedback</a> · <a href="https://github.com/kem-labs/fvet/issues">Issues</a> · <a href="https://github.com/kem-labs/fvet/releases">Releases</a></span></footer>
+<script src="../../search-index.js" defer></script>
+<script src="../../assets/site.js" defer></script>
+</body>
+</html>

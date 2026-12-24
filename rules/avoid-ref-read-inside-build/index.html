@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en" data-root="../../">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>avoid-ref-read-inside-build · fvet</title>
+<meta name="description" content="Reports a ref.read call made while a consumer widget builds. read returns the provider&#39;s current value once and does not listen to it, so the widget keeps showing a stale value after the provider changes.">
+<link rel="canonical" href="https://kem-labs.github.io/fvet/rules/avoid-ref-read-inside-build/">
+<link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/site.css">
+<script>try{var t=localStorage.getItem("fvet-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the content</a>
+<header class="top">
+<button class="menu" aria-label="Menu" aria-expanded="false"></button>
+<a class="brand" href="../../"><svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="var(--brand)"/><path d="M9 16.5l4.5 4.5L23 11.5" fill="none" stroke="var(--brand-fg)" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>fvet</span></a>
+<nav class="main" aria-label="Sections"><a href="../../rules/">Rules</a><a href="../../metrics/">Metrics</a><a href="../../commands/">Commands</a><a href="../../configuration/">Configuration</a><a href="../../ci/">CI</a></nav>
+<div class="search" role="search"><input type="search" id="q" placeholder="Search" aria-label="Search the documentation" autocomplete="off" spellcheck="false"><kbd>/</kbd><div class="results" id="results" role="listbox" hidden></div></div>
+<a class="gh" href="https://github.com/kem-labs/fvet" aria-label="fvet on GitHub" title="fvet on GitHub"><svg viewBox="0 0 16 16" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></a>
+<button class="theme" aria-label="Switch between light and dark" title="Light or dark"></button>
+</header>
+<div class="page">
+<nav class="side" aria-label="Documentation"><h2>Get started</h2><ul><li><a href="../../">Overview</a></li><li><a href="../../install/">Install</a></li><li><a href="../../quick-start/">Quick start</a></li></ul><h2>Guides</h2><ul><li><a href="../../configuration/">Configuration</a></li><li><a href="../../presets/">Presets</a></li><li><a href="../../baselines/">Baselines</a></li><li><a href="../../reporters/">Reporters</a></li><li><a href="../../ci/">CI</a></li><li><a href="../../custom-rules/">Custom rules</a></li></ul><h2>Reference</h2><ul><li><a href="../../rules/" aria-current="page">Rules</a></li><li><a href="../../metrics/">Metrics</a></li><li><a href="../../commands/">Commands</a></li></ul><h2>Help</h2><ul><li><a href="../../feedback/">Feedback</a></li></ul></nav>
+<main id="main">
+<article>
+<p class="crumbs"><a href="../../rules/">Rules</a> / <a href="../../rules/#riverpod">riverpod</a></p><h1 class="rule-id">avoid-ref-read-inside-build</h1><dl class="facts"><div><dt>Category</dt><dd><a href="../../rules/#riverpod">riverpod</a></dd></div><div><dt>Severity</dt><dd><span class="sev sev-warning">warning</span></dd></div><div><dt>Fix</dt><dd><span class="badge fix">fix</span></dd></div><div><dt>In <code>recommended</code></dt><dd>no</dd></div><div><dt>Tags</dt><dd><a class="tag" href="../../presets/#correctness">correctness</a></dd></div><div><dt>Effort</dt><dd>2 min</dd></div><div><dt>Since</dt><dd>fvet 1.0.0</dd></div></dl><p>Reports a <code>ref.read</code> call made while a consumer widget builds. <code>read</code> returns the provider&#39;s current value once and does not listen to it, so the widget keeps showing a stale value after the provider changes. In <code>build</code>, <code>ref.watch</code> rebuilds the widget when the value changes.</p>
+<p>The rule looks at the <code>build</code> methods of consumers: classes that extend <code>ConsumerWidget</code> or <code>ConsumerState</code>, directly or through other classes (<code>HookConsumerWidget</code>, <code>Consumer</code> and your own base classes included). These classes and <code>WidgetRef</code> are recognized by name, whatever library declares them, so riverpod 2 and 3, hooks_riverpod and look-alike classes are all checked; implementing the classes is not enough. A call counts when it is made directly in <code>build</code>, on any value typed <code>WidgetRef</code> (or a subtype, such as <code>ConsumerStatefulElement</code>), whatever its name. Calls in closures and local functions inside <code>build</code> (an <code>onPressed</code> callback, a <code>Consumer</code>&#39;s builder) run later or build another widget and are not reported. Neither are calls in other methods, in notifiers and providers (their <code>Ref</code> is not a <code>WidgetRef</code>), on a <code>ProviderContainer</code>, in classes that are not consumers (a <code>StatelessWidget</code> holding a <code>WidgetRef</code>), mixins, extensions and functions, nor tear-offs. The method name is reported.</p>
+<p>The fix renames <code>read</code> to <code>watch</code>. It is offered when the ref&#39;s type has a <code>watch</code> method that takes the call&#39;s arguments, which riverpod&#39;s <code>WidgetRef</code> always does.</p>
+<p>When the ref&#39;s <code>watch</code> does not take the call&#39;s arguments (a look-alike <code>WidgetRef</code> whose <code>read</code> has a named parameter <code>watch</code> lacks), the call is reported without a fix.</p>
+<h2 id="examples"><a class="anchor" href="#examples" aria-hidden="true">#</a>Examples</h2><figure class="example bad"><figcaption>Reported</figcaption><pre class="lang-dart"><code><span class="k">class</span> _PageState <span class="k">extends</span> ConsumerState&lt;Page&gt; {
+  <span class="a">@override</span>
+  <span class="k">void</span> initState() {
+    <span class="k">super</span>.initState();
+    ref.read(counterProvider);
+  }
+
+  <span class="a">@override</span>
+  Widget build(BuildContext context) {
+    <span class="c">// Reported: any widget ref, whatever its name.</span>
+<span class="hit">    <span class="k">final</span> first = <span class="k">this</span>.ref.<mark title="Avoid using &#39;ref.read&#39; inside the &#39;build&#39; method. Try rewriting the code to use &#39;ref.watch&#39; instead.">read</mark>(counterProvider);</span>
+<span class="hit">    <span class="k">final</span> second = widget.parentRef.<mark title="Avoid using &#39;ref.read&#39; inside the &#39;build&#39; method. Try rewriting the code to use &#39;ref.watch&#39; instead.">read</mark>(nameProvider);</span>
+    <span class="k">return</span> Text(<span class="s">&#39;$first $second&#39;</span>);
+  }
+}</code></pre><ul class="messages"><li>Avoid using &#39;ref.read&#39; inside the &#39;build&#39; method. Try rewriting the code to use &#39;ref.watch&#39; instead.</li></ul></figure><figure class="example fixed"><figcaption>After <code>fvet fix</code></figcaption><pre class="lang-dart"><code><span class="k">class</span> _PageState <span class="k">extends</span> ConsumerState&lt;Page&gt; {
+  <span class="a">@override</span>
+  <span class="k">void</span> initState() {
+    <span class="k">super</span>.initState();
+    ref.read(counterProvider);
+  }
+
+  <span class="a">@override</span>
+  Widget build(BuildContext context) {
+    <span class="c">// Reported: any widget ref, whatever its name.</span>
+    <span class="k">final</span> first = <span class="k">this</span>.ref.watch(counterProvider);
+    <span class="k">final</span> second = widget.parentRef.watch(nameProvider);
+    <span class="k">return</span> Text(<span class="s">&#39;$first $second&#39;</span>);
+  }
+}</code></pre></figure><figure class="example good"><figcaption>Not reported</figcaption><pre class="lang-dart"><code><span class="c">// Not reported: notifiers and providers read in their own build.</span>
+<span class="k">class</span> Doubled <span class="k">extends</span> Notifier&lt;int&gt; {
+  <span class="a">@override</span>
+  int build() =&gt; ref.read(valueProvider) * <span class="n">2</span>;
+}</code></pre></figure><h2 id="configuration"><a class="anchor" href="#configuration" aria-hidden="true">#</a>Configuration</h2><p>Enable it in the <code>fvet:</code> section of <code>analysis_options.yaml</code>:</p><pre class="lang-yaml"><code><span class="a">fvet</span>:
+  <span class="a">rules</span>:
+    - avoid-ref-read-inside-build</code></pre>
+<p>To ignore an issue: <code>// ignore: avoid-ref-read-inside-build</code> on the line or the line before, or <code>// ignore_for_file: avoid-ref-read-inside-build</code> in the file (<a href="../../configuration/#ignore-comments">ignore comments</a>). Run only this rule with <code>fvet analyze --only-rules=avoid-ref-read-inside-build .</code></p>
+</article>
+</main>
+</div>
+<footer><span>fvet 1.0.0 · free for personal and commercial use · closed source</span><span><a href="../../feedback/">Feedback</a> · <a href="https://github.com/kem-labs/fvet/issues">Issues</a> · <a href="https://github.com/kem-labs/fvet/releases">Releases</a></span></footer>
+<script src="../../search-index.js" defer></script>
+<script src="../../assets/site.js" defer></script>
+</body>
+</html>

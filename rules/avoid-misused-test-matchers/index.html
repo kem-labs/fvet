@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en" data-root="../../">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>avoid-misused-test-matchers · fvet</title>
+<meta name="description" content="Reports an expect or expectLater whose matcher can never match, or can never fail, given the static type of the value checked.">
+<link rel="canonical" href="https://kem-labs.github.io/fvet/rules/avoid-misused-test-matchers/">
+<link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/site.css">
+<script>try{var t=localStorage.getItem("fvet-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the content</a>
+<header class="top">
+<button class="menu" aria-label="Menu" aria-expanded="false"></button>
+<a class="brand" href="../../"><svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="var(--brand)"/><path d="M9 16.5l4.5 4.5L23 11.5" fill="none" stroke="var(--brand-fg)" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>fvet</span></a>
+<nav class="main" aria-label="Sections"><a href="../../rules/">Rules</a><a href="../../metrics/">Metrics</a><a href="../../commands/">Commands</a><a href="../../configuration/">Configuration</a><a href="../../ci/">CI</a></nav>
+<div class="search" role="search"><input type="search" id="q" placeholder="Search" aria-label="Search the documentation" autocomplete="off" spellcheck="false"><kbd>/</kbd><div class="results" id="results" role="listbox" hidden></div></div>
+<a class="gh" href="https://github.com/kem-labs/fvet" aria-label="fvet on GitHub" title="fvet on GitHub"><svg viewBox="0 0 16 16" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></a>
+<button class="theme" aria-label="Switch between light and dark" title="Light or dark"></button>
+</header>
+<div class="page">
+<nav class="side" aria-label="Documentation"><h2>Get started</h2><ul><li><a href="../../">Overview</a></li><li><a href="../../install/">Install</a></li><li><a href="../../quick-start/">Quick start</a></li></ul><h2>Guides</h2><ul><li><a href="../../configuration/">Configuration</a></li><li><a href="../../presets/">Presets</a></li><li><a href="../../baselines/">Baselines</a></li><li><a href="../../reporters/">Reporters</a></li><li><a href="../../ci/">CI</a></li><li><a href="../../custom-rules/">Custom rules</a></li></ul><h2>Reference</h2><ul><li><a href="../../rules/" aria-current="page">Rules</a></li><li><a href="../../metrics/">Metrics</a></li><li><a href="../../commands/">Commands</a></li></ul><h2>Help</h2><ul><li><a href="../../feedback/">Feedback</a></li></ul></nav>
+<main id="main">
+<article>
+<p class="crumbs"><a href="../../rules/">Rules</a> / <a href="../../rules/#common">common</a></p><h1 class="rule-id">avoid-misused-test-matchers</h1><dl class="facts"><div><dt>Category</dt><dd><a href="../../rules/#common">common</a></dd></div><div><dt>Severity</dt><dd><span class="sev sev-warning">warning</span></dd></div><div><dt>Fix</dt><dd>no</dd></div><div><dt>In <code>recommended</code></dt><dd><span class="badge rec">recommended</span></dd></div><div><dt>Tags</dt><dd><a class="tag" href="../../presets/#correctness">correctness</a> <a class="tag" href="../../presets/#testing">testing</a> <a class="tag" href="../../presets/#recommended">recommended</a></dd></div><div><dt>Effort</dt><dd>2 min</dd></div><div><dt>Since</dt><dd>fvet 1.0.0</dd></div><div><dt>Checks</dt><dd>test files only</dd></div></dl><p>Reports an <code>expect</code> or <code>expectLater</code> whose matcher can never match, or can never fail, given the static type of the value checked. Such an assertion usually checks the wrong value or uses the wrong matcher, and it either always fails or tests nothing.</p>
+<p>The second argument is checked against the type of the first:</p>
+<ul>
+<li><code>isNull</code>, <code>isNotNull</code> and a <code>null</code> value on a type that is not nullable.</li>
+<li><code>isEmpty</code>, <code>isNotEmpty</code> and <code>hasLength</code> on a type without that getter.</li>
+<li><code>isTrue</code> and <code>isFalse</code> on a type other than <code>bool</code>.</li>
+<li>Collection matchers (<code>isList</code>, <code>isMap</code>, <code>contains</code>, <code>everyElement</code>, <code>containsPair</code>, ...) on types that are not iterables, maps or strings as the matcher needs; number matchers (<code>closeTo</code>, <code>isZero</code>, <code>inInclusiveRange</code>, ...) on non-numbers; <code>greaterThan</code> and its kin on types without <code>&lt;</code> or <code>&gt;</code>; string matchers (<code>startsWith</code>, <code>equalsIgnoringCase</code>, ...) on non-strings; <code>completes</code> on non-futures; the <code>emits</code> matchers on types that are not streams or stream queues; <code>throwsA</code> and the <code>throws</code> constants on types that are neither functions nor futures; <code>returnsNormally</code> and <code>prints</code> on non-functions.</li>
+<li><code>equals(x)</code>, <code>isA&lt;T&gt;()</code> (with any <code>having</code> after it) and literal values whose type is unrelated to the value&#39;s type. Two class types are related when one is a subtype of the other, when both are numbers, when they are the same class with related type arguments, when one class extends or implements the other whatever its type arguments, or when both are iterables of related elements. So <code>[isA&lt;Error&gt;()]</code> is related to an <code>Iterable&lt;Error&gt;</code> (a list is an iterable) but not to a <code>List&lt;Error&gt;</code> (a <code>List&lt;TypeMatcher&lt;Error&gt;&gt;</code> compared with a <code>List&lt;Error&gt;</code>), and a set of strings is unrelated to a list of ints. Function, record and type parameter types are never unrelated. Only literals are compared as values (numbers, strings, booleans, symbols, collections, <code>null</code>), not variables or other expressions.</li>
+</ul>
+<p>The matcher inside <code>isNot</code>, and each matcher passed directly to <code>allOf</code> or <code>anyOf</code>, is checked the same way, one level deep. Matchers are recognised as the ones declared by <code>package:matcher</code>. Values of type <code>dynamic</code> or <code>Object</code> are not checked (except against a <code>null</code> value), extension types are checked as their representation types, and type parameters as they are, not by their bounds. Only files in test folders are checked (see <code>prefer-correct-test-file-name</code>).</p>
+<h2 id="examples"><a class="anchor" href="#examples" aria-hidden="true">#</a>Examples</h2><figure class="example bad"><figcaption>Reported</figcaption><pre class="lang-dart"><code><span class="k">void</span> supertypes(
+  Iterable&lt;int&gt; ints,
+  List&lt;int&gt; intList,
+  Set&lt;int&gt; intSet,
+  Iterable&lt;String&gt; strings,
+  Map&lt;String, int&gt; map,
+  Box&lt;int&gt; box,
+) {
+  expect(ints, [<span class="s">&#39;a&#39;</span>]);
+  expect(ints, &lt;String&gt;{});
+  expect(ints, isA&lt;List&lt;String&gt;&gt;());
+  expect(ints, equals(&lt;String&gt;[]));
+  expect(intList, equals(strings));
+  expect(intList, isA&lt;Iterable&lt;String&gt;&gt;());
+<span class="hit">  expect(intSet, <mark title="Target expression has an unrelated type. Try changing the expression or using a different value.">[</mark><mark title="Target expression has an unrelated type. Try changing the expression or using a different value."><span class="s">&#39;a&#39;</span></mark><mark title="Target expression has an unrelated type. Try changing the expression or using a different value.">]</mark>);</span>
+  expect(intSet, equals(strings));
+<span class="hit">  expect(intList, <mark title="Target expression has an unrelated type. Try changing the expression or using a different value.">&lt;String&gt;{}</mark>);</span>
+  expect(box, isA&lt;SubBox&lt;String&gt;&gt;());
+  expect(box, SubBox&lt;String&gt;());
+<span class="hit">  expect(map, <mark title="Target expression has an unrelated type. Try changing the expression or using a different matcher.">isA&lt;Map&lt;int, int&gt;&gt;()</mark>);</span>
+<span class="hit">  expect(map, <mark title="Target expression has an unrelated type. Try changing the expression or using a different value.">&lt;int, int&gt;{}</mark>);</span>
+}</code></pre><ul class="messages"><li>Target expression has an unrelated type. Try changing the expression or using a different value.</li><li>Target expression has an unrelated type. Try changing the expression or using a different matcher.</li></ul></figure><figure class="example good"><figcaption>Not reported</figcaption><pre class="lang-dart"><code><span class="k">class</span> MyMatcher <span class="k">extends</span> CustomMatcher {
+  MyMatcher() : <span class="k">super</span>(<span class="s">&#39;a&#39;</span>, <span class="s">&#39;b&#39;</span>, anything);
+}</code></pre></figure><h2 id="configuration"><a class="anchor" href="#configuration" aria-hidden="true">#</a>Configuration</h2><p>Enable it in the <code>fvet:</code> section of <code>analysis_options.yaml</code>:</p><pre class="lang-yaml"><code><span class="a">fvet</span>:
+  <span class="a">rules</span>:
+    - avoid-misused-test-matchers</code></pre>
+<p>To ignore an issue: <code>// ignore: avoid-misused-test-matchers</code> on the line or the line before, or <code>// ignore_for_file: avoid-misused-test-matchers</code> in the file (<a href="../../configuration/#ignore-comments">ignore comments</a>). Run only this rule with <code>fvet analyze --only-rules=avoid-misused-test-matchers .</code></p>
+</article>
+</main>
+</div>
+<footer><span>fvet 1.0.0 · free for personal and commercial use · closed source</span><span><a href="../../feedback/">Feedback</a> · <a href="https://github.com/kem-labs/fvet/issues">Issues</a> · <a href="https://github.com/kem-labs/fvet/releases">Releases</a></span></footer>
+<script src="../../search-index.js" defer></script>
+<script src="../../assets/site.js" defer></script>
+</body>
+</html>

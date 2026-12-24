@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en" data-root="../../">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>use-ref-and-state-synchronously · fvet</title>
+<meta name="description" content="Reports a notifier that uses its ref or its state after an await, with no check of ref.mounted in between.">
+<link rel="canonical" href="https://kem-labs.github.io/fvet/rules/use-ref-and-state-synchronously/">
+<link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/site.css">
+<script>try{var t=localStorage.getItem("fvet-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the content</a>
+<header class="top">
+<button class="menu" aria-label="Menu" aria-expanded="false"></button>
+<a class="brand" href="../../"><svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="var(--brand)"/><path d="M9 16.5l4.5 4.5L23 11.5" fill="none" stroke="var(--brand-fg)" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>fvet</span></a>
+<nav class="main" aria-label="Sections"><a href="../../rules/">Rules</a><a href="../../metrics/">Metrics</a><a href="../../commands/">Commands</a><a href="../../configuration/">Configuration</a><a href="../../ci/">CI</a></nav>
+<div class="search" role="search"><input type="search" id="q" placeholder="Search" aria-label="Search the documentation" autocomplete="off" spellcheck="false"><kbd>/</kbd><div class="results" id="results" role="listbox" hidden></div></div>
+<a class="gh" href="https://github.com/kem-labs/fvet" aria-label="fvet on GitHub" title="fvet on GitHub"><svg viewBox="0 0 16 16" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></a>
+<button class="theme" aria-label="Switch between light and dark" title="Light or dark"></button>
+</header>
+<div class="page">
+<nav class="side" aria-label="Documentation"><h2>Get started</h2><ul><li><a href="../../">Overview</a></li><li><a href="../../install/">Install</a></li><li><a href="../../quick-start/">Quick start</a></li></ul><h2>Guides</h2><ul><li><a href="../../configuration/">Configuration</a></li><li><a href="../../presets/">Presets</a></li><li><a href="../../baselines/">Baselines</a></li><li><a href="../../reporters/">Reporters</a></li><li><a href="../../ci/">CI</a></li><li><a href="../../custom-rules/">Custom rules</a></li></ul><h2>Reference</h2><ul><li><a href="../../rules/" aria-current="page">Rules</a></li><li><a href="../../metrics/">Metrics</a></li><li><a href="../../commands/">Commands</a></li></ul><h2>Help</h2><ul><li><a href="../../feedback/">Feedback</a></li></ul></nav>
+<main id="main">
+<article>
+<p class="crumbs"><a href="../../rules/">Rules</a> / <a href="../../rules/#riverpod">riverpod</a></p><h1 class="rule-id">use-ref-and-state-synchronously</h1><dl class="facts"><div><dt>Category</dt><dd><a href="../../rules/#riverpod">riverpod</a></dd></div><div><dt>Severity</dt><dd><span class="sev sev-warning">warning</span></dd></div><div><dt>Fix</dt><dd>no</dd></div><div><dt>In <code>recommended</code></dt><dd>no</dd></div><div><dt>Tags</dt><dd><a class="tag" href="../../presets/#correctness">correctness</a></dd></div><div><dt>Effort</dt><dd>6 min</dd></div><div><dt>Since</dt><dd>fvet 1.0.0</dd></div></dl><p>Reports a notifier that uses its <code>ref</code> or its <code>state</code> after an <code>await</code>, with no check of <code>ref.mounted</code> in between. While a notifier&#39;s method waits, its provider can be disposed; using <code>ref</code> or <code>state</code> after that throws. Checking <code>ref.mounted</code> after the wait avoids it. The rule also reports uses that only run when the ref is known not to be mounted.</p>
+<p>The rule looks at classes that extend <code>Notifier</code>, <code>AsyncNotifier</code> or <code>StreamNotifier</code>, directly or through other classes, and classes annotated <code>@riverpod</code> (no prefix, no arguments). Both are recognized by name, whatever library declares them. riverpod 2&#39;s <code>AutoDispose...</code> and <code>Family...</code> notifiers, <code>StateNotifier</code>, mixins and extensions are not checked. All methods count, <code>build</code>, static methods and getters included, but only when the closest function around the use is an <code>async</code> or <code>async*</code> block: synchronous functions and <code>=&gt;</code> bodies are never reported.</p>
+<p>What is reported:</p>
+<ul>
+<li>a member of a <code>Ref</code> (a method call, a getter, extension members included, or a tear-off such as <code>ref.read</code>), at the member&#39;s name. Any expression typed <code>Ref</code> counts (<code>ref</code>, <code>this.ref</code>, a parameter, a local), but not <code>ref.mounted</code> or <code>ref</code> alone;</li>
+<li>any identifier named <code>state</code>: the notifier&#39;s own, but also <code>other.state</code>, <code>super.state</code>, a parameter or a local variable of that name. The label of a named argument (<code>copyWith(state: 1)</code>) and a symbol do not count.</li>
+</ul>
+<p>Only <code>x.mounted</code>, with <code>x</code> a <code>Ref</code>, is a check (<code>ref.mounted</code>, <code>this.ref.mounted</code>). A <code>mounted</code> getter of the notifier, a local variable holding <code>ref.mounted</code>, <code>(ref.mounted)</code> in parentheses and <code>ref.mounted == false</code> are not.</p>
+<p>Where an <code>await</code> counts, looking outward from the use:</p>
+<ul>
+<li>In the block around the use, the statements before it are read from the closest. <code>if (C) exit</code>, where exit is <code>return</code>, <code>throw</code>, <code>break</code>, <code>continue</code> or a block ending with one, protects the use when <code>C</code> has <code>!ref.mounted</code> (alone or in a <code>&amp;&amp;</code> or <code>||</code>); <code>if (ref.mounted) ... else exit</code> protects it too, and so does <code>assert(ref.mounted)</code>. A statement with an <code>await</code> is a gap, but not an <code>await</code> inside an <code>if</code> statement, a <code>for</code> loop, a switch case, a catch clause, a closure or a <code>?:</code> expression. An <code>if</code> whose then branch exits is a gap when its condition has an <code>await</code>; one whose else branch exits is a gap when its condition or its then branch has one.</li>
+<li>An <code>if</code> around the use protects its then branch when the condition is <code>ref.mounted</code> or a <code>&amp;&amp;</code> with it, and its else branch when the condition has <code>!ref.mounted</code>. An <code>await</code> in the condition is a gap for both branches. <code>while (ref.mounted)</code> protects its body.</li>
+<li>For a catch clause or a finally block, the statements of the try body count as statements before it. For the else branch of an <code>else if</code>, so do those of its then branch.</li>
+<li><code>await for</code>, and an <code>await</code> in a loop&#39;s header or a switch&#39;s subject, are gaps for the body.</li>
+<li>In the statement that holds the use, an <code>await</code> that ends before it is a gap; one around the use (<code>await ref.read(p).save()</code>) is not.</li>
+<li>A <code>?:</code> expression acts as an <code>if</code> for its branches. A use that is a whole branch, or in the condition, is never reported; deeper in a branch, an <code>await</code> earlier in that branch is a gap.</li>
+<li>A method call on the right of a <code>&amp;&amp;</code> whose left side checks <code>ref.mounted</code>, or of a <code>||</code> whose left side checks <code>!ref.mounted</code>, through binary operators only, is protected (<code>ref.mounted &amp;&amp; ref.read(p) &gt; 0</code>, but not <code>ref.mounted &amp;&amp; (ref.read(p) &gt; 0)</code>, nor a getter or <code>state</code>).</li>
+<li>The method or closure around the use ends the search: a closure is only checked against its own awaits, so a callback passed to <code>then</code> is not reported.</li>
+</ul>
+<p>What only runs when the ref is not mounted is reported even without an <code>await</code> before it: the then branch of <code>if (!ref.mounted)</code> (or of a <code>&amp;&amp;</code> with it), the else branch of <code>if (ref.mounted)</code> (or of a <code>&amp;&amp;</code> or <code>||</code> with it), the body of <code>while (!ref.mounted)</code>, the branches of a <code>?:</code> that work the same way, and the code after <code>if (ref.mounted) return;</code>, after <code>if (!ref.mounted) ... else return;</code> and after <code>assert(!ref.mounted)</code>.</p>
+<p><code>this.state</code> is reported once.</p>
+<h2 id="examples"><a class="anchor" href="#examples" aria-hidden="true">#</a>Examples</h2><figure class="example bad"><figcaption>Reported</figcaption><pre class="lang-dart"><code><span class="k">class</span> AsyncCounter <span class="k">extends</span> AsyncNotifier&lt;int&gt; {
+  <span class="c">// Reported: in build too.</span>
+  <span class="a">@override</span>
+  Future&lt;int&gt; build() <span class="k">async</span> {
+    <span class="k">await</span> load();
+<span class="hit">    ref.<mark title="Avoid accessing &#39;ref&#39; or &#39;state&#39; past an await point without checking if the ref is mounted.">read</mark>(counterProvider);</span>
+<span class="hit">    <mark title="Avoid accessing &#39;ref&#39; or &#39;state&#39; past an await point without checking if the ref is mounted.">state</mark> = <span class="k">const</span> AsyncData(<span class="n">1</span>);</span>
+    <span class="k">return</span> <span class="n">0</span>;
+  }
+}</code></pre><ul class="messages"><li>Avoid accessing &#39;ref&#39; or &#39;state&#39; past an await point without checking if the ref is mounted.</li></ul></figure><figure class="example good"><figcaption>Not reported</figcaption><pre class="lang-dart"><code><span class="c">// Not reported: not a notifier.</span>
+<span class="k">class</span> Plain {
+  Plain(<span class="k">this</span>.ref);
+
+  <span class="k">final</span> Ref ref;
+  int state = <span class="n">0</span>;
+
+  Future&lt;<span class="k">void</span>&gt; update() <span class="k">async</span> {
+    <span class="k">await</span> load();
+    state = <span class="n">1</span>;
+    ref.read(counterProvider);
+  }
+}</code></pre></figure><h2 id="configuration"><a class="anchor" href="#configuration" aria-hidden="true">#</a>Configuration</h2><p>Enable it in the <code>fvet:</code> section of <code>analysis_options.yaml</code>:</p><pre class="lang-yaml"><code><span class="a">fvet</span>:
+  <span class="a">rules</span>:
+    - use-ref-and-state-synchronously</code></pre>
+<p>To ignore an issue: <code>// ignore: use-ref-and-state-synchronously</code> on the line or the line before, or <code>// ignore_for_file: use-ref-and-state-synchronously</code> in the file (<a href="../../configuration/#ignore-comments">ignore comments</a>). Run only this rule with <code>fvet analyze --only-rules=use-ref-and-state-synchronously .</code></p>
+</article>
+</main>
+</div>
+<footer><span>fvet 1.0.0 · free for personal and commercial use · closed source</span><span><a href="../../feedback/">Feedback</a> · <a href="https://github.com/kem-labs/fvet/issues">Issues</a> · <a href="https://github.com/kem-labs/fvet/releases">Releases</a></span></footer>
+<script src="../../search-index.js" defer></script>
+<script src="../../assets/site.js" defer></script>
+</body>
+</html>

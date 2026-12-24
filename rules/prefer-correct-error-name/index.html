@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en" data-root="../../">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>prefer-correct-error-name · fvet</title>
+<meta name="description" content="Reports an error variable with a name other than the configured ones (error or exception by default).">
+<link rel="canonical" href="https://kem-labs.github.io/fvet/rules/prefer-correct-error-name/">
+<link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/site.css">
+<script>try{var t=localStorage.getItem("fvet-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the content</a>
+<header class="top">
+<button class="menu" aria-label="Menu" aria-expanded="false"></button>
+<a class="brand" href="../../"><svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="var(--brand)"/><path d="M9 16.5l4.5 4.5L23 11.5" fill="none" stroke="var(--brand-fg)" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>fvet</span></a>
+<nav class="main" aria-label="Sections"><a href="../../rules/">Rules</a><a href="../../metrics/">Metrics</a><a href="../../commands/">Commands</a><a href="../../configuration/">Configuration</a><a href="../../ci/">CI</a></nav>
+<div class="search" role="search"><input type="search" id="q" placeholder="Search" aria-label="Search the documentation" autocomplete="off" spellcheck="false"><kbd>/</kbd><div class="results" id="results" role="listbox" hidden></div></div>
+<a class="gh" href="https://github.com/kem-labs/fvet" aria-label="fvet on GitHub" title="fvet on GitHub"><svg viewBox="0 0 16 16" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></a>
+<button class="theme" aria-label="Switch between light and dark" title="Light or dark"></button>
+</header>
+<div class="page">
+<nav class="side" aria-label="Documentation"><h2>Get started</h2><ul><li><a href="../../">Overview</a></li><li><a href="../../install/">Install</a></li><li><a href="../../quick-start/">Quick start</a></li></ul><h2>Guides</h2><ul><li><a href="../../configuration/">Configuration</a></li><li><a href="../../presets/">Presets</a></li><li><a href="../../baselines/">Baselines</a></li><li><a href="../../reporters/">Reporters</a></li><li><a href="../../ci/">CI</a></li><li><a href="../../custom-rules/">Custom rules</a></li></ul><h2>Reference</h2><ul><li><a href="../../rules/" aria-current="page">Rules</a></li><li><a href="../../metrics/">Metrics</a></li><li><a href="../../commands/">Commands</a></li></ul><h2>Help</h2><ul><li><a href="../../feedback/">Feedback</a></li></ul></nav>
+<main id="main">
+<article>
+<p class="crumbs"><a href="../../rules/">Rules</a> / <a href="../../rules/#common">common</a></p><h1 class="rule-id">prefer-correct-error-name</h1><dl class="facts"><div><dt>Category</dt><dd><a href="../../rules/#common">common</a></dd></div><div><dt>Severity</dt><dd><span class="sev sev-style">style</span></dd></div><div><dt>Fix</dt><dd>no</dd></div><div><dt>In <code>recommended</code></dt><dd>no</dd></div><div><dt>Tags</dt><dd><a class="tag" href="../../presets/#consistency">consistency</a> <a class="tag" href="../../presets/#readability">readability</a> <a class="tag" href="../../presets/#naming">naming</a> <a class="tag" href="../../presets/#error-handling">error-handling</a></dd></div><div><dt>Effort</dt><dd>2 min</dd></div><div><dt>Since</dt><dd>fvet 1.0.0</dd></div></dl><p>Reports an error variable with a name other than the configured ones (<code>error</code> or <code>exception</code> by default). Using one name for errors everywhere makes handlers easy to scan and search, where <code>e</code>, <code>err</code> and <code>ex</code> vary from file to file.</p>
+<p>Checked are the error of a <code>catch</code> clause (not its stack trace), and the first parameter of a closure that handles the errors of a <code>Future</code> or a <code>Stream</code>: the one passed first to <code>catchError</code> or <code>handleError</code> (a <code>test:</code> argument written before the handler is checked in its place), or as <code>onError</code> to <code>then</code> or <code>listen</code>. The receiver must have the static type <code>Future</code> or <code>Stream</code> itself; a class that implements them is not checked, nor are functions passed by name. Names made only of underscores are left alone. The issue is on the name in a <code>catch</code> clause, and on the whole parameter, type included, in a closure.</p>
+<p><code>fvet fix</code> has no fix for this rule.</p>
+<h2 id="options"><a class="anchor" href="#options" aria-hidden="true">#</a>Options</h2><div class="table"><table class="options"><thead><tr><th>Option</th><th>Type</th><th>Default</th><th>Meaning</th></tr></thead><tbody><tr><td><code>allowed-names</code></td><td>list of strings</td><td><code>[&#34;error&#34;, &#34;exception&#34;]</code></td><td>The names an error variable may have.</td></tr><tr><td><code>ignored-names</code></td><td>list of strings</td><td><code>[]</code></td><td>Names that are not reported even though they are not allowed.</td></tr></tbody></table></div><p class="note">Every rule also takes the <a href="../../configuration/#rule-options">common options</a> <code>severity</code>, <code>exclude</code> and <code>include</code>.</p><h2 id="examples"><a class="anchor" href="#examples" aria-hidden="true">#</a>Examples</h2><figure class="example bad"><figcaption>Reported</figcaption><pre class="lang-dart"><code><span class="k">void</span> streams(Stream&lt;int&gt; s, StreamSubscription&lt;int&gt; sub) {
+<span class="hit">  s.listen((v) {}, onError: (<mark title="Parameter name does not match any of the configured ones: error, exception. Try renaming it.">e</mark>) {});</span>
+<span class="hit">  s.listen(<span class="k">null</span>, onError: (<mark title="Parameter name does not match any of the configured ones: error, exception. Try renaming it.">Object e</mark>, StackTrace st) {}, cancelOnError: <span class="k">true</span>);</span>
+<span class="hit">  s.handleError((<mark title="Parameter name does not match any of the configured ones: error, exception. Try renaming it.">e</mark>) {});</span>
+<span class="hit">  s.handleError(test: (<mark title="Parameter name does not match any of the configured ones: error, exception. Try renaming it.">err</mark>) =&gt; <span class="k">true</span>, (error) {});</span>
+<span class="hit">  s.handleError((<mark title="Parameter name does not match any of the configured ones: error, exception. Try renaming it.">e</mark>) {}, test: (e) =&gt; <span class="k">true</span>);</span>
+  <span class="k">final</span> controller = StreamController&lt;int&gt;();
+<span class="hit">  controller.stream.listen((v) {}, onError: (<mark title="Parameter name does not match any of the configured ones: error, exception. Try renaming it.">e</mark>) {});</span>
+  sub.onError((e) {});
+  s.transform(StreamTransformer&lt;int, int&gt;.fromHandlers(handleError: (e, st, sink) {}));
+}</code></pre><ul class="messages"><li>Parameter name does not match any of the configured ones: error, exception. Try renaming it.</li></ul></figure><figure class="example good"><figcaption>Not reported</figcaption><pre class="lang-dart"><code><span class="k">class</span> MyFuture <span class="k">implements</span> Future&lt;int&gt; {
+  <span class="a">@override</span>
+  <span class="k">dynamic</span> noSuchMethod(Invocation i) =&gt; <span class="k">null</span>;
+
+  <span class="k">void</span> handleError(<span class="k">void</span> <span class="k">Function</span>(Object e) f) {}
+}</code></pre></figure><h2 id="configuration"><a class="anchor" href="#configuration" aria-hidden="true">#</a>Configuration</h2><p>Enable it in the <code>fvet:</code> section of <code>analysis_options.yaml</code>, shown with its options' defaults:</p><pre class="lang-yaml"><code><span class="a">fvet</span>:
+  <span class="a">rules</span>:
+    - <span class="a">prefer-correct-error-name</span>:
+        <span class="a">allowed-names</span>: [&#34;error&#34;, &#34;exception&#34;]
+        <span class="a">ignored-names</span>: []</code></pre>
+<p>To ignore an issue: <code>// ignore: prefer-correct-error-name</code> on the line or the line before, or <code>// ignore_for_file: prefer-correct-error-name</code> in the file (<a href="../../configuration/#ignore-comments">ignore comments</a>). Run only this rule with <code>fvet analyze --only-rules=prefer-correct-error-name .</code></p>
+</article>
+</main>
+</div>
+<footer><span>fvet 1.0.0 · free for personal and commercial use · closed source</span><span><a href="../../feedback/">Feedback</a> · <a href="https://github.com/kem-labs/fvet/issues">Issues</a> · <a href="https://github.com/kem-labs/fvet/releases">Releases</a></span></footer>
+<script src="../../search-index.js" defer></script>
+<script src="../../assets/site.js" defer></script>
+</body>
+</html>

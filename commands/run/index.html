@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="en" data-root="../../">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>fvet run · fvet</title>
+<meta name="description" content="Run multiple passed fvet commands at once.">
+<link rel="canonical" href="https://kem-labs.github.io/fvet/commands/run/">
+<link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/site.css">
+<script>try{var t=localStorage.getItem("fvet-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the content</a>
+<header class="top">
+<button class="menu" aria-label="Menu" aria-expanded="false"></button>
+<a class="brand" href="../../"><svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="var(--brand)"/><path d="M9 16.5l4.5 4.5L23 11.5" fill="none" stroke="var(--brand-fg)" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>fvet</span></a>
+<nav class="main" aria-label="Sections"><a href="../../rules/">Rules</a><a href="../../metrics/">Metrics</a><a href="../../commands/">Commands</a><a href="../../configuration/">Configuration</a><a href="../../ci/">CI</a></nav>
+<div class="search" role="search"><input type="search" id="q" placeholder="Search" aria-label="Search the documentation" autocomplete="off" spellcheck="false"><kbd>/</kbd><div class="results" id="results" role="listbox" hidden></div></div>
+<a class="gh" href="https://github.com/kem-labs/fvet" aria-label="fvet on GitHub" title="fvet on GitHub"><svg viewBox="0 0 16 16" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></a>
+<button class="theme" aria-label="Switch between light and dark" title="Light or dark"></button>
+</header>
+<div class="page">
+<nav class="side" aria-label="Documentation"><h2>Get started</h2><ul><li><a href="../../">Overview</a></li><li><a href="../../install/">Install</a></li><li><a href="../../quick-start/">Quick start</a></li></ul><h2>Guides</h2><ul><li><a href="../../configuration/">Configuration</a></li><li><a href="../../presets/">Presets</a></li><li><a href="../../baselines/">Baselines</a></li><li><a href="../../reporters/">Reporters</a></li><li><a href="../../ci/">CI</a></li><li><a href="../../custom-rules/">Custom rules</a></li></ul><h2>Reference</h2><ul><li><a href="../../rules/">Rules</a></li><li><a href="../../metrics/">Metrics</a></li><li><a href="../../commands/" aria-current="page">Commands</a></li></ul><h2>Help</h2><ul><li><a href="../../feedback/">Feedback</a></li></ul></nav>
+<main id="main">
+<article>
+<p class="crumbs"><a href="../../commands/">Commands</a></p><h1><code>fvet run</code></h1><p class="lead">Run multiple passed fvet commands at once.</p><h2 id="usage"><a class="anchor" href="#usage" aria-hidden="true">#</a>Usage</h2><pre class="help"><code>Usage: fvet run [arguments] &lt;directories&gt;
+-h, --help                                     Print this usage information.
+
+    --all                                      Run all fvet commands.
+    --analyze                                  Run fvet analyze (alias &#39;--a&#39;).
+    --metrics                                  Run fvet calculate-metrics (alias &#39;--cm&#39;).
+    --code-duplication                         Run fvet check-code-duplication (alias &#39;--cd&#39;).
+    --unused-code                              Run fvet check-unused-code (alias &#39;--uc&#39;).
+    --unused-files                             Run fvet check-unused-files (alias &#39;--uf&#39;).
+    --unused-l10n                              Run fvet check-unused-l10n (alias &#39;--ul&#39;).
+    --unnecessarily-public-code                Run fvet check-unnecessarily-public-code (alias &#39;--upc&#39;).
+    --unnecessarily-mutable-fields             Run fvet check-unnecessarily-mutable-fields (alias &#39;--umf&#39;).
+    --dependencies                             Run fvet check-dependencies (alias &#39;--d&#39;).
+    --parameters                               Run fvet check-parameters (alias &#39;--p&#39;).
+    --exports-completeness                     Run fvet check-exports-completeness (alias &#39;--ec&#39;).
+
+    --exclude-public-api                       Exclude publicly exported code from the analysis output.
+
+    --no-exclude-overridden                    Include overridden members into the unused code and parameters analysis.
+
+Analyze options:
+    --include-rules=&#34;rule-id1,rule-id2,...&#34;    Include additional lint rules that are not listed in the config.
+    --exclude-rules=&#34;rule-id1,rule-id2,...&#34;    Exclude lint rules from analysis.
+    --only-rules=&#34;rule-id1,rule-id2,...&#34;       Analyze only with the passed lint rules.
+
+Code duplication options:
+    --per-package                              Compare code for duplications only within one package.
+    --exclude-overrides                        Exclude methods marked with @override.
+    --lines-threshold                          Minimum number of lines for a duplication entry.
+                                               (defaults to &#34;3&#34;)
+    --entries-threshold                        Minimum number of duplication entries to report.
+                                               (defaults to &#34;1&#34;)
+
+Unused localization options:
+-p, --class-pattern=&#34;^AppLocalizations$&#34;       Regular expression for class names to detect classes that provide localization.
+                                               (defaults to &#34;^AppLocalizations$&#34;)
+
+Dependencies options:
+    --ignored-packages                         Package names that should be ignored.
+                                               (for example, --ignored-packages=&#34;my-package,other,...&#34;)
+
+Parameters options:
+    --no-show-unnecessary-nullable             Exclude unnecessary nullable parameters.
+    --no-show-never-passed                     Exclude never passed optional parameters.
+    --no-show-always-passed                    Exclude always passed optional parameters that can be made non-optional.
+    --show-same-value                          Include parameters that always get the same constant argument.
+    --show-unused-default-value                Include parameters with default values that always get an argument.
+    --show-unused-vft                          Include @visibleForTesting parameters that are never used in tests.
+    --show-broad-types                         Include parameters whose types can be made more specific.
+
+-r, --reporter=&#34;console&#34;                       Analysis output format.
+                                               [console (default), json, codeclimate, gitlab, checkstyle, sonar, github, sarif, junit]
+-a, --absolute-path                            Show absolute paths in console reporter output.
+-c, --concise                                  A single-line per-violation format for console reporter output.
+    --output-to=&#34;path/to/file&#34;                 Path to the file with the analysis output.
+    --report-all                               Report all metrics (default is to report only violations).
+
+    --print-config                             Print resolved config.
+
+    --root-folder=&#34;./&#34;                         Root folder.
+                                               (defaults to the current folder)
+-s, --sdk-path                                 The path to the Dart SDK directory.
+-e, --exclude=&#34;{**/*.g.dart}&#34;                  Files to exclude (in Glob syntax).
+                                               (defaults to &#34;{**/*.g.dart,**/*.freezed.dart,**/*.mapper.dart}&#34;)
+    --root-exclude                             Files to exclude, relative to the root folder (in Glob syntax).
+
+    --[no-]fatal-found                         Treat any found issue as fatal.
+                                               (defaults to on)
+    --fatal-level=&#34;unset&#34;                      Treat equal or higher lint issues severity as fatal (unset by default).
+                                               [error, warning, style]
+
+    --no-cache                                 Do not read or write fvet&#39;s cache (also FVET_NO_CACHE=1).
+    --cache-dir=&#34;folder&#34;                       fvet&#39;s cache folder (also FVET_CACHE_DIR).
+                                               (defaults to the user cache folder)
+    --timings                                  Print phase timings and peak memory to stderr.
+    --workers=&#34;n&#34;                              Worker goroutines (default: one per CPU).</code></pre><p>Runs several commands at once and writes one report of them all. Each command is selected by its flag or the flag&#39;s alias, or all of them by <code>--all</code>:</p>
+<div class="table"><table>
+<thead><tr><th>flag</th><th>alias</th><th>command</th><th>console section</th><th>JSON part</th></tr></thead>
+<tbody>
+<tr><td><code>--analyze</code></td><td><code>--a</code></td><td><code>analyze</code></td><td>Analyze</td><td><code>analyzeResults</code></td></tr>
+<tr><td><code>--metrics</code></td><td><code>--cm</code></td><td><code>calculate-metrics</code></td><td>Metrics</td><td><code>metricResults</code></td></tr>
+<tr><td><code>--code-duplication</code></td><td><code>--cd</code></td><td><code>check-code-duplication</code></td><td>Code duplications</td><td><code>duplicationResults</code></td></tr>
+<tr><td><code>--unused-code</code></td><td><code>--uc</code></td><td><code>check-unused-code</code></td><td>Unused code</td><td><code>unusedCodeResults</code></td></tr>
+<tr><td><code>--unused-files</code></td><td><code>--uf</code></td><td><code>check-unused-files</code></td><td>Unused files</td><td><code>unusedFilesResults</code></td></tr>
+<tr><td><code>--unused-l10n</code></td><td><code>--ul</code></td><td><code>check-unused-l10n</code></td><td>Unused localization</td><td><code>unusedL10nResults</code></td></tr>
+<tr><td><code>--dependencies</code></td><td><code>--d</code></td><td><code>check-dependencies</code></td><td>Dependencies</td><td><code>dependenciesResults</code></td></tr>
+<tr><td><code>--parameters</code></td><td><code>--p</code></td><td><code>check-parameters</code></td><td>Parameters</td><td><code>parametersResults</code></td></tr>
+<tr><td><code>--exports-completeness</code></td><td><code>--ec</code></td><td><code>check-exports-completeness</code></td><td>Exports</td><td><code>exportResults</code></td></tr>
+<tr><td><code>--unnecessarily-public-code</code></td><td><code>--upc</code></td><td><code>check-unnecessarily-public-code</code></td><td>Unnecessarily public code</td><td><code>unnecessarilyPublicCodeResults</code></td></tr>
+<tr><td><code>--unnecessarily-mutable-fields</code></td><td><code>--umf</code></td><td><code>check-unnecessarily-mutable-fields</code></td><td>Unnecessarily mutable fields</td><td><code>unnecessarilyMutableFieldsResults</code></td></tr>
+</tbody></table></div>
+<p>Each command reports what it reports alone, with the options it has alone (<code>--exclude-public-api</code>, <code>--no-exclude-overridden</code>, the rules options of analyze, the code duplication, l10n, dependencies and parameters options; <code>--report-all</code> for the metrics), with two exceptions: the default <code>--exclude</code> (<code>{**/*.g.dart,**/*.freezed.dart,**/*.mapper.dart}</code>) is not applied, so generated files are reported (an <code>--exclude</code> given applies to every command: <a href="../../configuration/#excluding-files">Excluding files</a>), and <code>--class-pattern</code> has a default, <code>^AppLocalizations$</code>.</p>
+<h2 id="one-analysis"><a class="anchor" href="#one-analysis" aria-hidden="true">#</a>One analysis</h2>
+<p>The commands that need an analysis share one driver run: analyze&#39;s rules, calculate-metrics&#39; metrics, check-code-duplication&#39;s facts and the project index the seven index commands read (one index for the seven). <code>check-dependencies</code> needs no analysis. Each command&#39;s report is then built by the command&#39;s own code from its share, the index commands&#39; at once, and <code>run</code> writes them together. A cold <code>run --all</code> costs about one analysis (see Speed).</p>
+<p>The index part reads the files the analyzer excludes (the index commands do) and the others do not: their keys are the keys of a run without those files. Unchanged and edit runs give what a cold run gives.</p>
+<h2 id="report"><a class="anchor" href="#report" aria-hidden="true">#</a>Report</h2>
+<p><strong>JSON:</strong> <code>{&#34;formatVersion&#34;:13,&#34;timestamp&#34;:...,&lt;parts&gt;,&#34;summary&#34;:[...]}</code>, without a newline at the end (written to <code>--output-to</code>&#39;s file when given, the console report then going to stdout). The parts are in the order of the table above, one for each command run, an empty list when it found nothing. The summary is last and has only the &#34;Total ...&#34; entries of each command&#39;s own summary, in the same order. On stderr each command&#39;s totals lines, as alone, in that order.</p>
+<p><strong>Machine reporters</strong> (<code>codeclimate</code>, <code>gitlab</code>, <code>checkstyle</code>, <code>sonar</code>; <a href="../../reporters/">reporters</a>): the commands&#39; issues in the order of the JSON parts, each as the command alone writes it; Checkstyle has one <code>&lt;file&gt;</code> per path, in the order the paths first appear, with the issues of every command in it. stderr has each command&#39;s totals lines.</p>
+<p><strong>Console:</strong> for each command that found something, in the order Analyze, Metrics, Unused code, Code duplications, Unused files, Unused localization, Dependencies, Parameters, Exports, Unnecessarily public code, Unnecessarily mutable fields: a blank line, <code>&lt;section&gt; results:</code> and the command&#39;s console report without its first line, hints and notes (analyze&#39;s &#34;Scanned files&#34;, the hint about <code>--exclude-public-api</code>, the notes of check-dependencies and check-unused-l10n, the hint about <code>-c</code>); the metrics section keeps its scanned files and classes, its table and its two hints, but not the line about the contexts it skipped. A command that found nothing has no section: with no issue at all stdout is empty. The configuration problems of the rules (with <code>--analyze</code>) and of the metrics (with <code>--metrics</code>) come once at the end under <code>Config errors:</code>, also when nothing else was found (not with only index commands). <code>-a</code> makes the sections&#39; paths absolute, but not the metrics section&#39;s. <code>run</code> has no <code>--congratulate</code>, and ignores <code>--print-config</code>.</p>
+<p><strong>Concise (<code>-c</code>):</strong> one list of every command&#39;s lines (the metrics&#39; and the configuration problems&#39; included), sorted by path, line and column (a line without a position first; among equal positions in section order), each line once, then <code>✖ total issues - N</code> (0 with no issue).</p>
+<p><strong>Exit code:</strong> 0 with <code>--no-fatal-found</code>. Otherwise 2 when a command other than analyze and calculate-metrics found something, when a metric value is at the high or very high level (whatever <code>--report-all</code>), or when analyze found an issue at <code>--fatal-level</code> or above (any issue when it is not set; a <code>perf</code> issue only then). Configuration problems do not count.</p>
+<h2 id="sarif-junit-and-github-reporters"><a class="anchor" href="#sarif-junit-and-github-reporters" aria-hidden="true">#</a>SARIF, JUnit and GitHub reporters</h2>
+<p><code>-r/--reporter</code> also takes <code>github</code>, <code>sarif</code> and <code>junit</code> (<a href="../../reporters/#sarif-junit-and-github-annotations">reporters</a>). <code>github</code> here is the concatenation of each command&#39;s own <code>github</code> report, as the command writes it alone (analyze&#39;s part in analyze&#39;s format, a style issue a <code>::warning</code>), in the order of the JSON parts. <code>sarif</code> has one run per command, each with the category <code>fvet/&lt;command&gt;/</code>; a run of more than 25,000 results, GitHub&#39;s limit, keeps the most severe, and fvet warns on stderr (the totals lines and the exit code count every issue).</p>
+<h2 id="options-and-usage-errors"><a class="anchor" href="#options-and-usage-errors" aria-hidden="true">#</a>Options and usage errors</h2>
+<p><code>run</code> takes the flags above and the options of the commands it runs. Usage errors (exit 64, the message twice on stderr, the usage on stdout):</p>
+<ul>
+<li>no command: <code>Specify at least one command to run (e.g. --analyze).</code></li>
+<li>an option of a command that is not run, unless <code>--all</code>: <code>&#34;--per-package&#34;, &#34;--lines-threshold&#34; have no effect unless the &#34;--code-duplication&#34; flag is passed</code> (only the first group found, in the order analyze, code duplication, unused localization, dependencies, parameters). <code>--exclude-public-api</code>, <code>--no-exclude-overridden</code>, <code>--report-all</code> and <code>--fatal-level</code> never are.</li>
+<li>a <code>--class-pattern</code> that is not a regular expression, as for <code>check-unused-l10n</code> alone.</li>
+<li>an unknown option, as for any command.</li>
+</ul>
+<p>The help says <code>Run fvet analyze</code>, <code>Run all fvet commands.</code>, <code>Run multiple passed fvet commands at once.</code>, and the HTML reports&#39; default folders are fvet&#39;s (<code>fvet_analyze_report</code>, <code>fvet_metrics_report</code>, ...).</p>
+<h2 id="the-same-results-as-each-command-alone"><a class="anchor" href="#the-same-results-as-each-command-alone" aria-hidden="true">#</a>The same results as each command alone</h2>
+<p><code>run</code> reports exactly what each command reports alone: the same issues, at the same locations, with the same types, whichever commands run with it.</p>
+
+</article>
+</main>
+</div>
+<footer><span>fvet 1.0.0 · free for personal and commercial use · closed source</span><span><a href="../../feedback/">Feedback</a> · <a href="https://github.com/kem-labs/fvet/issues">Issues</a> · <a href="https://github.com/kem-labs/fvet/releases">Releases</a></span></footer>
+<script src="../../search-index.js" defer></script>
+<script src="../../assets/site.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en" data-root="../../">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>avoid-unrelated-type-assertions · fvet</title>
+<meta name="description" content="Reports a type test that cannot succeed because the value&#39;s type and the tested type have nothing in common, such as name is int with a String name, or animal is Robot when neither class extends or implements the other.">
+<link rel="canonical" href="https://kem-labs.github.io/fvet/rules/avoid-unrelated-type-assertions/">
+<link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/site.css">
+<script>try{var t=localStorage.getItem("fvet-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the content</a>
+<header class="top">
+<button class="menu" aria-label="Menu" aria-expanded="false"></button>
+<a class="brand" href="../../"><svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="var(--brand)"/><path d="M9 16.5l4.5 4.5L23 11.5" fill="none" stroke="var(--brand-fg)" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>fvet</span></a>
+<nav class="main" aria-label="Sections"><a href="../../rules/">Rules</a><a href="../../metrics/">Metrics</a><a href="../../commands/">Commands</a><a href="../../configuration/">Configuration</a><a href="../../ci/">CI</a></nav>
+<div class="search" role="search"><input type="search" id="q" placeholder="Search" aria-label="Search the documentation" autocomplete="off" spellcheck="false"><kbd>/</kbd><div class="results" id="results" role="listbox" hidden></div></div>
+<a class="gh" href="https://github.com/kem-labs/fvet" aria-label="fvet on GitHub" title="fvet on GitHub"><svg viewBox="0 0 16 16" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></a>
+<button class="theme" aria-label="Switch between light and dark" title="Light or dark"></button>
+</header>
+<div class="page">
+<nav class="side" aria-label="Documentation"><h2>Get started</h2><ul><li><a href="../../">Overview</a></li><li><a href="../../install/">Install</a></li><li><a href="../../quick-start/">Quick start</a></li></ul><h2>Guides</h2><ul><li><a href="../../configuration/">Configuration</a></li><li><a href="../../presets/">Presets</a></li><li><a href="../../baselines/">Baselines</a></li><li><a href="../../reporters/">Reporters</a></li><li><a href="../../ci/">CI</a></li><li><a href="../../custom-rules/">Custom rules</a></li></ul><h2>Reference</h2><ul><li><a href="../../rules/" aria-current="page">Rules</a></li><li><a href="../../metrics/">Metrics</a></li><li><a href="../../commands/">Commands</a></li></ul><h2>Help</h2><ul><li><a href="../../feedback/">Feedback</a></li></ul></nav>
+<main id="main">
+<article>
+<p class="crumbs"><a href="../../rules/">Rules</a> / <a href="../../rules/#common">common</a></p><h1 class="rule-id">avoid-unrelated-type-assertions</h1><dl class="facts"><div><dt>Category</dt><dd><a href="../../rules/#common">common</a></dd></div><div><dt>Severity</dt><dd><span class="sev sev-warning">warning</span></dd></div><div><dt>Fix</dt><dd>no</dd></div><div><dt>In <code>recommended</code></dt><dd><span class="badge rec">recommended</span></dd></div><div><dt>Tags</dt><dd><a class="tag" href="../../presets/#correctness">correctness</a> <a class="tag" href="../../presets/#cwe">cwe</a> <a class="tag" href="../../presets/#types">types</a> <a class="tag" href="../../presets/#recommended">recommended</a></dd></div><div><dt>Effort</dt><dd>6 min</dd></div><div><dt>Since</dt><dd>fvet 1.0.0</dd></div></dl><p>Reports a type test that cannot succeed because the value&#39;s type and the tested type have nothing in common, such as <code>name is int</code> with a <code>String name</code>, or <code>animal is Robot</code> when neither class extends or implements the other. Such a test is always false, which usually means the wrong variable or the wrong type is being tested.</p>
+<p>Checked: <code>is</code> expressions (not <code>is!</code>), <code>whereType&lt;T&gt;()</code> on an iterable (not in a cascade), and patterns that test a type: <code>case Robot r</code>, <code>case final Robot r</code>, <code>case Robot()</code>, a constant (<code>case null</code> on a non-nullable value, <code>case &#39;a&#39;</code> on an <code>int</code>), and a list pattern on a value that is not a list. A wildcard with a type (<code>case Robot _</code>) is not checked.</p>
+<p>The types are compared by their classes, not by Dart&#39;s subtyping rules:</p>
+<ul>
+<li>two class types are related when one class is the other or has it among its supertypes, so a test for an interface or mixin that the value&#39;s class does not implement is reported, even though a subclass could implement it; when both are the same class, each pair of type arguments must be related (<code>List&lt;int&gt;</code> and <code>List&lt;String&gt;</code> are not, <code>List&lt;int&gt;</code> and <code>Iterable&lt;String&gt;</code> are);</li>
+<li><code>int</code> and <code>double</code> count as related;</li>
+<li><code>Object</code> and <code>dynamic</code> are related to everything; type parameters, <code>Never</code> and function types to everything but record types;</li>
+<li>nullability is ignored, except that <code>Null</code> (and <code>case null</code>) is unrelated to a non-nullable type;</li>
+<li>an extension type is compared as its representation type, and its own <code>?</code> is dropped: a <code>Position?</code> value, with <code>extension type Position(int index)</code>, counts as a non-nullable <code>int</code>;</li>
+<li>a record type is unrelated to every class type except <code>Object</code> (<code>Record</code> included) and to function types, and related to every record type;</li>
+<li><code>FutureOr&lt;T&gt;</code> is related to <code>Future</code> and to whatever <code>T</code> is related to.</li>
+</ul>
+<p>A record pattern that is the whole pattern of a case (an if-case, a switch case or a switch expression arm; not inside another pattern or parentheses) is checked by its shape: it is reported, with its <code>when</code> clause, unless the value is a record type (nullable or not) with as many positional fields as the pattern has fields without a written name, and the named fields the pattern names. So <code>case (final a, final b)</code> on an <code>Object</code>, <code>dynamic</code> or <code>Record</code> value is reported, and so is <code>case (:final start, end: _)</code> on a <code>({int start, int? end})</code>, because a field written as <code>:final start</code> counts as positional.</p>
+<p>The whole test is reported; for <code>whereType</code>, the method name.</p>
+<h2 id="options"><a class="anchor" href="#options" aria-hidden="true">#</a>Options</h2><div class="table"><table class="options"><thead><tr><th>Option</th><th>Type</th><th>Default</th><th>Meaning</th></tr></thead><tbody><tr><td><code>ignore-mixins</code></td><td>boolean</td><td><code>false</code></td><td>Do not report tests for a mixin type (a <code>mixin</code>, not a <code>mixin class</code>).</td></tr></tbody></table></div><p class="note">Every rule also takes the <a href="../../configuration/#rule-options">common options</a> <code>severity</code>, <code>exclude</code> and <code>include</code>.</p><h2 id="examples"><a class="anchor" href="#examples" aria-hidden="true">#</a>Examples</h2><figure class="example bad"><figcaption>Reported</figcaption><pre class="lang-dart"><code><span class="k">void</span> generics&lt;T, N <span class="k">extends</span> num&gt;(T t, N n) {
+<span class="hit">  print(<mark title="Avoid unrelated &#39;is&#39; assertion. The result is always &#39;false&#39;.">ints </mark><mark title="Avoid unrelated &#39;is&#39; assertion. The result is always &#39;false&#39;."><span class="k">is</span></mark><mark title="Avoid unrelated &#39;is&#39; assertion. The result is always &#39;false&#39;."> List&lt;String&gt;</mark>);</span>
+  print(ints <span class="k">is</span> List&lt;num&gt;);
+  print(nums <span class="k">is</span> List&lt;int&gt;);
+<span class="hit">  print(<mark title="Avoid unrelated &#39;is&#39; assertion. The result is always &#39;false&#39;.">ints </mark><mark title="Avoid unrelated &#39;is&#39; assertion. The result is always &#39;false&#39;."><span class="k">is</span></mark><mark title="Avoid unrelated &#39;is&#39; assertion. The result is always &#39;false&#39;."> Set&lt;int&gt;</mark>);</span>
+  print(ints <span class="k">is</span> Iterable&lt;int&gt;);
+  print(ints <span class="k">is</span> Iterable&lt;String&gt;);
+<span class="hit">  print(<mark title="Avoid unrelated &#39;is&#39; assertion. The result is always &#39;false&#39;.">intBox </mark><mark title="Avoid unrelated &#39;is&#39; assertion. The result is always &#39;false&#39;."><span class="k">is</span></mark><mark title="Avoid unrelated &#39;is&#39; assertion. The result is always &#39;false&#39;."> Box&lt;String&gt;</mark>);</span>
+  print(intBox <span class="k">is</span> IntBox);
+  print(intBox <span class="k">is</span> Box);
+  print(t <span class="k">is</span> int);
+  print(n <span class="k">is</span> String);
+  print(n <span class="k">is</span> int);
+  print(number <span class="k">is</span> T);
+  print(text <span class="k">is</span> N);
+}</code></pre><ul class="messages"><li>Avoid unrelated &#39;is&#39; assertion. The result is always &#39;false&#39;.</li></ul></figure><figure class="example good"><figcaption>Not reported</figcaption><pre class="lang-dart"><code><span class="k">class</span> Animal {}</code></pre></figure><h2 id="configuration"><a class="anchor" href="#configuration" aria-hidden="true">#</a>Configuration</h2><p>Enable it in the <code>fvet:</code> section of <code>analysis_options.yaml</code>, shown with its options' defaults:</p><pre class="lang-yaml"><code><span class="a">fvet</span>:
+  <span class="a">rules</span>:
+    - <span class="a">avoid-unrelated-type-assertions</span>:
+        <span class="a">ignore-mixins</span>: <span class="k">false</span></code></pre>
+<p>To ignore an issue: <code>// ignore: avoid-unrelated-type-assertions</code> on the line or the line before, or <code>// ignore_for_file: avoid-unrelated-type-assertions</code> in the file (<a href="../../configuration/#ignore-comments">ignore comments</a>). Run only this rule with <code>fvet analyze --only-rules=avoid-unrelated-type-assertions .</code></p>
+</article>
+</main>
+</div>
+<footer><span>fvet 1.0.0 · free for personal and commercial use · closed source</span><span><a href="../../feedback/">Feedback</a> · <a href="https://github.com/kem-labs/fvet/issues">Issues</a> · <a href="https://github.com/kem-labs/fvet/releases">Releases</a></span></footer>
+<script src="../../search-index.js" defer></script>
+<script src="../../assets/site.js" defer></script>
+</body>
+</html>

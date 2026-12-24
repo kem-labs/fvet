@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="en" data-root="../">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reporters · fvet</title>
+<meta name="description" content="--reporter (-r) chooses how a command reports what it found; --output-to writes the report to a file. | Reporter | For | | --- | --- | | console (default) | People: the issues grouped by file, with each rule&#39;s link. -c prints one line per issue. | | html | A report to browse, written to a folder (--output-dir, --open to open it): files, issues and metrics, with the code. | | json | Tools: every issue with its position, message, severity, rule and link. | | codeclimate | Code Climate&#39;s engine format. | | gitlab | GitLab&#39;s code quality report (the merge request widget and diff). | | checkstyle | Checkstyle XML, read by many CI tools. | | sonar | SonarQube&#39;s generic issue format. | | github | GitHub Actions annotations on the pull request&#39;s lines. | | sarif | SARIF 2.1.0: GitHub code scanning, Azure DevOps, Jenkins. | | junit | JUnit XML: the Tests tab of most CI systems. | analyze, calculate-metrics, the check-* commands and run take every reporter but html, which analyze and calculate-metrics write.">
+<link rel="canonical" href="https://kem-labs.github.io/fvet/reporters/">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/site.css">
+<script>try{var t=localStorage.getItem("fvet-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the content</a>
+<header class="top">
+<button class="menu" aria-label="Menu" aria-expanded="false"></button>
+<a class="brand" href="../"><svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="var(--brand)"/><path d="M9 16.5l4.5 4.5L23 11.5" fill="none" stroke="var(--brand-fg)" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>fvet</span></a>
+<nav class="main" aria-label="Sections"><a href="../rules/">Rules</a><a href="../metrics/">Metrics</a><a href="../commands/">Commands</a><a href="../configuration/">Configuration</a><a href="../ci/">CI</a></nav>
+<div class="search" role="search"><input type="search" id="q" placeholder="Search" aria-label="Search the documentation" autocomplete="off" spellcheck="false"><kbd>/</kbd><div class="results" id="results" role="listbox" hidden></div></div>
+<a class="gh" href="https://github.com/kem-labs/fvet" aria-label="fvet on GitHub" title="fvet on GitHub"><svg viewBox="0 0 16 16" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></a>
+<button class="theme" aria-label="Switch between light and dark" title="Light or dark"></button>
+</header>
+<div class="page">
+<nav class="side" aria-label="Documentation"><h2>Get started</h2><ul><li><a href="../">Overview</a></li><li><a href="../install/">Install</a></li><li><a href="../quick-start/">Quick start</a></li></ul><h2>Guides</h2><ul><li><a href="../configuration/">Configuration</a></li><li><a href="../presets/">Presets</a></li><li><a href="../baselines/">Baselines</a></li><li><a href="../reporters/" aria-current="page">Reporters</a></li><li><a href="../ci/">CI</a></li><li><a href="../custom-rules/">Custom rules</a></li></ul><h2>Reference</h2><ul><li><a href="../rules/">Rules</a></li><li><a href="../metrics/">Metrics</a></li><li><a href="../commands/">Commands</a></li></ul><h2>Help</h2><ul><li><a href="../feedback/">Feedback</a></li></ul></nav>
+<main id="main">
+<article>
+<h1 id="reporters"><a class="anchor" href="#reporters" aria-hidden="true">#</a>Reporters</h1>
+<p><code>--reporter</code> (<code>-r</code>) chooses how a command reports what it found; <code>--output-to</code> writes the report to a file.</p>
+<div class="table"><table>
+<thead><tr><th>Reporter</th><th>For</th></tr></thead>
+<tbody>
+<tr><td><code>console</code> (default)</td><td>People: the issues grouped by file, with each rule&#39;s link. <code>-c</code> prints one line per issue.</td></tr>
+<tr><td><code>html</code></td><td>A report to browse, written to a folder (<code>--output-dir</code>, <code>--open</code> to open it): files, issues and metrics, with the code.</td></tr>
+<tr><td><code>json</code></td><td>Tools: every issue with its position, message, severity, rule and link.</td></tr>
+<tr><td><code>codeclimate</code></td><td>Code Climate&#39;s engine format.</td></tr>
+<tr><td><code>gitlab</code></td><td>GitLab&#39;s code quality report (the merge request widget and diff).</td></tr>
+<tr><td><code>checkstyle</code></td><td>Checkstyle XML, read by many CI tools.</td></tr>
+<tr><td><code>sonar</code></td><td>SonarQube&#39;s generic issue format.</td></tr>
+<tr><td><code>github</code></td><td>GitHub Actions annotations on the pull request&#39;s lines.</td></tr>
+<tr><td><code>sarif</code></td><td>SARIF 2.1.0: GitHub code scanning, Azure DevOps, Jenkins.</td></tr>
+<tr><td><code>junit</code></td><td>JUnit XML: the Tests tab of most CI systems.</td></tr>
+</tbody></table></div>
+<p><code>analyze</code>, <code>calculate-metrics</code>, the <code>check-*</code> commands and <code>run</code> take every reporter but <code>html</code>, which <code>analyze</code> and <code>calculate-metrics</code> write.</p>
+<h2 id="common-behaviour"><a class="anchor" href="#common-behaviour" aria-hidden="true">#</a>Common behaviour</h2>
+<ul>
+<li><strong>Order.</strong> Every format lists the issues in the order of the command&#39;s JSON report (for <code>analyze</code> and <code>calculate-metrics</code>, files by path, so the order is the same on every machine).</li>
+<li><strong>Where it goes.</strong> The report goes to stdout, or with <code>--output-to</code> to that file; stdout then gets the console report as with <code>--reporter=json</code> (without its first line, &#34;Scanned files&#34; and hints), or for <code>sonar</code> the whole console report (its first line unless <code>--no-congratulate</code>, and its hints). Without <code>--output-to</code>, stdout has the report alone, so <code>fvet ... --reporter=sonar &gt; report.json</code> is valid JSON. With <code>--output-to</code>, <code>github</code> writes its report to the file as the other formats do.</li>
+<li>
+<p><strong>stderr</strong> gets the totals lines the JSON reporter prints (<code>✖ total lint warning issues - 3</code>), but for <code>github</code> (none). The number of <code>check-code-duplication</code>&#39;s and <code>check-parameters</code>&#39; depends on the format, counting what the format writes (<code>machineTotal</code>):</p>
+<div class="table"><table>
+<thead><tr><th></th><th>json</th><th>codeclimate</th><th>gitlab</th><th>checkstyle</th><th>sonar</th></tr></thead>
+<tbody>
+<tr><td>check-code-duplication</td><td>duplicates</td><td>issues</td><td>issues + duplicates</td><td>issues</td><td>issues</td></tr>
+<tr><td>check-parameters</td><td>declarations</td><td>declarations</td><td>issues</td><td>declarations</td><td>issues</td></tr>
+</tbody></table></div>
+<p>In <code>run</code>&#39;s report Code Climate counts as GitLab does.</p>
+</li>
+<li><strong>Exit code</strong>: the JSON reporter&#39;s (<code>--fatal-*</code>, <code>--fatal-level</code>).</li>
+<li><strong><code>-a/--absolute-path</code></strong> changes no machine report (the console part of <code>--output-to</code> has it).</li>
+<li><strong>No issue</strong>: Code Climate and GitHub write nothing, GitLab <code>[]</code> and a newline, Checkstyle <code>&lt;?xml version=&#34;1.0&#34;?&gt;</code> and <code>&lt;checkstyle version=&#34;10.0&#34;/&gt;</code>, Sonar <code>{&#34;rules&#34;:[],&#34;issues&#34;:[]}</code>.</li>
+<li>Config problems (<code>Config errors:</code>) are in no machine report.</li>
+</ul>
+<h2 id="the-formats"><a class="anchor" href="#the-formats" aria-hidden="true">#</a>The formats</h2>
+<p><strong>Code Climate</strong> (engine format): one JSON object per issue, each followed by a NUL and a newline: <code>type</code> <code>issue</code>, <code>check_name</code> (rule, metric or check id), <code>description</code> (the JSON message, with the correction), <code>categories</code>, <code>location</code> (<code>path</code> relative to the root folder, <code>positions</code> <code>begin</code>/<code>end</code> with 1-based <code>line</code> and <code>column</code>, UTF-16), <code>severity</code>, <code>fingerprint</code>. A file-level metric spans the whole file, from 1:1 to the line after the last <code>\n</code> (a lone <code>\r</code> does not end a line there, though it does for the issues&#39; positions) and the column after its last character (UTF-16, without a BOM); an unused file is at 1:1-1:1. <strong>GitLab</strong> (Code Quality): the same objects in a JSON array, then a newline.</p>
+<p><strong>Checkstyle</strong>: <code>&lt;file name=&#34;lib/a.dart&#34;&gt;</code> per file of the JSON report with an <code>&lt;error line= column= severity= message= source=/&gt;</code> per issue (an issue without a location, such as an unused file or a file-level metric, on <code>line=&#34;0&#34;</code> without a column). Attributes escape <code>&amp;</code>, <code>&lt;</code>, <code>&#34;</code> and the control characters (<code>&amp;#xA;</code>), nothing else, as Dart&#39;s <code>xml</code> package. <code>calculate-metrics</code> also lists, empty (<code>&lt;file name=&#34;...&#34;/&gt;</code>), every file with a metric value none of which is reported.</p>
+<p><strong>Sonar</strong> (SonarQube generic issues, 10.3+): <code>{&#34;rules&#34;:[...],&#34;issues&#34;:[...]}</code> without a final newline. One rule per rule id in the order the ids first appear, with the class of its first issue: <code>cleanCodeAttribute</code>, <code>description</code> (empty: see below), <code>engineId</code> <code>fvet</code>, <code>id</code> and <code>name</code>, <code>impacts</code> (<code>severity</code>, <code>softwareQuality</code>). An issue has <code>ruleId</code>, <code>effortMinutes</code> and <code>primaryLocation</code> (<code>filePath</code>, <code>message</code>, <code>textRange</code> with 0-based columns; none for an issue without a location).</p>
+<p><strong>GitHub</strong> (workflow commands): <code>::error file=&lt;absolute path&gt;,line=L,col=C::&lt;message&gt;</code> per issue, <code>::warning</code> for warning and style issues. The message and the path are escaped as GitHub&#39;s toolkit does (<code>escapeData</code>: <code>%</code> <code>\r</code> <code>\n</code> as <code>%25</code> <code>%0D</code> <code>%0A</code>; <code>escapeProperty</code>: also <code>:</code> <code>,</code> as <code>%3A</code> <code>%2C</code>), which the runner reads back as the same text: a message with a newline stays one annotation, and a comma in a path does not end the <code>file</code> property.</p>
+<p><strong>Classes</strong>:</p>
+<div class="table"><table>
+<thead><tr><th>issue</th><th>Code Climate category, severity</th><th>Checkstyle</th><th>Sonar rule: attribute, impact</th></tr></thead>
+<tbody>
+<tr><td>analyze error</td><td>Bug Risk, blocker</td><td>error</td><td>id: LOGICAL, HIGH RELIABILITY</td></tr>
+<tr><td>analyze warning</td><td>Bug Risk, critical</td><td>warning</td><td>id: LOGICAL, MEDIUM RELIABILITY</td></tr>
+<tr><td>analyze style</td><td>Style, minor</td><td>info</td><td>id: CONVENTIONAL, MEDIUM MAINTAINABILITY</td></tr>
+<tr><td>metric very high</td><td>Complexity, critical</td><td>error</td><td>id<code>-high</code>: CLEAR, HIGH MAINTAINABILITY</td></tr>
+<tr><td>metric high</td><td>Complexity, major</td><td>warning</td><td>id<code>-medium</code>: CLEAR, MEDIUM MAINTAINABILITY</td></tr>
+<tr><td>metric near</td><td>Complexity, info</td><td>info</td><td>id: CLEAR, LOW MAINTAINABILITY</td></tr>
+<tr><td>metric below (<code>--report-all</code>)</td><td>Complexity, info</td><td>ignore</td><td>id: CLEAR, LOW MAINTAINABILITY</td></tr>
+<tr><td>check-* issue</td><td>Bug Risk, major</td><td>warning</td><td>id: CLEAR, MEDIUM MAINTAINABILITY</td></tr>
+<tr><td>check-code-duplication</td><td>Duplication, major</td><td>warning</td><td>id: CLEAR, MEDIUM MAINTAINABILITY</td></tr>
+</tbody></table></div>
+<p>An analyze issue&#39;s severity is its own (the rule&#39;s, or its configuration&#39;s). A <code>perf</code> issue is classed as a warning.</p>
+<p><strong>Documentation links.</strong> Every built-in rule, metric and check command has a page on fvet&#39;s documentation site: <code>https://kem-labs.github.io/fvet/rules/&lt;rule&gt;/</code>, <code>.../metrics/&lt;metric&gt;/</code> and <code>.../commands/&lt;command&gt;/</code> (a check command&#39;s issues link to its command&#39;s page). Sonar&#39;s rule <code>description</code> is <code>To learn more, visit the documentation LINK</code> (its <code>engineId</code> is <code>fvet</code> for every rule); SARIF&#39;s <code>helpUri</code> is the link; the JSON reports&#39; <code>documentation</code> and the previews&#39; documentation column hold it; the console reports write <code>id : LINK</code>, and the HTML reports link the rule and metric names to it. The unused-ignore checks link to the configuration page&#39;s ignore comments (<code>configuration/#ignore-comments</code>), and the configuration problems to the page of the rule or metric they concern, the custom rules page, or else the configuration page. A custom rule has its own <code>docs</code> link, or none: Sonar then describes it as <code>Custom rule ID of the project&#39;s analysis options.</code>, the JSON <code>documentation</code> is <code>&#34;&#34;</code>, the console and HTML reports name it alone.</p>
+<p><strong>Fingerprint</strong> (Code Climate, GitLab): the MD5 (hex) of, joined by spaces, the id (for <code>analyze</code> and <code>calculate-metrics</code> only), the message, the relative path and the source text the issue spans (UTF-16 offsets; the whole file for a file-level metric; nothing for an unused file: <code>md5(&#34;Unused file lib/a.dart&#34;)</code>). It does not change with the machine, the time or the issue&#39;s line, only with its id, message, file and text.</p>
+<p><strong>check-code-duplication</strong> has one issue per group (its first declaration) and the group&#39;s duplicates: Code Climate and GitLab give each duplicate an object of its own after the issue, with the message <code>This function is a duplicate of f (located at lib/a.dart).</code> and, when the group has more, <code> Target declaration has 2 other duplicates.</code>; Checkstyle writes after the issue&#39;s <code>&lt;file&gt;</code> one <code>&lt;file&gt;</code> per path of its duplicates, in the order they appear (the issue&#39;s path again if a duplicate is in it); Sonar lists them as the issue&#39;s <code>secondaryLocations</code>.</p>
+<p><strong>run</strong> concatenates its commands&#39; issues in the order of its JSON report&#39;s parts (analyze, metrics, code duplication, unused code, unused files, unused localization, dependencies, parameters, exports, unnecessarily public code, unnecessarily mutable fields); its Checkstyle report has one <code>&lt;file&gt;</code> per path, in the order the paths first appear, with every entry (issues and duplicates) of every command in it. stderr has each command&#39;s totals lines as above.</p>
+<h2 id="sarif-junit-and-github-annotations"><a class="anchor" href="#sarif-junit-and-github-annotations" aria-hidden="true">#</a>SARIF, JUnit and GitHub annotations</h2>
+<p><code>--reporter=sarif</code> and <code>--reporter=junit</code> are on every command that has machine-readable reporters: <code>analyze</code>, <code>calculate-metrics</code>, the nine <code>check-*</code> commands and <code>run</code>; so is <code>--reporter=github</code>, whose format for <code>analyze</code> is the one above. They come last in each command&#39;s <code>--reporter</code> list (<code>github, sarif, junit</code>; on <code>analyze</code>, <code>sarif, junit</code>). They behave as the other machine reporters do (above): the report goes to stdout or with <code>--output-to</code> to that file (stdout then gets the console report as with <code>--reporter=json</code>), stderr gets the totals lines (for a check command, the number of issues the report holds), the exit code is the JSON reporter&#39;s, nothing is analyzed again for them, a baselined issue is in none, an excluded file in none, and a custom rule&#39;s issues are in all.</p>
+<h3 id="github-annotations-of-every-command"><a class="anchor" href="#github-annotations-of-every-command" aria-hidden="true">#</a>GitHub annotations of every command</h3>
+<p><code>--reporter=github</code> on <code>calculate-metrics</code>, the check commands and <code>run</code> (so that every command&#39;s issues can show on a pull request) writes GitHub Actions workflow commands as <code>analyze</code>&#39;s does, one per issue in the JSON report&#39;s order, escaped the same way:</p>
+<pre><code>::warning file=/abs/lib/a.dart,line=9,col=3::This method has cyclomatic complexity of 4, which exceeds the threshold of 2.
+::warning file=/abs/lib/src/unused_file.dart::Unused file</code></pre>
+<ul>
+<li>The level is the one SARIF gives the issue: <code>error</code>, <code>warning</code>, or <code>notice</code> for SARIF&#39;s note (a metric value near its threshold). A metric value below its threshold (<code>--report-all</code>, a pass in SARIF) is not annotated.</li>
+<li><code>file</code> is the absolute path, as <code>analyze</code>&#39;s; <code>line</code> and <code>col</code> (UTF-16, as the other reports&#39; columns) when the issue has a location. An unused file or a file-level metric value has the file alone; an issue without a path would have no <code>file</code> property.</li>
+<li>A <code>check-code-duplication</code> issue is one annotation, at the issue (its duplicates are not).</li>
+<li><code>run</code>&#39;s report is, byte for byte, the concatenation of the github reports of the commands it ran, each as the command writes it alone (<code>run</code> reports what each command reports), in the order of its JSON parts: its analyze part is <code>analyze</code>&#39;s own format above (a style issue a <code>::warning</code>), the others these annotations. Its totals lines go to stderr as with its other formats (<code>analyze</code>&#39;s <code>github</code> prints none).</li>
+<li>GitHub shows at most 10 error, 10 warning and 10 notice annotations a step (50 a job): the rest are in the log; code scanning (SARIF) has them all.</li>
+</ul>
+<h3 id="sarif-github-code-scanning"><a class="anchor" href="#sarif-github-code-scanning" aria-hidden="true">#</a>SARIF (GitHub code scanning)</h3>
+<p>SARIF 2.1.0, indented; one run, or for <code>run</code> one run per command:</p>
+<ul>
+<li><strong>Tool</strong>: <code>tool.driver</code> is <code>fvet</code> with its version, and one <code>reportingDescriptor</code> per rule, metric or check id, in the order the ids first appear: <code>id</code>, <code>shortDescription</code> (the id in words: <code>Avoid dynamic</code>), <code>fullDescription</code> and <code>help</code> (what kind of rule it is: <code>Lint rule avoid-dynamic (common).</code>, followed by the rule&#39;s message when it has no placeholder; <code>Custom rule ID from the project&#39;s analysis options.</code>; <code>Metric cyclomatic-complexity, measured per function.</code>; <code>Issue found by check-unused-code.</code>), <code>defaultConfiguration.level</code> (the level of its first result that is not a pass; <code>warning</code> if none) and, for a built-in lint rule, <code>properties.tags</code> (its tags, which GitHub filters on); a custom rule has its <code>tags:</code> there when it has the key, none without it. <code>helpUri</code> is the rule&#39;s documentation link (a built-in rule&#39;s, metric&#39;s or check command&#39;s page on fvet&#39;s documentation site, a custom rule&#39;s <code>docs:</code> link, none for a custom rule without one); no <code>informationUri</code>.</li>
+<li>
+<p><strong>Results</strong>, one per issue in the JSON report&#39;s order: <code>ruleId</code>, <code>ruleIndex</code>, <code>level</code>, <code>message.text</code> (the JSON report&#39;s message), one location, <code>partialFingerprints</code>.</p>
+<div class="table"><table>
+<thead><tr><th>issue</th><th>level</th></tr></thead>
+<tbody>
+<tr><td>analyze error, warning, style</td><td>error, warning, note</td></tr>
+<tr><td>metric very high, high, near</td><td>error, warning, note</td></tr>
+<tr><td>metric below (<code>--report-all</code>)</td><td><code>kind: pass</code>, level none</td></tr>
+<tr><td>check-* issue</td><td>warning</td></tr>
+</tbody></table></div>
+</li>
+<li><strong>Locations</strong>: <code>artifactLocation.uri</code> is the path relative to the root folder, percent-encoded, with <code>uriBaseId</code> <code>%SRCROOT%</code>; the run&#39;s <code>originalUriBaseIds</code> gives <code>%SRCROOT%</code> as the root folder&#39;s <code>file:</code> URI. <code>region</code> has <code>startLine</code>, <code>startColumn</code>, <code>endLine</code>, <code>endColumn</code> (the column after the issue), with <code>columnKind</code> <code>unicodeCodePoints</code>: fvet&#39;s positions count UTF-16 code units, as Dart&#39;s do, and are converted with the file&#39;s text (<code>a🎉b</code>: <code>b</code> is in column 3, not 4). An issue without a location (an unused file) or of a whole file (a file-level metric) is at 1:1–1:1, as GitHub requires a region. A <code>check-code-duplication</code> issue lists its duplicates as <code>relatedLocations</code>, each with an <code>id</code> and its message.</li>
+<li><strong>Fingerprint</strong>: <code>partialFingerprints.primaryLocationLineHash</code>, the key GitHub reads, is the MD5 of the rule id, the message, the relative path and the source text the issue spans (CRLF read as LF), or for a metric value of the metric, the path and the declaration (<code>function f</code>, <code>method C.m</code>), so that a new value is the same result; then <code>:</code> and the occurrence of that hash in the report (<code>:1</code>, <code>:2</code>, ... in report order). It does not depend on the machine, the root folder&#39;s place, the time or the issue&#39;s line: on <code>flutter_bloc</code> a copy elsewhere gives the same 247 fingerprints, and with two lines inserted at the top of a file its 39 results keep theirs.</li>
+<li><strong>Help URI</strong>: a built-in rule&#39;s, metric&#39;s or check command&#39;s page on fvet&#39;s documentation site; a custom rule&#39;s <code>docs:</code> link.</li>
+<li><strong><code>--report-all</code></strong>: a metric value below its threshold stays a result of <code>kind: pass</code>: GitHub opens no alert for it, other viewers can list it.</li>
+<li><strong>The fingerprint</strong> is fvet&#39;s own content hash under GitHub&#39;s key <code>primaryLocationLineHash</code>: given, GitHub uses it instead of computing its line hash, so an alert survives code moving above it.</li>
+<li><strong>No <code>automationDetails</code></strong> in a command&#39;s report: GitHub&#39;s <code>upload-sarif</code> sets the category only when the run has none, and fvet cannot know the right one (the GitHub Action passes <code>fvet/&lt;command&gt;/&lt;folder&gt;</code>).</li>
+<li><strong><code>run</code>: one run per command</strong> it ran, in its order (an empty run for a command that found nothing, so that its alerts close), each with its own rules, results and fingerprints and the category <code>automationDetails.id</code> <code>fvet/&lt;command&gt;/</code>. GitHub rejects a file whose runs share the tool and the category (since July 2025), and <code>upload-sarif</code> gives its category to every run without one, so the runs carry theirs, which <code>upload-sarif</code> keeps instead of its own <code>category</code> input: to upload <code>run</code> reports of several folders, change the ids (the GitHub Action makes them <code>&lt;category&gt;/&lt;command&gt;/</code>). Uploading a command&#39;s report and <code>run</code>&#39;s gives two analyses of the same issues.</li>
+<li><strong>25,000 results a run at most</strong>, GitHub&#39;s limit (a run with more is rejected): a run with more keeps the 25,000 most severe (errors, then warnings, then notes and passes, ties in report order), in report order and with the fingerprints they have in the whole run, and fvet warns on stderr, after the totals lines: <code>fvet: the SARIF report has the 25000 most severe of check-unused-code&#39;s 30000 results and leaves out 5000: GitHub code scanning rejects a run of more than 25000. Record the existing issues with &#34;fvet init baseline&#34; to report only new ones.</code> The totals lines and the exit code count every issue.</li>
+<li><strong>GitHub and the root folder</strong>: GitHub reads relative URIs as relative to the repository&#39;s root, not through <code>%SRCROOT%</code>. When the root folder is a subfolder of the repository, prefix the URIs with it before uploading (the GitHub Action does; <a href="../ci/">CI</a>).</li>
+</ul>
+<h3 id="junit-ci-test-views"><a class="anchor" href="#junit-ci-test-views" aria-hidden="true">#</a>JUnit (CI test views)</h3>
+<p>JUnit XML for GitLab&#39;s unit test reports, Jenkins&#39; <code>junit</code> step and Azure Pipelines&#39; <code>PublishTestResults</code>:</p>
+<pre class="lang-xml"><code>&lt;?xml version=&#34;1.0&#34; encoding=&#34;UTF-8&#34;?&gt;
+&lt;testsuites name=&#34;fvet&#34; tests=&#34;2&#34; failures=&#34;1&#34; errors=&#34;0&#34;&gt;
+  &lt;testsuite name=&#34;analyze&#34; tests=&#34;1&#34; failures=&#34;1&#34; errors=&#34;0&#34; skipped=&#34;0&#34;&gt;
+    &lt;testcase name=&#34;avoid-dynamic: Avoid &#39;dynamic&#39; types. Try replacing it with a different type.&#34; classname=&#34;lib/a.dart&#34;&gt;
+      &lt;failure message=&#34;Avoid &#39;dynamic&#39; types. Try replacing it with a different type.&#34; type=&#34;warning&#34;&gt;lib/a.dart:2:1: warning: Avoid &#39;dynamic&#39; types. Try replacing it with a different type. (avoid-dynamic)&lt;/failure&gt;
+    &lt;/testcase&gt;
+  &lt;/testsuite&gt;
+  &lt;testsuite name=&#34;check-unused-code&#34; tests=&#34;1&#34; failures=&#34;0&#34; errors=&#34;0&#34; skipped=&#34;0&#34;&gt;
+    &lt;testcase name=&#34;no issues&#34; classname=&#34;check-unused-code&#34;/&gt;
+  &lt;/testsuite&gt;
+&lt;/testsuites&gt;</code></pre>
+<ul>
+<li><strong>One test suite per command</strong>, named after it; <code>run</code>&#39;s report has one per command it ran, in its JSON report&#39;s order.</li>
+<li><strong>One test case per issue</strong>, not per file: the counts are the command&#39;s (failures = the totals lines), each failure carries its own location, severity and rule (the consumers show one failure per test case), and the test views list the issues themselves.</li>
+<li><strong>Names without lines</strong>: a test case is named <code>&lt;rule id&gt;: &lt;message&gt;</code> (a metric value <code>&lt;metric&gt;: &lt;declaration&gt;</code>, whatever its value), its class name is the file relative to the root folder, and the n-th test case of the same name in a file gets <code> (n)</code>. GitLab&#39;s merge request widget and Jenkins&#39; test history match test cases across runs by class name and name, so an issue whose code moves stays the same test, neither new nor fixed.</li>
+<li><strong>Failures</strong>: <code>type</code> is the severity (an analyze issue&#39;s error, warning or style; a metric value&#39;s very high or high; warning for a check command), the text <code>lib/a.dart:2:1: warning: &lt;message&gt; (&lt;rule&gt;)</code> (UTF-16 columns, as in the console report; a duplicate of a <code>check-code-duplication</code> issue on its own line after it). A metric value near or below its threshold (reported with <code>--report-all</code> or <code>--fatal-level</code>) is a test case that passes, its message as <code>system-out</code>.</li>
+<li><strong>A command without issues</strong> has one passing test case, <code>no issues</code> of class name the command, so a clean run is not an empty report (Jenkins&#39; <code>junit</code> step fails on an empty one).</li>
+<li>No <code>time</code> and no <code>timestamp</code>: the report depends only on the issues.</li>
+<li>Escaping: <code>&amp;</code>, <code>&lt;</code>, <code>&gt;</code> and in attributes <code>&#34;</code>, tabs and line breaks (<code>&amp;#10;</code>), and every carriage return (<code>&amp;#13;</code>), so that a parser reads the text back unchanged; characters XML 1.0 cannot hold (other control characters, invalid UTF-8) become U+FFFD.</li>
+</ul>
+<p>The stricter Ant schema (<code>JUnit.xsd</code> of windyroad) wants a timestamp, a host name and times, which would make the report depend on when and where it ran; GitLab, Jenkins and Azure do not need them.</p>
+
+</article>
+</main>
+</div>
+<footer><span>fvet 1.0.0 · free for personal and commercial use · closed source</span><span><a href="../feedback/">Feedback</a> · <a href="https://github.com/kem-labs/fvet/issues">Issues</a> · <a href="https://github.com/kem-labs/fvet/releases">Releases</a></span></footer>
+<script src="../search-index.js" defer></script>
+<script src="../assets/site.js" defer></script>
+</body>
+</html>

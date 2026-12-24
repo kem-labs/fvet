@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en" data-root="../../">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>prefer-extracting-callbacks · fvet</title>
+<meta name="description" content="Reports a closure with a block body written straight into the arguments of a constructor call in widget code, such as the onPressed: () { ... } of a button in a build method.">
+<link rel="canonical" href="https://kem-labs.github.io/fvet/rules/prefer-extracting-callbacks/">
+<link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/site.css">
+<script>try{var t=localStorage.getItem("fvet-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the content</a>
+<header class="top">
+<button class="menu" aria-label="Menu" aria-expanded="false"></button>
+<a class="brand" href="../../"><svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="var(--brand)"/><path d="M9 16.5l4.5 4.5L23 11.5" fill="none" stroke="var(--brand-fg)" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>fvet</span></a>
+<nav class="main" aria-label="Sections"><a href="../../rules/">Rules</a><a href="../../metrics/">Metrics</a><a href="../../commands/">Commands</a><a href="../../configuration/">Configuration</a><a href="../../ci/">CI</a></nav>
+<div class="search" role="search"><input type="search" id="q" placeholder="Search" aria-label="Search the documentation" autocomplete="off" spellcheck="false"><kbd>/</kbd><div class="results" id="results" role="listbox" hidden></div></div>
+<a class="gh" href="https://github.com/kem-labs/fvet" aria-label="fvet on GitHub" title="fvet on GitHub"><svg viewBox="0 0 16 16" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></a>
+<button class="theme" aria-label="Switch between light and dark" title="Light or dark"></button>
+</header>
+<div class="page">
+<nav class="side" aria-label="Documentation"><h2>Get started</h2><ul><li><a href="../../">Overview</a></li><li><a href="../../install/">Install</a></li><li><a href="../../quick-start/">Quick start</a></li></ul><h2>Guides</h2><ul><li><a href="../../configuration/">Configuration</a></li><li><a href="../../presets/">Presets</a></li><li><a href="../../baselines/">Baselines</a></li><li><a href="../../reporters/">Reporters</a></li><li><a href="../../ci/">CI</a></li><li><a href="../../custom-rules/">Custom rules</a></li></ul><h2>Reference</h2><ul><li><a href="../../rules/" aria-current="page">Rules</a></li><li><a href="../../metrics/">Metrics</a></li><li><a href="../../commands/">Commands</a></li></ul><h2>Help</h2><ul><li><a href="../../feedback/">Feedback</a></li></ul></nav>
+<main id="main">
+<article>
+<p class="crumbs"><a href="../../rules/">Rules</a> / <a href="../../rules/#flutter">flutter</a></p><h1 class="rule-id">prefer-extracting-callbacks</h1><dl class="facts"><div><dt>Category</dt><dd><a href="../../rules/#flutter">flutter</a></dd></div><div><dt>Severity</dt><dd><span class="sev sev-style">style</span></dd></div><div><dt>Fix</dt><dd>no</dd></div><div><dt>In <code>recommended</code></dt><dd>no</dd></div><div><dt>Tags</dt><dd><a class="tag" href="../../presets/#readability">readability</a> <a class="tag" href="../../presets/#maintainability">maintainability</a></dd></div><div><dt>Effort</dt><dd>4 min</dd></div><div><dt>Since</dt><dd>fvet 1.0.0</dd></div></dl><p>Reports a closure with a block body written straight into the arguments of a constructor call in widget code, such as the <code>onPressed: () { ... }</code> of a button in a <code>build</code> method. Long inline callbacks make the widget tree hard to follow; moving the code into a method of the widget (and passing <code>onPressed: _save</code>) keeps <code>build</code> short and lets the logic be tested on its own.</p>
+<p>The closure must be the argument itself, named or positional, of an instance creation of any class (a widget or not). Closures given to method or function calls (<code>showDialog(...)</code>, <code>list.forEach(...)</code>), or wrapped in parentheses, a conditional or a collection, are not reported. Arrow closures (<code>() =&gt; _save()</code>) are not reported, and neither are blocks without code: a block counts the lines on which one of its tokens starts, without its braces, so an empty block or one that only holds comments has no lines. Blank lines and comments do not count, and a multi-line string counts once.</p>
+<p>Builders are not reported either. A builder is a closure whose static return type is a class that extends Flutter&#39;s <code>Widget</code> (nullable or not; not a <code>Future</code> or a list of widgets), and either its first parameter has a type named <code>BuildContext</code> (<code>builder: (context) { ... }</code>, <code>itemBuilder: (context, i) { ... }</code>), or it is passed for a parameter named <code>builder</code>, by name or by position, whatever its parameters (<code>FormField(builder: (field) { ... })</code>).</p>
+<p>Only code in a function, local function, method or getter whose return type gives widgets is checked (a class that extends <code>Widget</code>, a record with such a field, or a <code>Future</code>, <code>FutureOr</code>, <code>Stream</code>, <code>Iterable</code>, <code>List</code> or <code>Set</code> of either); operators, constructors and field initializers are not. The whole named argument is reported, or the closure when it is positional.</p>
+<h2 id="options"><a class="anchor" href="#options" aria-hidden="true">#</a>Options</h2><div class="table"><table class="options"><thead><tr><th>Option</th><th>Type</th><th>Default</th><th>Meaning</th></tr></thead><tbody><tr><td><code>allowed-line-count</code></td><td>integer</td><td><code>0</code></td><td>Closures whose body has at most this many lines are not reported. Lines are counted as above: only the lines on which a token of the body starts.</td></tr><tr><td><code>ignored-named-arguments</code></td><td>list of strings</td><td><code>[]</code></td><td>Named arguments with one of these names are not reported. Positional arguments are always checked.</td></tr></tbody></table></div><p>A closure is reported once, even inside a local function of a <code>build</code> method.</p>
+<p class="note">Every rule also takes the <a href="../../configuration/#rule-options">common options</a> <code>severity</code>, <code>exclude</code> and <code>include</code>.</p><h2 id="examples"><a class="anchor" href="#examples" aria-hidden="true">#</a>Examples</h2><figure class="example bad"><figcaption>Reported</figcaption><pre class="lang-dart"><code>Widget topLevel() =&gt; TextButton(
+<span class="hit">  <mark title="Prefer extracting the callback to a separate widget method.">onPressed: () {</mark></span>
+<mark title="Prefer extracting the callback to a separate widget method.">    print(</mark><mark title="Prefer extracting the callback to a separate widget method."><span class="s">&#39;a function&#39;</span></mark><mark title="Prefer extracting the callback to a separate widget method.">);</mark>
+<mark title="Prefer extracting the callback to a separate widget method.">  }</mark>,
+  child: <span class="k">const</span> Text(<span class="s">&#39;x&#39;</span>),
+);</code></pre><ul class="messages"><li>Prefer extracting the callback to a separate widget method.</li></ul></figure><figure class="example good"><figcaption>Not reported</figcaption><pre class="lang-dart"><code><span class="k">class</span> Plain {
+  Plain({<span class="k">this</span>.onTap, <span class="k">this</span>.cb});
+  Plain.positional(VoidCallback a) : onTap = a, cb = <span class="k">null</span>;
+  <span class="k">final</span> VoidCallback? onTap;
+  <span class="k">final</span> VoidCallback? cb;
+
+  <span class="k">void</span> run(VoidCallback cb) {}
+}</code></pre></figure><h2 id="configuration"><a class="anchor" href="#configuration" aria-hidden="true">#</a>Configuration</h2><p>Enable it in the <code>fvet:</code> section of <code>analysis_options.yaml</code>, shown with its options' defaults:</p><pre class="lang-yaml"><code><span class="a">fvet</span>:
+  <span class="a">rules</span>:
+    - <span class="a">prefer-extracting-callbacks</span>:
+        <span class="a">ignored-named-arguments</span>: []</code></pre>
+<p>To ignore an issue: <code>// ignore: prefer-extracting-callbacks</code> on the line or the line before, or <code>// ignore_for_file: prefer-extracting-callbacks</code> in the file (<a href="../../configuration/#ignore-comments">ignore comments</a>). Run only this rule with <code>fvet analyze --only-rules=prefer-extracting-callbacks .</code></p>
+</article>
+</main>
+</div>
+<footer><span>fvet 1.0.0 · free for personal and commercial use · closed source</span><span><a href="../../feedback/">Feedback</a> · <a href="https://github.com/kem-labs/fvet/issues">Issues</a> · <a href="https://github.com/kem-labs/fvet/releases">Releases</a></span></footer>
+<script src="../../search-index.js" defer></script>
+<script src="../../assets/site.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en" data-root="../../">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>check-is-not-closed-after-async-gap · fvet</title>
+<meta name="description" content="Reports a call of emit or add made after an await in a Bloc or a Cubit, with no check of isClosed in between.">
+<link rel="canonical" href="https://kem-labs.github.io/fvet/rules/check-is-not-closed-after-async-gap/">
+<link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/site.css">
+<script>try{var t=localStorage.getItem("fvet-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the content</a>
+<header class="top">
+<button class="menu" aria-label="Menu" aria-expanded="false"></button>
+<a class="brand" href="../../"><svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="var(--brand)"/><path d="M9 16.5l4.5 4.5L23 11.5" fill="none" stroke="var(--brand-fg)" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>fvet</span></a>
+<nav class="main" aria-label="Sections"><a href="../../rules/">Rules</a><a href="../../metrics/">Metrics</a><a href="../../commands/">Commands</a><a href="../../configuration/">Configuration</a><a href="../../ci/">CI</a></nav>
+<div class="search" role="search"><input type="search" id="q" placeholder="Search" aria-label="Search the documentation" autocomplete="off" spellcheck="false"><kbd>/</kbd><div class="results" id="results" role="listbox" hidden></div></div>
+<a class="gh" href="https://github.com/kem-labs/fvet" aria-label="fvet on GitHub" title="fvet on GitHub"><svg viewBox="0 0 16 16" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></a>
+<button class="theme" aria-label="Switch between light and dark" title="Light or dark"></button>
+</header>
+<div class="page">
+<nav class="side" aria-label="Documentation"><h2>Get started</h2><ul><li><a href="../../">Overview</a></li><li><a href="../../install/">Install</a></li><li><a href="../../quick-start/">Quick start</a></li></ul><h2>Guides</h2><ul><li><a href="../../configuration/">Configuration</a></li><li><a href="../../presets/">Presets</a></li><li><a href="../../baselines/">Baselines</a></li><li><a href="../../reporters/">Reporters</a></li><li><a href="../../ci/">CI</a></li><li><a href="../../custom-rules/">Custom rules</a></li></ul><h2>Reference</h2><ul><li><a href="../../rules/" aria-current="page">Rules</a></li><li><a href="../../metrics/">Metrics</a></li><li><a href="../../commands/">Commands</a></li></ul><h2>Help</h2><ul><li><a href="../../feedback/">Feedback</a></li></ul></nav>
+<main id="main">
+<article>
+<p class="crumbs"><a href="../../rules/">Rules</a> / <a href="../../rules/#bloc">bloc</a></p><h1 class="rule-id">check-is-not-closed-after-async-gap</h1><dl class="facts"><div><dt>Category</dt><dd><a href="../../rules/#bloc">bloc</a></dd></div><div><dt>Severity</dt><dd><span class="sev sev-warning">warning</span></dd></div><div><dt>Fix</dt><dd>no</dd></div><div><dt>In <code>recommended</code></dt><dd>no</dd></div><div><dt>Tags</dt><dd><a class="tag" href="../../presets/#consistency">consistency</a> <a class="tag" href="../../presets/#maintainability">maintainability</a></dd></div><div><dt>Effort</dt><dd>6 min</dd></div><div><dt>Since</dt><dd>fvet 1.0.0</dd></div></dl><p>Reports a call of <code>emit</code> or <code>add</code> made after an <code>await</code> in a <code>Bloc</code> or a <code>Cubit</code>, with no check of <code>isClosed</code> in between. While the code waits, the Bloc may be closed, and emitting a state or adding an event to a closed Bloc throws.</p>
+<p>The calls checked are those in the async methods of a Cubit, and in the async handlers of a Bloc: closures passed as the first argument of <code>on</code> in a constructor, and methods of the class passed by name (<code>on&lt;E&gt;(_onE)</code>). Handlers registered with a <code>transformer:</code> created by a call named <code>sequential</code> (as bloc_concurrency&#39;s <code>sequential()</code>) are not checked. In a Bloc&#39;s other methods nothing is reported. A call is checked when it has no target or is on <code>this</code>, or when it calls a parameter with one of the names (the handler&#39;s <code>emit</code>).</p>
+<p>The check looks outward from the call rather than along every path to it:</p>
+<ul>
+<li>In the block (or switch case) around the call, the statements before it are read from the closest. A guard protects the call: <code>if (C) exit</code> where <code>C</code> is <code>isClosed</code> (alone, or on either side of <code>&amp;&amp;</code> or <code>||</code>), or <code>if (!isClosed) ... else exit</code>, where exit is <code>return</code>, <code>throw</code>, <code>break</code>, <code>continue</code> or a block ending with one. A statement with an <code>await</code> is a gap. Inside an <code>if</code> statement only its condition is looked at; <code>for</code> loops, switch cases, catch clauses and closures are not looked into.</li>
+<li>An <code>if</code> around the call protects its then branch when its condition is <code>!isClosed</code> or a <code>&amp;&amp;</code> with it on one side, and its else branch when its condition has <code>isClosed</code>. An <code>await</code> in its condition is a gap.</li>
+<li>For a catch clause or a finally block, the statements of the try body count as statements before it. For the else branch of an <code>else if</code>, so do those of its then branch.</li>
+<li><code>await for</code>, and an <code>await</code> in a loop&#39;s header or a switch&#39;s subject, are gaps for the body.</li>
+<li>An <code>await</code> around the call (<code>await run(() =&gt; emit(1))</code>) is a gap, and so is one in an argument before it in the same call (<code>run(await load(), emit(1))</code>).</li>
+<li>A closure passed as an argument is looked through, async or not, so the code before it counts. Another closure, or a local function, ends the search.</li>
+</ul>
+<p>Only the bare name <code>isClosed</code> is a check: <code>this.isClosed</code>, <code>other.isClosed</code>, <code>isClosed == true</code> and <code>!(isClosed)</code> are not. The name of the method called is reported.</p>
+<h2 id="options"><a class="anchor" href="#options" aria-hidden="true">#</a>Options</h2><div class="table"><table class="options"><thead><tr><th>Option</th><th>Type</th><th>Default</th><th>Meaning</th></tr></thead><tbody><tr><td><code>additional-methods</code></td><td>list of strings</td><td><code>[]</code></td><td>Names of other methods that register a Bloc&#39;s handlers, like <code>on</code>. Their handlers are checked too.</td></tr><tr><td><code>methods</code></td><td>list of strings</td><td><code>[&#34;add&#34;, &#34;emit&#34;]</code></td><td>Names of the methods checked.</td></tr></tbody></table></div><p class="note">Every rule also takes the <a href="../../configuration/#rule-options">common options</a> <code>severity</code>, <code>exclude</code> and <code>include</code>.</p><h2 id="examples"><a class="anchor" href="#examples" aria-hidden="true">#</a>Examples</h2><figure class="example bad"><figcaption>Reported</figcaption><pre class="lang-dart"><code><span class="k">class</span> BasicsCubit <span class="k">extends</span> Cubit&lt;int&gt; {
+<span class="gap">⋮</span>
+  Future&lt;<span class="k">void</span>&gt; afterAwait() <span class="k">async</span> {
+    <span class="k">final</span> loaded = <span class="k">await</span> load();
+<span class="hit">    <mark title="Avoid emitting an event after an await point without checking &#39;isClosed&#39;.">emit</mark>(loaded);</span>
+  }
+<span class="gap">⋮</span>
+}</code></pre><ul class="messages"><li>Avoid emitting an event after an await point without checking &#39;isClosed&#39;.</li></ul></figure><figure class="example good"><figcaption>Not reported</figcaption><pre class="lang-dart"><code>Future&lt;int&gt; load() <span class="k">async</span> =&gt; <span class="n">1</span>;</code></pre></figure><h2 id="configuration"><a class="anchor" href="#configuration" aria-hidden="true">#</a>Configuration</h2><p>Enable it in the <code>fvet:</code> section of <code>analysis_options.yaml</code>, shown with its options' defaults:</p><pre class="lang-yaml"><code><span class="a">fvet</span>:
+  <span class="a">rules</span>:
+    - <span class="a">check-is-not-closed-after-async-gap</span>:
+        <span class="a">additional-methods</span>: []
+        <span class="a">methods</span>: [&#34;add&#34;, &#34;emit&#34;]</code></pre>
+<p>To ignore an issue: <code>// ignore: check-is-not-closed-after-async-gap</code> on the line or the line before, or <code>// ignore_for_file: check-is-not-closed-after-async-gap</code> in the file (<a href="../../configuration/#ignore-comments">ignore comments</a>). Run only this rule with <code>fvet analyze --only-rules=check-is-not-closed-after-async-gap .</code></p>
+</article>
+</main>
+</div>
+<footer><span>fvet 1.0.0 · free for personal and commercial use · closed source</span><span><a href="../../feedback/">Feedback</a> · <a href="https://github.com/kem-labs/fvet/issues">Issues</a> · <a href="https://github.com/kem-labs/fvet/releases">Releases</a></span></footer>
+<script src="../../search-index.js" defer></script>
+<script src="../../assets/site.js" defer></script>
+</body>
+</html>

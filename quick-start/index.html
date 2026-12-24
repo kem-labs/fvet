@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en" data-root="../">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quick start · fvet</title>
+<meta name="description" content="From installing fvet to a project that runs it on every change, in five steps.">
+<link rel="canonical" href="https://kem-labs.github.io/fvet/quick-start/">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/site.css">
+<script>try{var t=localStorage.getItem("fvet-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the content</a>
+<header class="top">
+<button class="menu" aria-label="Menu" aria-expanded="false"></button>
+<a class="brand" href="../"><svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="var(--brand)"/><path d="M9 16.5l4.5 4.5L23 11.5" fill="none" stroke="var(--brand-fg)" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>fvet</span></a>
+<nav class="main" aria-label="Sections"><a href="../rules/">Rules</a><a href="../metrics/">Metrics</a><a href="../commands/">Commands</a><a href="../configuration/">Configuration</a><a href="../ci/">CI</a></nav>
+<div class="search" role="search"><input type="search" id="q" placeholder="Search" aria-label="Search the documentation" autocomplete="off" spellcheck="false"><kbd>/</kbd><div class="results" id="results" role="listbox" hidden></div></div>
+<a class="gh" href="https://github.com/kem-labs/fvet" aria-label="fvet on GitHub" title="fvet on GitHub"><svg viewBox="0 0 16 16" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></a>
+<button class="theme" aria-label="Switch between light and dark" title="Light or dark"></button>
+</header>
+<div class="page">
+<nav class="side" aria-label="Documentation"><h2>Get started</h2><ul><li><a href="../">Overview</a></li><li><a href="../install/">Install</a></li><li><a href="../quick-start/" aria-current="page">Quick start</a></li></ul><h2>Guides</h2><ul><li><a href="../configuration/">Configuration</a></li><li><a href="../presets/">Presets</a></li><li><a href="../baselines/">Baselines</a></li><li><a href="../reporters/">Reporters</a></li><li><a href="../ci/">CI</a></li><li><a href="../custom-rules/">Custom rules</a></li></ul><h2>Reference</h2><ul><li><a href="../rules/">Rules</a></li><li><a href="../metrics/">Metrics</a></li><li><a href="../commands/">Commands</a></li></ul><h2>Help</h2><ul><li><a href="../feedback/">Feedback</a></li></ul></nav>
+<main id="main">
+<article>
+<h1 id="quick-start"><a class="anchor" href="#quick-start" aria-hidden="true">#</a>Quick start</h1>
+<p>From installing fvet to a project that runs it on every change, in five steps.</p>
+<h2 id="1-get-the-packages"><a class="anchor" href="#1-get-the-packages" aria-hidden="true">#</a>1. Get the packages</h2>
+<p>fvet reads your code as the Dart analyzer does, with your packages resolved. In the project&#39;s folder:</p>
+<pre class="lang-sh"><code>flutter pub get        <span class="c"># or: dart pub get</span></code></pre>
+<h2 id="2-enable-rules"><a class="anchor" href="#2-enable-rules" aria-hidden="true">#</a>2. Enable rules</h2>
+<p>fvet&#39;s settings go in the <code>fvet:</code> section of the project&#39;s <code>analysis_options.yaml</code>, next to the analyzer&#39;s own. Every rule is off until you enable it: start from the <a href="../presets/#recommended"><code>recommended</code> preset</a> and add the rules you want.</p>
+<pre class="lang-yaml"><code><span class="a">fvet</span>:
+  <span class="a">extends</span>:
+    - recommended
+  <span class="a">rules</span>:
+    - avoid-dynamic
+    - prefer-trailing-comma
+  <span class="a">metrics</span>:
+    <span class="a">cyclomatic-complexity</span>: <span class="n">20</span></code></pre>
+<p>Not sure which rules to pick? <code>fvet init lints-preview lib</code> runs every rule over your code and counts the issues each would report, and <code>fvet init metrics-preview lib</code> does the same for the metrics.</p>
+<h2 id="3-analyze"><a class="anchor" href="#3-analyze" aria-hidden="true">#</a>3. Analyze</h2>
+<pre class="lang-sh"><code>fvet analyze lib test</code></pre>
+<pre class="lang-text"><code>✔ Analysis is completed. Preparing the results: 84ms
+
+lib/a.dart (2 issues):
+WARNING   Avoid &#39;dynamic&#39; types. Try replacing it with a different type.
+          at lib/a.dart:1:1
+          avoid-dynamic : https://kem-labs.github.io/fvet/rules/avoid-dynamic/
+
+WARNING   Both sides of this comparison are equal. Try checking it for a potential mistake.
+          at lib/a.dart:5:7
+          avoid-self-compare : https://kem-labs.github.io/fvet/rules/avoid-self-compare/
+
+
+Scanned files: 1
+✖ total lint issues - 2 (warning issues: 2)</code></pre>
+<p>Each issue links to its rule&#39;s page. fvet exits with 2 when it finds an error or a warning, so a CI job fails on them (see <a href="../configuration/#failing-a-run">Failing a run</a>). <code>-c</code> prints one line per issue; <code>--reporter=html</code> writes a report to browse.</p>
+<h2 id="4-fix"><a class="anchor" href="#4-fix" aria-hidden="true">#</a>4. Fix</h2>
+<pre class="lang-sh"><code>fvet fix lib            <span class="c"># apply the fixes of the enabled rules</span>
+fvet fix lib --dry-run  <span class="c"># show what would change</span>
+fvet format lib         <span class="c"># format the code</span></code></pre>
+<p><code>fvet fix</code> applies the fixes in rounds and keeps a fix only when the code still compiles. <code>--unsafe</code> adds the fixes that may change what the code does: review them.</p>
+<h2 id="5-measure-and-check-the-whole-project"><a class="anchor" href="#5-measure-and-check-the-whole-project" aria-hidden="true">#</a>5. Measure and check the whole project</h2>
+<pre class="lang-sh"><code>fvet calculate-metrics lib     <span class="c"># the metrics the configuration enables</span>
+fvet check-unused-code lib     <span class="c"># declarations nothing uses</span>
+fvet check-unused-files lib    <span class="c"># files nothing imports</span>
+fvet run --all lib             <span class="c"># every command, over one analysis</span></code></pre>
+<h2 id="adopting-fvet-on-an-existing-project"><a class="anchor" href="#adopting-fvet-on-an-existing-project" aria-hidden="true">#</a>Adopting fvet on an existing project</h2>
+<p>A project with many issues can start from a <a href="../baselines/">baseline</a>: <code>fvet init baseline --all lib</code> records today&#39;s issues, and from then on fvet reports only new ones.</p>
+<h2 id="in-ci"><a class="anchor" href="#in-ci" aria-hidden="true">#</a>In CI</h2>
+<p>Run <code>fvet run --all</code> in your pipeline with the <a href="../ci/#the-github-action">GitHub Action</a> or one of the <a href="../ci/">templates</a>. The cache makes runs over unchanged code nearly free.</p>
+
+</article>
+</main>
+</div>
+<footer><span>fvet 1.0.0 · free for personal and commercial use · closed source</span><span><a href="../feedback/">Feedback</a> · <a href="https://github.com/kem-labs/fvet/issues">Issues</a> · <a href="https://github.com/kem-labs/fvet/releases">Releases</a></span></footer>
+<script src="../search-index.js" defer></script>
+<script src="../assets/site.js" defer></script>
+</body>
+</html>

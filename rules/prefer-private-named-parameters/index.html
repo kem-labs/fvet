@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en" data-root="../../">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>prefer-private-named-parameters · fvet</title>
+<meta name="description" content="Reports a constructor initializer that copies a named parameter, unchanged, into a private field (Counter({required int count}) : _count = count).">
+<link rel="canonical" href="https://kem-labs.github.io/fvet/rules/prefer-private-named-parameters/">
+<link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/site.css">
+<script>try{var t=localStorage.getItem("fvet-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the content</a>
+<header class="top">
+<button class="menu" aria-label="Menu" aria-expanded="false"></button>
+<a class="brand" href="../../"><svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="var(--brand)"/><path d="M9 16.5l4.5 4.5L23 11.5" fill="none" stroke="var(--brand-fg)" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>fvet</span></a>
+<nav class="main" aria-label="Sections"><a href="../../rules/">Rules</a><a href="../../metrics/">Metrics</a><a href="../../commands/">Commands</a><a href="../../configuration/">Configuration</a><a href="../../ci/">CI</a></nav>
+<div class="search" role="search"><input type="search" id="q" placeholder="Search" aria-label="Search the documentation" autocomplete="off" spellcheck="false"><kbd>/</kbd><div class="results" id="results" role="listbox" hidden></div></div>
+<a class="gh" href="https://github.com/kem-labs/fvet" aria-label="fvet on GitHub" title="fvet on GitHub"><svg viewBox="0 0 16 16" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></a>
+<button class="theme" aria-label="Switch between light and dark" title="Light or dark"></button>
+</header>
+<div class="page">
+<nav class="side" aria-label="Documentation"><h2>Get started</h2><ul><li><a href="../../">Overview</a></li><li><a href="../../install/">Install</a></li><li><a href="../../quick-start/">Quick start</a></li></ul><h2>Guides</h2><ul><li><a href="../../configuration/">Configuration</a></li><li><a href="../../presets/">Presets</a></li><li><a href="../../baselines/">Baselines</a></li><li><a href="../../reporters/">Reporters</a></li><li><a href="../../ci/">CI</a></li><li><a href="../../custom-rules/">Custom rules</a></li></ul><h2>Reference</h2><ul><li><a href="../../rules/" aria-current="page">Rules</a></li><li><a href="../../metrics/">Metrics</a></li><li><a href="../../commands/">Commands</a></li></ul><h2>Help</h2><ul><li><a href="../../feedback/">Feedback</a></li></ul></nav>
+<main id="main">
+<article>
+<p class="crumbs"><a href="../../rules/">Rules</a> / <a href="../../rules/#common">common</a></p><h1 class="rule-id">prefer-private-named-parameters</h1><dl class="facts"><div><dt>Category</dt><dd><a href="../../rules/#common">common</a></dd></div><div><dt>Severity</dt><dd><span class="sev sev-style">style</span></dd></div><div><dt>Fix</dt><dd><span class="badge fix">fix</span></dd></div><div><dt>In <code>recommended</code></dt><dd>no</dd></div><div><dt>Tags</dt><dd><a class="tag" href="../../presets/#readability">readability</a> <a class="tag" href="../../presets/#consistency">consistency</a></dd></div><div><dt>Effort</dt><dd>2 min</dd></div><div><dt>Since</dt><dd>fvet 1.0.0</dd></div></dl><p>Reports a constructor initializer that copies a named parameter, unchanged, into a private field (<code>Counter({required int count}) : _count = count</code>). Since Dart 3.12 a named parameter can initialize a private field directly, <code>Counter({required this._count})</code>, and callers still write <code>count:</code>.</p>
+<p>The constructor&#39;s initializers are checked (the body of a primary constructor is not). One is reported, the whole initializer, when it assigns a field whose name starts with <code>_</code> from a plain named parameter of the constructor (not a <code>this.</code> or <code>super.</code> one) whose type is a subtype of the field&#39;s; an untyped or <code>dynamic</code> parameter counts only for a field of a top type (<code>dynamic</code>, <code>Object?</code>). With <code>only-same-name</code> on (the default), the field&#39;s name without its leading underscores must be the parameter&#39;s. It is reported at any language version.</p>
+<h2 id="options"><a class="anchor" href="#options" aria-hidden="true">#</a>Options</h2><div class="table"><table class="options"><thead><tr><th>Option</th><th>Type</th><th>Default</th><th>Meaning</th></tr></thead><tbody><tr><td><code>only-same-name</code></td><td>boolean</td><td><code>true</code></td><td>Report only a parameter whose name is the field&#39;s without its leading underscores.</td></tr></tbody></table></div><p class="note">Every rule also takes the <a href="../../configuration/#rule-options">common options</a> <code>severity</code>, <code>exclude</code> and <code>include</code>.</p><h2 id="fix-2"><a class="anchor" href="#fix-2" aria-hidden="true">#</a>Fix</h2>
+<p>Where the library&#39;s language version has private named parameters, the fix turns the parameter into <code>this._name</code>, keeping its annotations, <code>required</code> and default value, and removes the initializer with its comma (or with the <code>:</code> when it was the only one). There is no fix for a parameter of another name, a field whose name has more than one leading underscore, or a parameter the constructor still uses elsewhere (another initializer, an assert, the body).</p>
+<p>The parameter is written even when it has no default value (<code>Plain({required this._count})</code>), and an initializer that follows another one is removed with its comma. The fix keeps the parameter&#39;s type (<code>int this._x</code>), so the constructor accepts no more than before.</p>
+<h2 id="examples"><a class="anchor" href="#examples" aria-hidden="true">#</a>Examples</h2><figure class="example bad"><figcaption>Reported</figcaption><pre class="lang-dart"><code><span class="k">class</span> Counter {
+  <span class="k">final</span> int _count;
+  <span class="k">final</span> String _label;
+  int _step;
+
+  Counter({<span class="k">required</span> int count, String label = <span class="s">&#39;&#39;</span>, int step = <span class="n">1</span>})
+<span class="hit">    : <mark title="Prefer using private named parameters instead of assigning to the private field manually.">_count = count</mark>,</span>
+<span class="hit">      <mark title="Prefer using private named parameters instead of assigning to the private field manually.">_label = label</mark>,</span>
+<span class="hit">      <mark title="Prefer using private named parameters instead of assigning to the private field manually.">_step = step</mark>;</span>
+}</code></pre><ul class="messages"><li>Prefer using private named parameters instead of assigning to the private field manually.</li></ul></figure><figure class="example good"><figcaption>Not reported</figcaption><pre class="lang-dart"><code><span class="k">class</span> Super {
+  <span class="k">final</span> int _x;
+  Super(<span class="k">this</span>._x);
+}</code></pre></figure><h2 id="configuration"><a class="anchor" href="#configuration" aria-hidden="true">#</a>Configuration</h2><p>Enable it in the <code>fvet:</code> section of <code>analysis_options.yaml</code>, shown with its options' defaults:</p><pre class="lang-yaml"><code><span class="a">fvet</span>:
+  <span class="a">rules</span>:
+    - <span class="a">prefer-private-named-parameters</span>:
+        <span class="a">only-same-name</span>: <span class="k">true</span></code></pre>
+<p>To ignore an issue: <code>// ignore: prefer-private-named-parameters</code> on the line or the line before, or <code>// ignore_for_file: prefer-private-named-parameters</code> in the file (<a href="../../configuration/#ignore-comments">ignore comments</a>). Run only this rule with <code>fvet analyze --only-rules=prefer-private-named-parameters .</code></p>
+</article>
+</main>
+</div>
+<footer><span>fvet 1.0.0 · free for personal and commercial use · closed source</span><span><a href="../../feedback/">Feedback</a> · <a href="https://github.com/kem-labs/fvet/issues">Issues</a> · <a href="https://github.com/kem-labs/fvet/releases">Releases</a></span></footer>
+<script src="../../search-index.js" defer></script>
+<script src="../../assets/site.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en" data-root="../../">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>avoid-unused-assignment · fvet</title>
+<meta name="description" content="Reports an assignment to a local variable when nothing after it reads the value it stores: the value is thrown away, which is either dead code or a sign that the wrong variable is read later.">
+<link rel="canonical" href="https://kem-labs.github.io/fvet/rules/avoid-unused-assignment/">
+<link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/site.css">
+<script>try{var t=localStorage.getItem("fvet-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the content</a>
+<header class="top">
+<button class="menu" aria-label="Menu" aria-expanded="false"></button>
+<a class="brand" href="../../"><svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="var(--brand)"/><path d="M9 16.5l4.5 4.5L23 11.5" fill="none" stroke="var(--brand-fg)" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>fvet</span></a>
+<nav class="main" aria-label="Sections"><a href="../../rules/">Rules</a><a href="../../metrics/">Metrics</a><a href="../../commands/">Commands</a><a href="../../configuration/">Configuration</a><a href="../../ci/">CI</a></nav>
+<div class="search" role="search"><input type="search" id="q" placeholder="Search" aria-label="Search the documentation" autocomplete="off" spellcheck="false"><kbd>/</kbd><div class="results" id="results" role="listbox" hidden></div></div>
+<a class="gh" href="https://github.com/kem-labs/fvet" aria-label="fvet on GitHub" title="fvet on GitHub"><svg viewBox="0 0 16 16" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></a>
+<button class="theme" aria-label="Switch between light and dark" title="Light or dark"></button>
+</header>
+<div class="page">
+<nav class="side" aria-label="Documentation"><h2>Get started</h2><ul><li><a href="../../">Overview</a></li><li><a href="../../install/">Install</a></li><li><a href="../../quick-start/">Quick start</a></li></ul><h2>Guides</h2><ul><li><a href="../../configuration/">Configuration</a></li><li><a href="../../presets/">Presets</a></li><li><a href="../../baselines/">Baselines</a></li><li><a href="../../reporters/">Reporters</a></li><li><a href="../../ci/">CI</a></li><li><a href="../../custom-rules/">Custom rules</a></li></ul><h2>Reference</h2><ul><li><a href="../../rules/" aria-current="page">Rules</a></li><li><a href="../../metrics/">Metrics</a></li><li><a href="../../commands/">Commands</a></li></ul><h2>Help</h2><ul><li><a href="../../feedback/">Feedback</a></li></ul></nav>
+<main id="main">
+<article>
+<p class="crumbs"><a href="../../rules/">Rules</a> / <a href="../../rules/#common">common</a></p><h1 class="rule-id">avoid-unused-assignment</h1><dl class="facts"><div><dt>Category</dt><dd><a href="../../rules/#common">common</a></dd></div><div><dt>Severity</dt><dd><span class="sev sev-warning">warning</span></dd></div><div><dt>Fix</dt><dd><span class="badge fix">fix</span></dd></div><div><dt>In <code>recommended</code></dt><dd><span class="badge rec">recommended</span></dd></div><div><dt>Tags</dt><dd><a class="tag" href="../../presets/#correctness">correctness</a> <a class="tag" href="../../presets/#unused-code">unused-code</a> <a class="tag" href="../../presets/#cwe">cwe</a> <a class="tag" href="../../presets/#assignments">assignments</a> <a class="tag" href="../../presets/#recommended">recommended</a></dd></div><div><dt>Effort</dt><dd>6 min</dd></div><div><dt>Since</dt><dd>fvet 1.0.0</dd></div></dl><p>Reports an assignment to a local variable when nothing after it reads the value it stores: the value is thrown away, which is either dead code or a sign that the wrong variable is read later.</p>
+<p>Plain assignments, <code>??=</code>, <code>++</code>, <code>--</code> and variables in pattern assignments are checked. Other compound assignments (<code>+=</code> and the like) are reported only when a later write replaces their value. Parameters, fields and top-level variables are not checked, and neither is a variable that is never read at all.</p>
+<p>The rule doesn&#39;t follow the control flow. It reads the code after the assignment in source order, first in the statement that holds it, then one level of nesting further out each time, up to the declaration of the variable. The first later piece of code that reads the variable or surely overwrites it decides:</p>
+<ul>
+<li>a read anywhere in it, even in a closure, a loop or a branch that can&#39;t run after the assignment (an <code>else</code> after its <code>then</code>, a <code>catch</code> after its <code>try</code>), means the value is used;</li>
+<li>a write means the value is overwritten when it is a plain expression or a simple statement, or the condition of a loop, in the first statement list around the assignment or in the one that declares the variable.</li>
+</ul>
+<p>A write that may not run (inside an <code>if</code>, an <code>else</code> branch, a block, a <code>switch</code> or a <code>try</code>, or a branch of a conditional expression), a write in a statement list between those two, and a read in the assigned value itself (<code>n = n + 1</code>) don&#39;t decide: the search goes on, and when nothing after decides, the value counts as used. An assignment that is itself a branch of a conditional expression is not checked.</p>
+<p>When the statement list that holds the assignment returns or throws after it, nothing outside that list is looked at. <code>??=</code> and <code>x++</code> read the variable as well as write it only as statements of the first statement list around the assignment, or of the list that declares the variable when that isn&#39;t the top-level block of a method, a constructor or a function; elsewhere, and nested in another statement, they count as writes. Assignments in a closure or a loop body (or a <code>for</code> loop&#39;s updaters) to a variable declared outside it are not reported. Inside a closure or a local function, and in a loop condition, only assignments directly in the statement list that declares the variable are reported. A <code>final</code> (or <code>late final</code>) variable is not reported for a <code>return</code> or a <code>throw</code> that follows in the top-level block of a function or a closure; assigned in a nested block of a method or function that then returns, it counts as unread when only its own value or a <code>return</code> reads it.</p>
+<p>The fix deletes the statement, with the comment lines just above it, a comment at the end of its line and the blank lines after it. For a <code>then</code> branch without braces it deletes the whole <code>if</code>; for an <code>else</code> branch, the <code>else</code>. Where the fix would change what the code does or break it, the assignment is reported without a fix: when the assigned value or a deleted condition may have side effects (a call, a getter, a constructor that isn&#39;t <code>const</code>), when an <code>else</code> branch would be deleted with its <code>if</code>, when the variable is <code>final</code>, and when a variable declared without a value, <code>late</code> or of a non-nullable type, would be left with no assignment at all; in these two cases the variable&#39;s reads no longer compile. Nor is there a fix where the value is still read: by a closure written before the assignment, after a write that may not run (<code>on &amp;&amp; (v = 2) &gt; 0</code>, <code>on ? (v = 2) : 0</code>), or through a <code>??=</code>, <code>++</code> or <code>--</code> that the rule counts as the overwrite (<code>choice = 1; choice ??= 2; use(choice);</code>, <code>left = 2; while (--left &gt; 0) {}</code>).</p>
+<h2 id="examples"><a class="anchor" href="#examples" aria-hidden="true">#</a>Examples</h2><figure class="example bad"><figcaption>Reported</figcaption><pre class="lang-dart"><code><span class="k">void</span> overwritten() {
+  int value;
+<span class="hit">  <mark title="This assigned value is not used in subsequent statements. Try removing this assignment.">value = </mark><mark title="This assigned value is not used in subsequent statements. Try removing this assignment."><span class="n">1</span></mark>;</span>
+  value = compute();
+  consume(value);
+}</code></pre><ul class="messages"><li>This assigned value is not used in subsequent statements. Try removing this assignment.</li></ul></figure><figure class="example fixed"><figcaption>After <code>fvet fix</code></figcaption><pre class="lang-dart"><code><span class="k">void</span> overwritten() {
+  int value;
+  value = compute();
+  consume(value);
+}</code></pre></figure><figure class="example good"><figcaption>Not reported</figcaption><pre class="lang-dart"><code><span class="k">void</span> readAfterwards() {
+  <span class="k">var</span> count = <span class="n">0</span>;
+  count = <span class="n">2</span>;
+  consume(count);
+}</code></pre></figure><h2 id="configuration"><a class="anchor" href="#configuration" aria-hidden="true">#</a>Configuration</h2><p>Enable it in the <code>fvet:</code> section of <code>analysis_options.yaml</code>:</p><pre class="lang-yaml"><code><span class="a">fvet</span>:
+  <span class="a">rules</span>:
+    - avoid-unused-assignment</code></pre>
+<p>To ignore an issue: <code>// ignore: avoid-unused-assignment</code> on the line or the line before, or <code>// ignore_for_file: avoid-unused-assignment</code> in the file (<a href="../../configuration/#ignore-comments">ignore comments</a>). Run only this rule with <code>fvet analyze --only-rules=avoid-unused-assignment .</code></p>
+</article>
+</main>
+</div>
+<footer><span>fvet 1.0.0 · free for personal and commercial use · closed source</span><span><a href="../../feedback/">Feedback</a> · <a href="https://github.com/kem-labs/fvet/issues">Issues</a> · <a href="https://github.com/kem-labs/fvet/releases">Releases</a></span></footer>
+<script src="../../search-index.js" defer></script>
+<script src="../../assets/site.js" defer></script>
+</body>
+</html>

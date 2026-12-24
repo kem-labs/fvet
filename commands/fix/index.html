@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en" data-root="../../">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>fvet fix · fvet</title>
+<meta name="description" content="Apply fixes for fixable analysis issues.">
+<link rel="canonical" href="https://kem-labs.github.io/fvet/commands/fix/">
+<link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/site.css">
+<script>try{var t=localStorage.getItem("fvet-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the content</a>
+<header class="top">
+<button class="menu" aria-label="Menu" aria-expanded="false"></button>
+<a class="brand" href="../../"><svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="var(--brand)"/><path d="M9 16.5l4.5 4.5L23 11.5" fill="none" stroke="var(--brand-fg)" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>fvet</span></a>
+<nav class="main" aria-label="Sections"><a href="../../rules/">Rules</a><a href="../../metrics/">Metrics</a><a href="../../commands/">Commands</a><a href="../../configuration/">Configuration</a><a href="../../ci/">CI</a></nav>
+<div class="search" role="search"><input type="search" id="q" placeholder="Search" aria-label="Search the documentation" autocomplete="off" spellcheck="false"><kbd>/</kbd><div class="results" id="results" role="listbox" hidden></div></div>
+<a class="gh" href="https://github.com/kem-labs/fvet" aria-label="fvet on GitHub" title="fvet on GitHub"><svg viewBox="0 0 16 16" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></a>
+<button class="theme" aria-label="Switch between light and dark" title="Light or dark"></button>
+</header>
+<div class="page">
+<nav class="side" aria-label="Documentation"><h2>Get started</h2><ul><li><a href="../../">Overview</a></li><li><a href="../../install/">Install</a></li><li><a href="../../quick-start/">Quick start</a></li></ul><h2>Guides</h2><ul><li><a href="../../configuration/">Configuration</a></li><li><a href="../../presets/">Presets</a></li><li><a href="../../baselines/">Baselines</a></li><li><a href="../../reporters/">Reporters</a></li><li><a href="../../ci/">CI</a></li><li><a href="../../custom-rules/">Custom rules</a></li></ul><h2>Reference</h2><ul><li><a href="../../rules/">Rules</a></li><li><a href="../../metrics/">Metrics</a></li><li><a href="../../commands/" aria-current="page">Commands</a></li></ul><h2>Help</h2><ul><li><a href="../../feedback/">Feedback</a></li></ul></nav>
+<main id="main">
+<article>
+<p class="crumbs"><a href="../../commands/">Commands</a></p><h1><code>fvet fix</code></h1><p class="lead">Apply fixes for fixable analysis issues.</p><h2 id="usage"><a class="anchor" href="#usage" aria-hidden="true">#</a>Usage</h2><pre class="help"><code>Usage: fvet fix [arguments] &lt;directories&gt;
+-h, --help                                     Print this usage information.
+
+-t, --type=&#34;lints&#34;                             Type of issues to fix.
+
+          [lints] (default)                    Fix lint issues (alias &#39;l&#39;)
+          [unused-code]                        Fix unused code issues (alias &#39;uc&#39;).
+          [unused-files]                       Fix unused file issues (alias &#39;uf&#39;)
+          [dependencies]                       Fix dependency issues (alias &#39;d&#39;).
+          [unnecessarily-public-code]          Fix unnecessarily public code issues (alias &#39;upc&#39;).
+          [unnecessarily-mutable-fields]       Fix unnecessarily mutable fields issues (alias &#39;umf&#39;).
+
+    --unsafe                                   Include unsafe fixes (fixes that can change the meaning/intent of your code). Works only for lints.
+    --no-format                                Disable formatting after applying fixes (works only with &#39;--only-rules&#39;)
+    --apply-to=&#34;{**/*.dart}&#34;                   Files to apply fixes to (in Glob syntax, all by default).
+    --dry-run                                  Preview the proposed changes but make no changes.
+
+    --include-rules=&#34;rule-id1,rule-id2,...&#34;    Include additional lint rules that are not listed in the config.
+    --exclude-rules=&#34;rule-id1,rule-id2,...&#34;    Exclude lint rules from fix calculations.
+    --only-rules=&#34;rule-id1,rule-id2,...&#34;       Calculate fixes only for the listed rules.
+
+    --exclude-public-api                       Exclude publicly exported code from the analysis output.
+
+    --no-exclude-overridden                    Include overridden members into the unused code and parameters analysis.
+
+    --ignored-packages                         Package names that should be ignored.
+                                               (for example, --ignored-packages=&#34;my-package,other,...&#34;)
+
+Formatter options:
+    --[no-]old-formatter                       Enable pre-Dart 3.7 formatter.
+-l, --line-length                              Wrap lines longer than this.
+-i, --indent                                   Add this many spaces of leading indentation.
+
+    --print-config                             Print resolved config.
+
+    --root-folder=&#34;./&#34;                         Root folder.
+                                               (defaults to the current folder)
+-s, --sdk-path                                 The path to the Dart SDK directory.
+-e, --exclude=&#34;{**/*.g.dart}&#34;                  Files to exclude (in Glob syntax).
+                                               (defaults to &#34;{**/*.g.dart,**/*.freezed.dart,**/*.mapper.dart}&#34;)
+    --root-exclude                             Files to exclude, relative to the root folder (in Glob syntax).
+
+    --[no-]congratulate                        Show output even when there are no issues.
+
+    --verbose                                  Show verbose logs.
+
+    --no-cache                                 Do not read or write fvet&#39;s cache (also FVET_NO_CACHE=1).
+    --cache-dir=&#34;folder&#34;                       fvet&#39;s cache folder (also FVET_CACHE_DIR).
+                                               (defaults to the user cache folder)
+    --timings                                  Print phase timings and peak memory to stderr.
+    --workers=&#34;n&#34;                              Worker goroutines (default: one per CPU).</code></pre>
+</article>
+</main>
+</div>
+<footer><span>fvet 1.0.0 · free for personal and commercial use · closed source</span><span><a href="../../feedback/">Feedback</a> · <a href="https://github.com/kem-labs/fvet/issues">Issues</a> · <a href="https://github.com/kem-labs/fvet/releases">Releases</a></span></footer>
+<script src="../../search-index.js" defer></script>
+<script src="../../assets/site.js" defer></script>
+</body>
+</html>

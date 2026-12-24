@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en" data-root="../../">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>avoid-unnecessary-factory · fvet</title>
+<meta name="description" content="Reports a factory constructor that does nothing but create an instance of its own class with another constructor, passing its parameters or literals straight through.">
+<link rel="canonical" href="https://kem-labs.github.io/fvet/rules/avoid-unnecessary-factory/">
+<link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/site.css">
+<script>try{var t=localStorage.getItem("fvet-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the content</a>
+<header class="top">
+<button class="menu" aria-label="Menu" aria-expanded="false"></button>
+<a class="brand" href="../../"><svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="var(--brand)"/><path d="M9 16.5l4.5 4.5L23 11.5" fill="none" stroke="var(--brand-fg)" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>fvet</span></a>
+<nav class="main" aria-label="Sections"><a href="../../rules/">Rules</a><a href="../../metrics/">Metrics</a><a href="../../commands/">Commands</a><a href="../../configuration/">Configuration</a><a href="../../ci/">CI</a></nav>
+<div class="search" role="search"><input type="search" id="q" placeholder="Search" aria-label="Search the documentation" autocomplete="off" spellcheck="false"><kbd>/</kbd><div class="results" id="results" role="listbox" hidden></div></div>
+<a class="gh" href="https://github.com/kem-labs/fvet" aria-label="fvet on GitHub" title="fvet on GitHub"><svg viewBox="0 0 16 16" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></a>
+<button class="theme" aria-label="Switch between light and dark" title="Light or dark"></button>
+</header>
+<div class="page">
+<nav class="side" aria-label="Documentation"><h2>Get started</h2><ul><li><a href="../../">Overview</a></li><li><a href="../../install/">Install</a></li><li><a href="../../quick-start/">Quick start</a></li></ul><h2>Guides</h2><ul><li><a href="../../configuration/">Configuration</a></li><li><a href="../../presets/">Presets</a></li><li><a href="../../baselines/">Baselines</a></li><li><a href="../../reporters/">Reporters</a></li><li><a href="../../ci/">CI</a></li><li><a href="../../custom-rules/">Custom rules</a></li></ul><h2>Reference</h2><ul><li><a href="../../rules/" aria-current="page">Rules</a></li><li><a href="../../metrics/">Metrics</a></li><li><a href="../../commands/">Commands</a></li></ul><h2>Help</h2><ul><li><a href="../../feedback/">Feedback</a></li></ul></nav>
+<main id="main">
+<article>
+<p class="crumbs"><a href="../../rules/">Rules</a> / <a href="../../rules/#common">common</a></p><h1 class="rule-id">avoid-unnecessary-factory</h1><dl class="facts"><div><dt>Category</dt><dd><a href="../../rules/#common">common</a></dd></div><div><dt>Severity</dt><dd><span class="sev sev-style">style</span></dd></div><div><dt>Fix</dt><dd>no</dd></div><div><dt>In <code>recommended</code></dt><dd>no</dd></div><div><dt>Tags</dt><dd><a class="tag" href="../../presets/#readability">readability</a> <a class="tag" href="../../presets/#consistency">consistency</a></dd></div><div><dt>Effort</dt><dd>3 min</dd></div><div><dt>Since</dt><dd>fvet 1.0.0</dd></div></dl><p>Reports a factory constructor that does nothing but create an instance of its own class with another constructor, passing its parameters or literals straight through. Such a factory adds a second way to build the same object without adding any logic; the generative constructor it calls could be used directly, or made public in its place.</p>
+<p>A factory is reported when its body is <code>=&gt; C(...)</code> or <code>{ return C(...); }</code>, or when it redirects (<code>factory C.a() = C.b;</code>), and C is the class itself, written by its name (an import prefix is fine, a typedef is not). There must be nothing around the creation (no parentheses, cascade or cast), each argument must be a literal or one of the factory&#39;s parameters, and every parameter of the called constructor must receive an argument.</p>
+<p>These are not reported:</p>
+<ul>
+<li>a factory that calls a constructor of the same class that has an initializer list; for a redirecting factory, the class&#39;s later members are not checked either;</li>
+<li>factories of enums, mixins and extension types;</li>
+<li>classes with a primary constructor.</li>
+</ul>
+<p>The report covers the declaration from <code>factory</code> (or <code>const</code>) to its end.</p>
+<h2 id="examples"><a class="anchor" href="#examples" aria-hidden="true">#</a>Examples</h2><figure class="example bad"><figcaption>Reported</figcaption><pre class="lang-dart"><code><span class="k">class</span> Derived <span class="k">extends</span> Base {
+  <span class="k">final</span> Object? x;
+
+  Derived._(<span class="k">this</span>.x) : <span class="k">super</span>(x);
+  Derived.inherited(<span class="k">super</span>.v) : x = <span class="k">null</span>;
+  Derived.superParameter(<span class="k">super</span>.v, <span class="k">this</span>.x);
+
+  <span class="k">factory</span> Derived.first(int x) =&gt; Derived._(x);
+  <span class="k">factory</span> Derived.second(int x) =&gt; Derived.inherited(x);
+<span class="hit">  <mark title="This factory constructor can be a regular constructor. Consider converting it to a regular constructor."><span class="k">factory</span></mark><mark title="This factory constructor can be a regular constructor. Consider converting it to a regular constructor."> Derived.third(int x) =&gt; Derived.superParameter(x, x);</mark></span>
+}</code></pre><ul class="messages"><li>This factory constructor can be a regular constructor. Consider converting it to a regular constructor.</li></ul></figure><figure class="example good"><figcaption>Not reported</figcaption><pre class="lang-dart"><code><span class="k">class</span> Shape {
+  Shape._();
+
+  <span class="k">factory</span> Shape.circle() =&gt; Circle();
+  <span class="k">factory</span> Shape.square() = Square;
+}</code></pre></figure><h2 id="configuration"><a class="anchor" href="#configuration" aria-hidden="true">#</a>Configuration</h2><p>Enable it in the <code>fvet:</code> section of <code>analysis_options.yaml</code>:</p><pre class="lang-yaml"><code><span class="a">fvet</span>:
+  <span class="a">rules</span>:
+    - avoid-unnecessary-factory</code></pre>
+<p>To ignore an issue: <code>// ignore: avoid-unnecessary-factory</code> on the line or the line before, or <code>// ignore_for_file: avoid-unnecessary-factory</code> in the file (<a href="../../configuration/#ignore-comments">ignore comments</a>). Run only this rule with <code>fvet analyze --only-rules=avoid-unnecessary-factory .</code></p>
+</article>
+</main>
+</div>
+<footer><span>fvet 1.0.0 · free for personal and commercial use · closed source</span><span><a href="../../feedback/">Feedback</a> · <a href="https://github.com/kem-labs/fvet/issues">Issues</a> · <a href="https://github.com/kem-labs/fvet/releases">Releases</a></span></footer>
+<script src="../../search-index.js" defer></script>
+<script src="../../assets/site.js" defer></script>
+</body>
+</html>

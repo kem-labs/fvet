@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en" data-root="../../">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>avoid-conditional-hooks · fvet</title>
+<meta name="description" content="Reports a hook called only under some condition, or after a return.">
+<link rel="canonical" href="https://kem-labs.github.io/fvet/rules/avoid-conditional-hooks/">
+<link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/site.css">
+<script>try{var t=localStorage.getItem("fvet-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the content</a>
+<header class="top">
+<button class="menu" aria-label="Menu" aria-expanded="false"></button>
+<a class="brand" href="../../"><svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="var(--brand)"/><path d="M9 16.5l4.5 4.5L23 11.5" fill="none" stroke="var(--brand-fg)" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>fvet</span></a>
+<nav class="main" aria-label="Sections"><a href="../../rules/">Rules</a><a href="../../metrics/">Metrics</a><a href="../../commands/">Commands</a><a href="../../configuration/">Configuration</a><a href="../../ci/">CI</a></nav>
+<div class="search" role="search"><input type="search" id="q" placeholder="Search" aria-label="Search the documentation" autocomplete="off" spellcheck="false"><kbd>/</kbd><div class="results" id="results" role="listbox" hidden></div></div>
+<a class="gh" href="https://github.com/kem-labs/fvet" aria-label="fvet on GitHub" title="fvet on GitHub"><svg viewBox="0 0 16 16" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></a>
+<button class="theme" aria-label="Switch between light and dark" title="Light or dark"></button>
+</header>
+<div class="page">
+<nav class="side" aria-label="Documentation"><h2>Get started</h2><ul><li><a href="../../">Overview</a></li><li><a href="../../install/">Install</a></li><li><a href="../../quick-start/">Quick start</a></li></ul><h2>Guides</h2><ul><li><a href="../../configuration/">Configuration</a></li><li><a href="../../presets/">Presets</a></li><li><a href="../../baselines/">Baselines</a></li><li><a href="../../reporters/">Reporters</a></li><li><a href="../../ci/">CI</a></li><li><a href="../../custom-rules/">Custom rules</a></li></ul><h2>Reference</h2><ul><li><a href="../../rules/" aria-current="page">Rules</a></li><li><a href="../../metrics/">Metrics</a></li><li><a href="../../commands/">Commands</a></li></ul><h2>Help</h2><ul><li><a href="../../feedback/">Feedback</a></li></ul></nav>
+<main id="main">
+<article>
+<p class="crumbs"><a href="../../rules/">Rules</a> / <a href="../../rules/#flutter-hooks">flutter-hooks</a></p><h1 class="rule-id">avoid-conditional-hooks</h1><dl class="facts"><div><dt>Category</dt><dd><a href="../../rules/#flutter-hooks">flutter-hooks</a></dd></div><div><dt>Severity</dt><dd><span class="sev sev-warning">warning</span></dd></div><div><dt>Fix</dt><dd>no</dd></div><div><dt>In <code>recommended</code></dt><dd>no</dd></div><div><dt>Tags</dt><dd><a class="tag" href="../../presets/#correctness">correctness</a></dd></div><div><dt>Effort</dt><dd>4 min</dd></div><div><dt>Since</dt><dd>fvet 1.0.0</dd></div></dl><p>Reports a hook called only under some condition, or after a <code>return</code>. Hooks are matched to their state by call order, so a call that runs on some builds and not on others shifts every hook after it onto the wrong state.</p>
+<p>A hook is any call to a function, method or function-typed variable named <code>use</code>, or <code>use</code> followed by a capital letter or a digit, with at most one leading underscore (<code>useState</code>, <code>_useScroll</code>, <code>use2</code>; not <code>useless</code> or <code>__useX</code>). The name is all that counts, whatever library declares the function.</p>
+<p>The code checked is the <code>build</code> method and the hook methods of a hook widget (a class extending <code>HookWidget</code>, <code>HookConsumerWidget</code> or their stateful versions, recognized by name), top-level hook functions, and the <code>builder</code> closure of a <code>HookBuilder</code> or <code>HookConsumer</code>. The State of a stateful hook widget is not checked, nor hook methods of other classes, nor local functions. Inside the code checked, closures and local functions with a block body are skipped; those with an expression body are checked with the code around them.</p>
+<p>For each call, the nearest of these around it decides:</p>
+<ul>
+<li>a conditional expression, an <code>if</code> statement or collection <code>if</code>, a <code>case</code> or <code>default</code> of a <code>switch</code> statement (its guard too) or a case of a <code>switch</code> expression, or a <code>??=</code> assignment: the call is reported, whatever part of it the call is in, the condition included;</li>
+<li>a binary expression: the binary expressions and parentheses around the call are followed up to the outermost binary expression; the call is reported when one of them is <code>&amp;&amp;</code>, <code>||</code> or <code>??</code> and the call is not, by itself, the left operand of the outermost one. So <code>c &amp;&amp; useX()</code> and <code>(useX()) || c</code> are reported, <code>useX() || c</code> is not, and a comparison or arithmetic around the call (<code>useX() &gt; 0</code>) keeps it from being reported, even inside an <code>if</code>.</li>
+</ul>
+<p>When neither is found, the call is reported if a <code>return</code> statement comes before it in the code checked, unless the call is itself in a <code>return</code> statement. Loops, <code>try</code>, <code>catch</code> and <code>finally</code>, <code>throw</code>, collection <code>for</code> and null-aware accesses do not count.</p>
+<p>A call in an expression-bodied <code>HookBuilder</code> or <code>HookConsumer</code> closure is reported once.</p>
+<h2 id="examples"><a class="anchor" href="#examples" aria-hidden="true">#</a>Examples</h2><figure class="example bad"><figcaption>Reported</figcaption><pre class="lang-dart"><code><span class="k">class</span> ConsumerExample <span class="k">extends</span> HookConsumerWidget {
+  <span class="k">const</span> ConsumerExample({<span class="k">super</span>.key, <span class="k">required</span> <span class="k">this</span>.condition});
+
+  <span class="k">final</span> bool condition;
+
+  <span class="a">@override</span>
+  Widget build(BuildContext context) {
+<span class="hit">    <span class="k">if</span> (condition) <mark title="Avoid conditional hooks. Try moving this invocation out of the condition.">useValue</mark>(); <span class="c">// reported</span></span>
+    <span class="k">return</span> <span class="k">const</span> SizedBox();
+  }
+}</code></pre><ul class="messages"><li>Avoid conditional hooks. Try moving this invocation out of the condition.</li></ul></figure><figure class="example good"><figcaption>Not reported</figcaption><pre class="lang-dart"><code><span class="k">class</span> StatefulExample <span class="k">extends</span> StatefulHookWidget {
+  <span class="k">const</span> StatefulExample({<span class="k">super</span>.key});
+
+  <span class="a">@override</span>
+  State&lt;StatefulExample&gt; createState() =&gt; _StatefulExampleState();
+}</code></pre></figure><h2 id="configuration"><a class="anchor" href="#configuration" aria-hidden="true">#</a>Configuration</h2><p>Enable it in the <code>fvet:</code> section of <code>analysis_options.yaml</code>:</p><pre class="lang-yaml"><code><span class="a">fvet</span>:
+  <span class="a">rules</span>:
+    - avoid-conditional-hooks</code></pre>
+<p>To ignore an issue: <code>// ignore: avoid-conditional-hooks</code> on the line or the line before, or <code>// ignore_for_file: avoid-conditional-hooks</code> in the file (<a href="../../configuration/#ignore-comments">ignore comments</a>). Run only this rule with <code>fvet analyze --only-rules=avoid-conditional-hooks .</code></p>
+</article>
+</main>
+</div>
+<footer><span>fvet 1.0.0 · free for personal and commercial use · closed source</span><span><a href="../../feedback/">Feedback</a> · <a href="https://github.com/kem-labs/fvet/issues">Issues</a> · <a href="https://github.com/kem-labs/fvet/releases">Releases</a></span></footer>
+<script src="../../search-index.js" defer></script>
+<script src="../../assets/site.js" defer></script>
+</body>
+</html>

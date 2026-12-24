@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en" data-root="../../">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>prefer-switch-expression · fvet</title>
+<meta name="description" content="Reports a switch statement whose cases each only return a value or assign one, so that it could be written as a switch expression: return switch (x) { ... }; or target = switch (x) { ... };.">
+<link rel="canonical" href="https://kem-labs.github.io/fvet/rules/prefer-switch-expression/">
+<link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/site.css">
+<script>try{var t=localStorage.getItem("fvet-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the content</a>
+<header class="top">
+<button class="menu" aria-label="Menu" aria-expanded="false"></button>
+<a class="brand" href="../../"><svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="var(--brand)"/><path d="M9 16.5l4.5 4.5L23 11.5" fill="none" stroke="var(--brand-fg)" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>fvet</span></a>
+<nav class="main" aria-label="Sections"><a href="../../rules/">Rules</a><a href="../../metrics/">Metrics</a><a href="../../commands/">Commands</a><a href="../../configuration/">Configuration</a><a href="../../ci/">CI</a></nav>
+<div class="search" role="search"><input type="search" id="q" placeholder="Search" aria-label="Search the documentation" autocomplete="off" spellcheck="false"><kbd>/</kbd><div class="results" id="results" role="listbox" hidden></div></div>
+<a class="gh" href="https://github.com/kem-labs/fvet" aria-label="fvet on GitHub" title="fvet on GitHub"><svg viewBox="0 0 16 16" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></a>
+<button class="theme" aria-label="Switch between light and dark" title="Light or dark"></button>
+</header>
+<div class="page">
+<nav class="side" aria-label="Documentation"><h2>Get started</h2><ul><li><a href="../../">Overview</a></li><li><a href="../../install/">Install</a></li><li><a href="../../quick-start/">Quick start</a></li></ul><h2>Guides</h2><ul><li><a href="../../configuration/">Configuration</a></li><li><a href="../../presets/">Presets</a></li><li><a href="../../baselines/">Baselines</a></li><li><a href="../../reporters/">Reporters</a></li><li><a href="../../ci/">CI</a></li><li><a href="../../custom-rules/">Custom rules</a></li></ul><h2>Reference</h2><ul><li><a href="../../rules/" aria-current="page">Rules</a></li><li><a href="../../metrics/">Metrics</a></li><li><a href="../../commands/">Commands</a></li></ul><h2>Help</h2><ul><li><a href="../../feedback/">Feedback</a></li></ul></nav>
+<main id="main">
+<article>
+<p class="crumbs"><a href="../../rules/">Rules</a> / <a href="../../rules/#common">common</a></p><h1 class="rule-id">prefer-switch-expression</h1><dl class="facts"><div><dt>Category</dt><dd><a href="../../rules/#common">common</a></dd></div><div><dt>Severity</dt><dd><span class="sev sev-style">style</span></dd></div><div><dt>Fix</dt><dd>no</dd></div><div><dt>In <code>recommended</code></dt><dd>no</dd></div><div><dt>Tags</dt><dd><a class="tag" href="../../presets/#consistency">consistency</a> <a class="tag" href="../../presets/#readability">readability</a> <a class="tag" href="../../presets/#control-flow">control-flow</a></dd></div><div><dt>Effort</dt><dd>2 min</dd></div><div><dt>Since</dt><dd>fvet 1.0.0</dd></div></dl><p>Reports a <code>switch</code> statement whose cases each only return a value or assign one, so that it could be written as a switch expression: <code>return switch (x) { ... };</code> or <code>target = switch (x) { ... };</code>. The expression form is shorter, makes each case&#39;s value stand out, and lets the analyzer check that every case produces one.</p>
+<p>A switch statement is reported when every case, <code>default</code> included, has exactly one statement, and that statement is a <code>return</code> (with or without a value) or an assignment written as the whole statement (<code>=</code>, <code>+=</code>, <code>??=</code> and the other compound operators; not in parentheses). Cases may mix returns and assignments. Labels and <code>when</code> guards don&#39;t matter, nor does exhaustiveness: a switch with no <code>default</code> followed by more code is reported, and so is an empty switch. A case with no statements, which falls through to the next one, keeps the switch from being reported unless <code>ignore-fallthrough-cases</code> is set. Cases that throw, call a method, <code>break</code>, <code>yield</code> or hold a block are not convertible.</p>
+<p>The assignments are compared more loosely than &#34;the same target&#34;:</p>
+<ul>
+<li>each assignment is compared with the first one, and matches it when both write the same variable, field, setter or operator declared in a non-generic way (a member reached through a generic class, like <code>this.value</code> in a generic class or <code>list[0]</code> on a <code>List&lt;int&gt;</code>, never matches another), or when their left-hand sides are the same length in the source (<code>ab = 1</code> and <code>cd = 2</code> match; <code>a = 1</code> and <code>bb = 2</code> do not);</li>
+<li>an assignment to a local variable or parameter by its plain name doesn&#39;t match when that variable is the switch&#39;s value (<code>switch (t) { case 1: t = 0; ... }</code>), and an assignment to a field, a static field or a top-level variable by its plain name doesn&#39;t match when the switch&#39;s value is anything but a plain name (<code>switch (h.kind)</code>, <code>switch (m())</code>, <code>switch ((i))</code>).</li>
+</ul>
+<p>The <code>switch</code> keyword is reported.</p>
+<h2 id="options"><a class="anchor" href="#options" aria-hidden="true">#</a>Options</h2><div class="table"><table class="options"><thead><tr><th>Option</th><th>Type</th><th>Default</th><th>Meaning</th></tr></thead><tbody><tr><td><code>ignore-fallthrough-cases</code></td><td>boolean</td><td><code>false</code></td><td>Skip cases with no statements instead of leaving the switch unreported.</td></tr></tbody></table></div><p class="note">Every rule also takes the <a href="../../configuration/#rule-options">common options</a> <code>severity</code>, <code>exclude</code> and <code>include</code>.</p><h2 id="examples"><a class="anchor" href="#examples" aria-hidden="true">#</a>Examples</h2><figure class="example bad"><figcaption>Reported</figcaption><pre class="lang-dart"><code>String s1(Color c) {
+<span class="hit">  <mark title="This switch statement can be converted to a switch expression."><span class="k">switch</span></mark> (c) {</span>
+    <span class="k">case</span> Color.red:
+      <span class="k">return</span> <span class="s">&#39;r&#39;</span>;
+    <span class="k">case</span> Color.green:
+      <span class="k">return</span> <span class="s">&#39;g&#39;</span>;
+    <span class="k">case</span> Color.blue:
+      <span class="k">return</span> <span class="s">&#39;b&#39;</span>;
+  }
+}</code></pre><ul class="messages"><li>This switch statement can be converted to a switch expression.</li></ul></figure><figure class="example good"><figcaption>Not reported</figcaption><pre class="lang-dart"><code>String s6(int i) {
+  <span class="k">switch</span> (i) {
+    <span class="k">case</span> <span class="n">1</span>:
+    <span class="k">case</span> <span class="n">2</span>:
+      <span class="k">return</span> <span class="s">&#39;a&#39;</span>;
+    <span class="k">default</span>:
+      <span class="k">return</span> <span class="s">&#39;c&#39;</span>;
+  }
+}</code></pre></figure><h2 id="configuration"><a class="anchor" href="#configuration" aria-hidden="true">#</a>Configuration</h2><p>Enable it in the <code>fvet:</code> section of <code>analysis_options.yaml</code>, shown with its options' defaults:</p><pre class="lang-yaml"><code><span class="a">fvet</span>:
+  <span class="a">rules</span>:
+    - <span class="a">prefer-switch-expression</span>:
+        <span class="a">ignore-fallthrough-cases</span>: <span class="k">false</span></code></pre>
+<p>To ignore an issue: <code>// ignore: prefer-switch-expression</code> on the line or the line before, or <code>// ignore_for_file: prefer-switch-expression</code> in the file (<a href="../../configuration/#ignore-comments">ignore comments</a>). Run only this rule with <code>fvet analyze --only-rules=prefer-switch-expression .</code></p>
+</article>
+</main>
+</div>
+<footer><span>fvet 1.0.0 · free for personal and commercial use · closed source</span><span><a href="../../feedback/">Feedback</a> · <a href="https://github.com/kem-labs/fvet/issues">Issues</a> · <a href="https://github.com/kem-labs/fvet/releases">Releases</a></span></footer>
+<script src="../../search-index.js" defer></script>
+<script src="../../assets/site.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en" data-root="../../">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>fvet init baseline · fvet</title>
+<meta name="description" content="Generate baseline.">
+<link rel="canonical" href="https://kem-labs.github.io/fvet/commands/init-baseline/">
+<link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/site.css">
+<script>try{var t=localStorage.getItem("fvet-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the content</a>
+<header class="top">
+<button class="menu" aria-label="Menu" aria-expanded="false"></button>
+<a class="brand" href="../../"><svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="var(--brand)"/><path d="M9 16.5l4.5 4.5L23 11.5" fill="none" stroke="var(--brand-fg)" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>fvet</span></a>
+<nav class="main" aria-label="Sections"><a href="../../rules/">Rules</a><a href="../../metrics/">Metrics</a><a href="../../commands/">Commands</a><a href="../../configuration/">Configuration</a><a href="../../ci/">CI</a></nav>
+<div class="search" role="search"><input type="search" id="q" placeholder="Search" aria-label="Search the documentation" autocomplete="off" spellcheck="false"><kbd>/</kbd><div class="results" id="results" role="listbox" hidden></div></div>
+<a class="gh" href="https://github.com/kem-labs/fvet" aria-label="fvet on GitHub" title="fvet on GitHub"><svg viewBox="0 0 16 16" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></a>
+<button class="theme" aria-label="Switch between light and dark" title="Light or dark"></button>
+</header>
+<div class="page">
+<nav class="side" aria-label="Documentation"><h2>Get started</h2><ul><li><a href="../../">Overview</a></li><li><a href="../../install/">Install</a></li><li><a href="../../quick-start/">Quick start</a></li></ul><h2>Guides</h2><ul><li><a href="../../configuration/">Configuration</a></li><li><a href="../../presets/">Presets</a></li><li><a href="../../baselines/">Baselines</a></li><li><a href="../../reporters/">Reporters</a></li><li><a href="../../ci/">CI</a></li><li><a href="../../custom-rules/">Custom rules</a></li></ul><h2>Reference</h2><ul><li><a href="../../rules/">Rules</a></li><li><a href="../../metrics/">Metrics</a></li><li><a href="../../commands/" aria-current="page">Commands</a></li></ul><h2>Help</h2><ul><li><a href="../../feedback/">Feedback</a></li></ul></nav>
+<main id="main">
+<article>
+<p class="crumbs"><a href="../../commands/">Commands</a></p><h1><code>fvet init baseline</code></h1><p class="lead">Generate baseline.</p><h2 id="usage"><a class="anchor" href="#usage" aria-hidden="true">#</a>Usage</h2><pre class="help"><code>Usage: fvet init baseline [arguments] &lt;directories&gt;
+-h, --help                                     Print this usage information.
+
+    --all                                      Run all fvet commands.
+    --analyze                                  Run fvet analyze (alias &#39;--a&#39;).
+    --metrics                                  Run fvet calculate-metrics (alias &#39;--cm&#39;).
+    --code-duplication                         Run fvet check-code-duplication (alias &#39;--cd&#39;).
+    --unused-code                              Run fvet check-unused-code (alias &#39;--uc&#39;).
+    --unused-files                             Run fvet check-unused-files (alias &#39;--uf&#39;).
+    --unused-l10n                              Run fvet check-unused-l10n (alias &#39;--ul&#39;).
+    --unnecessarily-public-code                Run fvet check-unnecessarily-public-code (alias &#39;--upc&#39;).
+    --unnecessarily-mutable-fields             Run fvet check-unnecessarily-mutable-fields (alias &#39;--umf&#39;).
+    --dependencies                             Run fvet check-dependencies (alias &#39;--d&#39;).
+    --parameters                               Run fvet check-parameters (alias &#39;--p&#39;).
+    --exports-completeness                     Run fvet check-exports-completeness (alias &#39;--ec&#39;).
+
+-t, --type=&#34;exact&#34;                             Baseline sensitivity level.
+
+          [exact] (default)                    Invalidate baseline issues when the exact issue area changes.
+          [line]                               Invalidate baseline issues when the issue line changes.
+          [file]                               Invalidate baseline issues when the containing file changes.
+
+    --update                                   Remove already addressed issues from the existing baseline file.
+    --merge                                    Update only the passed type of issues in the existing baseline file.
+
+    --exclude-public-api                       Exclude publicly exported code from the analysis output.
+
+    --no-exclude-overridden                    Include overridden members into the unused code and parameters analysis.
+
+Analyze options:
+    --include-rules=&#34;rule-id1,rule-id2,...&#34;    Include additional lint rules that are not listed in the config.
+    --exclude-rules=&#34;rule-id1,rule-id2,...&#34;    Exclude lint rules from analysis.
+    --only-rules=&#34;rule-id1,rule-id2,...&#34;       Analyze only with the passed lint rules.
+
+Code duplication options:
+    --per-package                              Compare code for duplications only within one package.
+    --exclude-overrides                        Exclude methods marked with @override.
+    --lines-threshold                          Minimum number of lines for a duplication entry.
+                                               (defaults to &#34;3&#34;)
+    --entries-threshold                        Minimum number of duplication entries to report.
+                                               (defaults to &#34;1&#34;)
+
+Unused localization options:
+-p, --class-pattern=&#34;^AppLocalizations$&#34;       Regular expression for class names to detect classes that provide localization.
+                                               (defaults to &#34;^AppLocalizations$&#34;)
+
+Dependencies options:
+    --ignored-packages                         Package names that should be ignored.
+                                               (for example, --ignored-packages=&#34;my-package,other,...&#34;)
+
+Parameters options:
+    --no-show-unnecessary-nullable             Exclude unnecessary nullable parameters.
+    --no-show-never-passed                     Exclude never passed optional parameters.
+    --no-show-always-passed                    Exclude always passed optional parameters that can be made non-optional.
+    --show-same-value                          Include parameters that always get the same constant argument.
+    --show-unused-default-value                Include parameters with default values that always get an argument.
+    --show-unused-vft                          Include @visibleForTesting parameters that are never used in tests.
+    --show-broad-types                         Include parameters whose types can be made more specific.
+
+    --print-config                             Print resolved config.
+
+    --root-folder=&#34;./&#34;                         Root folder.
+                                               (defaults to the current folder)
+-s, --sdk-path                                 The path to the Dart SDK directory.
+-e, --exclude=&#34;{**/*.g.dart}&#34;                  Files to exclude (in Glob syntax).
+                                               (defaults to &#34;{**/*.g.dart,**/*.freezed.dart,**/*.mapper.dart}&#34;)
+    --root-exclude                             Files to exclude, relative to the root folder (in Glob syntax).
+
+    --[no-]congratulate                        Show output even when there are no issues.
+
+    --verbose                                  Show verbose logs.
+
+    --no-cache                                 Do not read or write fvet&#39;s cache (also FVET_NO_CACHE=1).
+    --cache-dir=&#34;folder&#34;                       fvet&#39;s cache folder (also FVET_CACHE_DIR).
+                                               (defaults to the user cache folder)
+    --timings                                  Print phase timings and peak memory to stderr.
+    --workers=&#34;n&#34;                              Worker goroutines (default: one per CPU).</code></pre><p>Records the issues a project has now in baseline files, so that every command then reports only the issues that come after. It runs the commands its flags select (the flags, their aliases and their options are <code>run</code>&#39;s, see <a href="../../commands/run/">run</a>) over one analysis, and writes their issues, not a report: stdout says <code>✔ Successfully generated the baseline for N issues. &lt;time&gt;</code> and a blank line. N counts every issue the commands found (for calculate-metrics, each value measured and each file measured), but analyze&#39;s issues in a <code>pubspec.yaml</code>, which are baselined but left out of N.</p>
+<h2 id="the-files"><a class="anchor" href="#the-files" aria-hidden="true">#</a>The files</h2>
+<ul>
+<li>A file&#39;s issues go into the baseline file of the folder of its analysis options (the nearest <code>analysis_options.yaml</code> at or above it), or of the root folder when there is none: one file per folder (a package without its own options file inside a workspace that has one goes into the workspace&#39;s).</li>
+<li>The baseline file is <code>fvet_baseline.json</code>, the one file fvet writes and reads.</li>
+<li>Its format: <code>date</code> (UTC, <code>2026-12-22 14:15:12.202408Z</code>), <code>version</code> (fvet&#39;s), <code>sensitivity</code>, and <code>commands</code>, by command key (<code>analyze</code>, <code>metrics</code>, <code>code-duplications</code>, <code>unused-code</code>, <code>unused-files</code>, <code>unused-l10n</code>, <code>dependencies</code>, <code>parameters</code>, <code>exports-completeness</code>, <code>unnecessarily-public-code</code>, <code>unnecessarily-mutable-fields</code>, in this order whatever the order they ran in), then the path relative to the folder, then the rule or issue id, then the MD5 hashes of the issues, in the order they were found. Two-space indent, no newline at the end.</li>
+<li>
+<p>What a hash covers is <code>--type</code> (<code>-t</code>, default <code>exact</code>):</p>
+<div class="table"><table>
+<thead><tr><th>type</th><th>hash of</th><th>the issue comes back when</th></tr></thead>
+<tbody>
+<tr><td><code>exact</code></td><td>the issue&#39;s source text</td><td>that text changes (moving it is fine)</td></tr>
+<tr><td><code>line</code></td><td>the source text and its start line</td><td>the text or its line changes</td></tr>
+<tr><td><code>file</code></td><td>the file&#39;s MD5 (hexadecimal): one hash for all its issues</td><td>anything in the file changes</td></tr>
+</tbody></table></div>
+<p>The source text is the issue&#39;s span; a hash is MD5, written in hexadecimal. An issue without a location (check-unused-files&#39;) is the hash of its path as the file lists it, whatever the type. Hashes are a set: a third copy of a text two baselined issues have is baselined too. A file with a missing or unknown <code>sensitivity</code> is read as <code>exact</code>; unknown fields are ignored.</p>
+</li>
+<li>The commands&#39; default <code>--exclude</code> (generated files) is not applied, as in <code>run</code>: their issues are baselined too. calculate-metrics&#39; violations (high and very high) are baselined, not the values below them.</li>
+<li>A folder in which the commands found nothing gets no file; an old file there stays as it is.</li>
+</ul>
+<h2 id="update-and-merge"><a class="anchor" href="#update-and-merge" aria-hidden="true">#</a>--update and --merge</h2>
+<ul>
+<li>Without them a folder&#39;s file is replaced by what this run found.</li>
+<li><code>--update</code> keeps, of each command run, only the issues the folder&#39;s old file lists: it removes the issues fixed since, and adds none. A file left with nothing is deleted. It warns <code>The &#39;--update&#39; flag has no effect because there is no existing baseline.</code> when no folder with issues has an old file, and <code>The &#39;--update&#39; flag is used with more commands than the initial baseline which can lead to missing entries.</code> when a command found issues in a folder whose old file keeps none of them (each followed by <code>Try running the command without the flag.</code>).</li>
+<li><code>--merge</code> keeps the old file&#39;s other commands and replaces those run; a command run whose part is empty (nothing found, or nothing left with <code>--update</code>) keeps its old part. With both, the commands run are updated and the others kept.</li>
+</ul>
+<h2 id="how-every-command-uses-it"><a class="anchor" href="#how-every-command-uses-it" aria-hidden="true">#</a>How every command uses it</h2>
+<p>analyze, calculate-metrics, the nine <code>check-*</code> commands, <code>run</code>, <code>fix</code> of every <code>--type</code> and <code>init lints-preview --no-baseline-violations</code> read the baseline of each file&#39;s folder and leave out the issues it lists (nothing turns it off; <code>init baseline</code> itself reads none). A report shows nothing of what was left out and its totals count what it shows; calculate-metrics keeps a baselined value at the level &#34;below&#34;, its console message starting <code>(baselined) </code> (shown with <code>--report-all</code>). <code>fix</code> fixes none of them.</p>
+<p>Every reporter gets the issues after the baseline: console, json, html and the machine-readable reporters (codeclimate, gitlab, checkstyle, sonar, github) show none of what it lists. A baselined calculate-metrics value is a &#34;below&#34; value in each of them: with <code>--report-all</code>, Code Climate and GitLab <code>info</code>, Checkstyle <code>ignore</code>, Sonar the metric&#39;s rule without a suffix (LOW), JSON <code>&#34;level&#34;: &#34;below&#34;</code>, its message still saying it exceeds the threshold; <code>(baselined)</code> is added only by the console report (before the message) and the HTML report (after the level: <code>violation level: below (baselined)</code>). Without <code>--report-all</code>, Checkstyle lists its file empty (<code>&lt;file name=&#34;lib/a.dart&#34;/&gt;</code>), as for any file whose values are all below.</p>
+<h2 id="options-and-usage-errors"><a class="anchor" href="#options-and-usage-errors" aria-hidden="true">#</a>Options and usage errors</h2>
+<p><code>run</code>&#39;s commands and options, <code>--type</code>, <code>--update</code>, <code>--merge</code>, and <code>--reporter</code> (only <code>console</code>). Usage errors (exit 64, the message on stderr, the usage on stdout): no command (<code>Specify at least one command to run (e.g. --analyze).</code>, after a blank line, twice), a <code>--reporter</code> other than console, and run&#39;s &#34;have no effect unless&#34; errors. The help says <code>Run fvet analyze</code>, and the file holds fvet&#39;s version.</p>
+<p><code>--all</code> runs every command <code>run</code> has (<code>all</code>); an option <code>run</code> does not have is an unknown option (<code>analyze_widgets</code>).</p>
+<p>In the analyze part, the rules of a file come in the order of their first issue in it (<code>analyze</code>).</p>
+
+</article>
+</main>
+</div>
+<footer><span>fvet 1.0.0 · free for personal and commercial use · closed source</span><span><a href="../../feedback/">Feedback</a> · <a href="https://github.com/kem-labs/fvet/issues">Issues</a> · <a href="https://github.com/kem-labs/fvet/releases">Releases</a></span></footer>
+<script src="../../search-index.js" defer></script>
+<script src="../../assets/site.js" defer></script>
+</body>
+</html>

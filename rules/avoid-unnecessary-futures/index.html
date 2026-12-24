@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en" data-root="../../">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>avoid-unnecessary-futures · fvet</title>
+<meta name="description" content="Reports an async function, method, getter or closure that never waits for anything.">
+<link rel="canonical" href="https://kem-labs.github.io/fvet/rules/avoid-unnecessary-futures/">
+<link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/site.css">
+<script>try{var t=localStorage.getItem("fvet-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the content</a>
+<header class="top">
+<button class="menu" aria-label="Menu" aria-expanded="false"></button>
+<a class="brand" href="../../"><svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="var(--brand)"/><path d="M9 16.5l4.5 4.5L23 11.5" fill="none" stroke="var(--brand-fg)" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>fvet</span></a>
+<nav class="main" aria-label="Sections"><a href="../../rules/">Rules</a><a href="../../metrics/">Metrics</a><a href="../../commands/">Commands</a><a href="../../configuration/">Configuration</a><a href="../../ci/">CI</a></nav>
+<div class="search" role="search"><input type="search" id="q" placeholder="Search" aria-label="Search the documentation" autocomplete="off" spellcheck="false"><kbd>/</kbd><div class="results" id="results" role="listbox" hidden></div></div>
+<a class="gh" href="https://github.com/kem-labs/fvet" aria-label="fvet on GitHub" title="fvet on GitHub"><svg viewBox="0 0 16 16" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></a>
+<button class="theme" aria-label="Switch between light and dark" title="Light or dark"></button>
+</header>
+<div class="page">
+<nav class="side" aria-label="Documentation"><h2>Get started</h2><ul><li><a href="../../">Overview</a></li><li><a href="../../install/">Install</a></li><li><a href="../../quick-start/">Quick start</a></li></ul><h2>Guides</h2><ul><li><a href="../../configuration/">Configuration</a></li><li><a href="../../presets/">Presets</a></li><li><a href="../../baselines/">Baselines</a></li><li><a href="../../reporters/">Reporters</a></li><li><a href="../../ci/">CI</a></li><li><a href="../../custom-rules/">Custom rules</a></li></ul><h2>Reference</h2><ul><li><a href="../../rules/" aria-current="page">Rules</a></li><li><a href="../../metrics/">Metrics</a></li><li><a href="../../commands/">Commands</a></li></ul><h2>Help</h2><ul><li><a href="../../feedback/">Feedback</a></li></ul></nav>
+<main id="main">
+<article>
+<p class="crumbs"><a href="../../rules/">Rules</a> / <a href="../../rules/#common">common</a></p><h1 class="rule-id">avoid-unnecessary-futures</h1><dl class="facts"><div><dt>Category</dt><dd><a href="../../rules/#common">common</a></dd></div><div><dt>Severity</dt><dd><span class="sev sev-warning">warning</span></dd></div><div><dt>Fix</dt><dd><span class="badge fix">fix</span></dd></div><div><dt>In <code>recommended</code></dt><dd><span class="badge rec">recommended</span></dd></div><div><dt>Tags</dt><dd><a class="tag" href="../../presets/#maintainability">maintainability</a> <a class="tag" href="../../presets/#async">async</a> <a class="tag" href="../../presets/#recommended">recommended</a></dd></div><div><dt>Effort</dt><dd>2 min</dd></div><div><dt>Since</dt><dd>fvet 1.0.0</dd></div></dl><p>Reports an <code>async</code> function, method, getter or closure that never waits for anything. Its Future only wraps a value the function already has, so callers wait for nothing; a sync function says what really happens. <code>async*</code> generators are not checked. The declared return type is reported, or the <code>async</code> keyword when there is none (closures, untyped functions).</p>
+<p>A body is not reported when:</p>
+<ul>
+<li>it uses <code>await</code> or <code>await for</code>, outside nested functions;</li>
+<li>an expression body&#39;s value is a <code>Future</code> (nullable or not; a <code>FutureOr</code> or a class implementing <code>Future</code> doesn&#39;t count);</li>
+<li>a <code>return</code> in a block body, outside nested functions, has a <code>Future</code> or a <code>FutureOr</code> value.</li>
+</ul>
+<p>Not reported either: methods annotated <code>@override</code> (methods that implement or override another without the annotation are reported), methods of an abstract or sealed class whose body is <code>{}</code> or <code>=&gt; null</code>, and closures passed as an argument or assigned (not used to initialize a variable) where the parameter or the target is a function type returning a <code>Future</code>, a <code>FutureOr</code> or a type parameter. A function type returning <code>dynamic</code>, <code>void</code> or <code>Object</code> doesn&#39;t keep the closure from being reported.</p>
+<p>The fix removes <code>async</code> and changes a declared <code>Future&lt;T&gt;</code> or <code>FutureOr&lt;T&gt;</code>, nullable or not, into <code>T</code>; <code>void</code> stays. Since that changes the function&#39;s type, fvet offers it only where it can check, inside the library and its parts, that the code still compiles and works the same:</p>
+<ul>
+<li>public functions, methods and getters declared <code>void</code>: the fix keeps their type, so no reference or override in another library can break;</li>
+<li>local and private functions, methods and getters, when no other declaration of the library has the same private name (no override), the values returned fit <code>T</code>, and every reference calls the function as a statement, awaits it, returns it from an <code>async</code> function or passes it where a <code>T</code> is accepted; a tear-off must be passed or assigned where a function returning <code>T</code> (or <code>void</code>, <code>dynamic</code>, <code>Object?</code>) fits;</li>
+<li>closures, when the parameter, assignment target or declared variable type accepts the sync closure, or the closure is called right away as a statement;</li>
+<li>not when the body has a <code>throw</code> or <code>rethrow</code>: the error would be thrown at the call instead of failing the Future.</li>
+</ul>
+<p>These are reported without a fix:</p>
+<ul>
+<li>public declarations returning a <code>Future</code> or <code>FutureOr</code>: the fix changes a type that other libraries may use;</li>
+<li>private and local functions used as Futures (<code>.then</code>, <code>unawaited</code>, <code>await</code> of a <code>void</code> result, a <code>Future</code> variable, a tear-off passed as a Future-returning callback, a return from a sync function), overridden private methods, and bodies returning a <code>FutureOr</code> or a class implementing <code>Future</code>, or with a raw <code>Future</code> return type: the result wouldn&#39;t compile;</li>
+<li>closures in a typed list or a variable without a declared type, or whose block body can end where the context needs a non-nullable value;</li>
+<li>fixes that build on each other: once a private function is sync, a function returning it in a conditional expression would be reported in the next round and its fix wouldn&#39;t compile (<code>int choose(bool flag) =&gt; flag ? _value() : Future.value(1)</code>).</li>
+</ul>
+<h2 id="examples"><a class="anchor" href="#examples" aria-hidden="true">#</a>Examples</h2><figure class="example bad"><figcaption>Reported</figcaption><pre class="lang-dart"><code><span class="hit"><mark title="Unnecessary &#39;Future&#39; return type. Try rewriting the function to be a sync function instead.">Future&lt;int&gt;</mark> blockWithoutAwait() <span class="k">async</span> {</span>
+  <span class="k">return</span> <span class="n">1</span>;
+}</code></pre><ul class="messages"><li>Unnecessary &#39;Future&#39; return type. Try rewriting the function to be a sync function instead.</li></ul></figure><figure class="example good"><figcaption>Not reported</figcaption><pre class="lang-dart"><code>Future&lt;int&gt; load() <span class="k">async</span> {
+  <span class="k">await</span> Future&lt;<span class="k">void</span>&gt;.delayed(Duration.zero);
+  <span class="k">return</span> <span class="n">1</span>;
+}</code></pre></figure><h2 id="configuration"><a class="anchor" href="#configuration" aria-hidden="true">#</a>Configuration</h2><p>Enable it in the <code>fvet:</code> section of <code>analysis_options.yaml</code>:</p><pre class="lang-yaml"><code><span class="a">fvet</span>:
+  <span class="a">rules</span>:
+    - avoid-unnecessary-futures</code></pre>
+<p>To ignore an issue: <code>// ignore: avoid-unnecessary-futures</code> on the line or the line before, or <code>// ignore_for_file: avoid-unnecessary-futures</code> in the file (<a href="../../configuration/#ignore-comments">ignore comments</a>). Run only this rule with <code>fvet analyze --only-rules=avoid-unnecessary-futures .</code></p>
+</article>
+</main>
+</div>
+<footer><span>fvet 1.0.0 · free for personal and commercial use · closed source</span><span><a href="../../feedback/">Feedback</a> · <a href="https://github.com/kem-labs/fvet/issues">Issues</a> · <a href="https://github.com/kem-labs/fvet/releases">Releases</a></span></footer>
+<script src="../../search-index.js" defer></script>
+<script src="../../assets/site.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en" data-root="../../">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>avoid-unnecessary-statements · fvet</title>
+<meta name="description" content="Reports statements that have no effect, which are usually leftovers of an edit or a call whose parentheses were forgotten.">
+<link rel="canonical" href="https://kem-labs.github.io/fvet/rules/avoid-unnecessary-statements/">
+<link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/site.css">
+<script>try{var t=localStorage.getItem("fvet-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the content</a>
+<header class="top">
+<button class="menu" aria-label="Menu" aria-expanded="false"></button>
+<a class="brand" href="../../"><svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="var(--brand)"/><path d="M9 16.5l4.5 4.5L23 11.5" fill="none" stroke="var(--brand-fg)" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>fvet</span></a>
+<nav class="main" aria-label="Sections"><a href="../../rules/">Rules</a><a href="../../metrics/">Metrics</a><a href="../../commands/">Commands</a><a href="../../configuration/">Configuration</a><a href="../../ci/">CI</a></nav>
+<div class="search" role="search"><input type="search" id="q" placeholder="Search" aria-label="Search the documentation" autocomplete="off" spellcheck="false"><kbd>/</kbd><div class="results" id="results" role="listbox" hidden></div></div>
+<a class="gh" href="https://github.com/kem-labs/fvet" aria-label="fvet on GitHub" title="fvet on GitHub"><svg viewBox="0 0 16 16" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></a>
+<button class="theme" aria-label="Switch between light and dark" title="Light or dark"></button>
+</header>
+<div class="page">
+<nav class="side" aria-label="Documentation"><h2>Get started</h2><ul><li><a href="../../">Overview</a></li><li><a href="../../install/">Install</a></li><li><a href="../../quick-start/">Quick start</a></li></ul><h2>Guides</h2><ul><li><a href="../../configuration/">Configuration</a></li><li><a href="../../presets/">Presets</a></li><li><a href="../../baselines/">Baselines</a></li><li><a href="../../reporters/">Reporters</a></li><li><a href="../../ci/">CI</a></li><li><a href="../../custom-rules/">Custom rules</a></li></ul><h2>Reference</h2><ul><li><a href="../../rules/" aria-current="page">Rules</a></li><li><a href="../../metrics/">Metrics</a></li><li><a href="../../commands/">Commands</a></li></ul><h2>Help</h2><ul><li><a href="../../feedback/">Feedback</a></li></ul></nav>
+<main id="main">
+<article>
+<p class="crumbs"><a href="../../rules/">Rules</a> / <a href="../../rules/#common">common</a></p><h1 class="rule-id">avoid-unnecessary-statements</h1><dl class="facts"><div><dt>Category</dt><dd><a href="../../rules/#common">common</a></dd></div><div><dt>Severity</dt><dd><span class="sev sev-warning">warning</span></dd></div><div><dt>Fix</dt><dd><span class="badge fix">fix</span></dd></div><div><dt>In <code>recommended</code></dt><dd><span class="badge rec">recommended</span></dd></div><div><dt>Tags</dt><dd><a class="tag" href="../../presets/#correctness">correctness</a> <a class="tag" href="../../presets/#control-flow">control-flow</a> <a class="tag" href="../../presets/#cwe">cwe</a> <a class="tag" href="../../presets/#unused-code">unused-code</a> <a class="tag" href="../../presets/#recommended">recommended</a></dd></div><div><dt>Effort</dt><dd>2 min</dd></div><div><dt>Since</dt><dd>fvet 1.0.0</dd></div></dl><p>Reports statements that have no effect, which are usually leftovers of an edit or a call whose parentheses were forgotten.</p>
+<p>Two kinds of statement are reported. The first is an expression statement that only reads a name: a variable, field or getter (<code>count;</code>, <code>box.length;</code>, <code>math.pi;</code>), a method or function without the call (<code>refresh;</code>), a null-aware property (<code>user?.name;</code>) or a property of a property (<code>list.first.isEven;</code>), in parentheses or not. Longer chains, <code>this.</code> and <code>super.</code> accesses, type names, literals, calls and other expressions are not reported, and neither is a statement that is the direct body of an <code>if</code> or a loop rather than part of a block or switch case.</p>
+<p>The second is an <code>if</code> without <code>else</code> whose only statement is <code>return;</code>, when the function would return right after the <code>if</code> anyway: the <code>if</code> is the last statement of the function body, or of a block, <code>if</code> branch, <code>try</code> or <code>catch</code> block or switch case that is itself last on the way out of the function. A loop body is not on that way.</p>
+<p>The statement is reported. The fix removes it and keeps the comments before, inside and after it: a statement alone on its lines goes with them, and a comment after it on its last line stays there. A statement that is all a switch case holds, when another case follows, is reported without a fix: removing it would make the case fall through to the next one.</p>
+<p>A statement that can run code is reported without a fix too, since removing it would change what the program does. That is a read of a getter (declared in a class, an extension or at the top level, through <code>a.b</code> or <code>C.b</code> too, such as <code>list.length</code>), of a <code>late</code> variable (its initializer runs on the first read, or the read throws when nothing was assigned), of a static or top-level variable with an initializer (Dart runs the initializer on the first read, which code sometimes relies on, as in <code>_staleConnectionsCancelled;</code>), of an abstract or external field, or of a <code>dynamic</code> value. For an <code>if</code>, the condition must be made only of such harmless reads, literals, <code>!</code>, <code>&amp;&amp;</code>, <code>||</code>, <code>is</code>, comparisons of numbers and <code>==</code> or <code>!=</code> with <code>null</code> or between numbers, strings or booleans; a call or any other operator may run code. Plain fields, parameters, local variables, constants and functions named without a call stay fixable, and so do names that do not resolve (<code>Undefined;</code>, <code>o.undefined;</code> on a non-<code>dynamic</code> value), which do not compile.</p>
+<p>The end of a <code>while</code> or <code>do</code> loop body or of a <code>finally</code> block is not the end of the function, so <code>if (done) return;</code> there is not reported: removing it would make the loop run again, or let the exception that the <code>finally</code> block swallowed propagate. A statement whose removal would empty a switch case that other cases follow, which would then run the next case&#39;s statements, is reported without a fix.</p>
+<h2 id="examples"><a class="anchor" href="#examples" aria-hidden="true">#</a>Examples</h2><figure class="example bad"><figcaption>Reported</figcaption><pre class="lang-dart"><code><span class="k">void</span> ifReturns(bool b) {
+  print(<span class="n">1</span>);
+<span class="hit">  <mark title="This statement is unnecessary. Try removing it."><span class="k">if</span></mark><mark title="This statement is unnecessary. Try removing it."> (b) {</mark></span>
+<mark title="This statement is unnecessary. Try removing it.">    </mark><mark title="This statement is unnecessary. Try removing it."><span class="k">return</span></mark><mark title="This statement is unnecessary. Try removing it.">;</mark>
+<mark title="This statement is unnecessary. Try removing it.">  }</mark>
+}</code></pre><ul class="messages"><li>This statement is unnecessary. Try removing it.</li></ul></figure><figure class="example fixed"><figcaption>After <code>fvet fix</code></figcaption><pre class="lang-dart"><code><span class="k">void</span> ifReturns(bool b) {
+  print(<span class="n">1</span>);
+}</code></pre></figure><figure class="example good"><figcaption>Not reported</figcaption><pre class="lang-dart"><code><span class="k">class</span> Box {
+  int field = <span class="n">0</span>;
+  int <span class="k">get</span> getter =&gt; field;
+  int method() =&gt; field;
+  <span class="k">static</span> int stat = <span class="n">0</span>;
+  <span class="k">void</span> <span class="k">Function</span>()? callback;
+  List&lt;int&gt; list = [];
+}</code></pre></figure><h2 id="configuration"><a class="anchor" href="#configuration" aria-hidden="true">#</a>Configuration</h2><p>Enable it in the <code>fvet:</code> section of <code>analysis_options.yaml</code>:</p><pre class="lang-yaml"><code><span class="a">fvet</span>:
+  <span class="a">rules</span>:
+    - avoid-unnecessary-statements</code></pre>
+<p>To ignore an issue: <code>// ignore: avoid-unnecessary-statements</code> on the line or the line before, or <code>// ignore_for_file: avoid-unnecessary-statements</code> in the file (<a href="../../configuration/#ignore-comments">ignore comments</a>). Run only this rule with <code>fvet analyze --only-rules=avoid-unnecessary-statements .</code></p>
+</article>
+</main>
+</div>
+<footer><span>fvet 1.0.0 · free for personal and commercial use · closed source</span><span><a href="../../feedback/">Feedback</a> · <a href="https://github.com/kem-labs/fvet/issues">Issues</a> · <a href="https://github.com/kem-labs/fvet/releases">Releases</a></span></footer>
+<script src="../../search-index.js" defer></script>
+<script src="../../assets/site.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en" data-root="../../">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>provide-icon-semantic-label · fvet</title>
+<meta name="description" content="Reports an Icon or ImageIcon created without a semanticLabel.">
+<link rel="canonical" href="https://kem-labs.github.io/fvet/rules/provide-icon-semantic-label/">
+<link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/site.css">
+<script>try{var t=localStorage.getItem("fvet-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the content</a>
+<header class="top">
+<button class="menu" aria-label="Menu" aria-expanded="false"></button>
+<a class="brand" href="../../"><svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="var(--brand)"/><path d="M9 16.5l4.5 4.5L23 11.5" fill="none" stroke="var(--brand-fg)" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>fvet</span></a>
+<nav class="main" aria-label="Sections"><a href="../../rules/">Rules</a><a href="../../metrics/">Metrics</a><a href="../../commands/">Commands</a><a href="../../configuration/">Configuration</a><a href="../../ci/">CI</a></nav>
+<div class="search" role="search"><input type="search" id="q" placeholder="Search" aria-label="Search the documentation" autocomplete="off" spellcheck="false"><kbd>/</kbd><div class="results" id="results" role="listbox" hidden></div></div>
+<a class="gh" href="https://github.com/kem-labs/fvet" aria-label="fvet on GitHub" title="fvet on GitHub"><svg viewBox="0 0 16 16" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></a>
+<button class="theme" aria-label="Switch between light and dark" title="Light or dark"></button>
+</header>
+<div class="page">
+<nav class="side" aria-label="Documentation"><h2>Get started</h2><ul><li><a href="../../">Overview</a></li><li><a href="../../install/">Install</a></li><li><a href="../../quick-start/">Quick start</a></li></ul><h2>Guides</h2><ul><li><a href="../../configuration/">Configuration</a></li><li><a href="../../presets/">Presets</a></li><li><a href="../../baselines/">Baselines</a></li><li><a href="../../reporters/">Reporters</a></li><li><a href="../../ci/">CI</a></li><li><a href="../../custom-rules/">Custom rules</a></li></ul><h2>Reference</h2><ul><li><a href="../../rules/" aria-current="page">Rules</a></li><li><a href="../../metrics/">Metrics</a></li><li><a href="../../commands/">Commands</a></li></ul><h2>Help</h2><ul><li><a href="../../feedback/">Feedback</a></li></ul></nav>
+<main id="main">
+<article>
+<p class="crumbs"><a href="../../rules/">Rules</a> / <a href="../../rules/#flutter">flutter</a></p><h1 class="rule-id">provide-icon-semantic-label</h1><dl class="facts"><div><dt>Category</dt><dd><a href="../../rules/#flutter">flutter</a></dd></div><div><dt>Severity</dt><dd><span class="sev sev-warning">warning</span></dd></div><div><dt>Fix</dt><dd>no</dd></div><div><dt>In <code>recommended</code></dt><dd>no</dd></div><div><dt>Tags</dt><dd><a class="tag" href="../../presets/#correctness">correctness</a> <a class="tag" href="../../presets/#accessibility">accessibility</a></dd></div><div><dt>Effort</dt><dd>2 min</dd></div><div><dt>Since</dt><dd>fvet 1.0.0</dd></div></dl><p>Reports an <code>Icon</code> or <code>ImageIcon</code> created without a <code>semanticLabel</code>. An icon shows a picture and nothing else, so a screen reader has nothing to say for it unless it gets a label. An icon that is only decoration can be wrapped in <code>ExcludeSemantics</code> instead, so screen readers skip it.</p>
+<p>Every constructor counts, and so does a type alias; a subclass does not. A <code>semanticLabel</code> argument is enough whatever its value, <code>null</code> included, unless <code>allow-empty</code> is <code>false</code>: then a label that is an empty string literal (<code>&#39;&#39;</code>, <code>&#34;&#34;</code>, or adjacent empty strings) is reported too, at the argument. The classes are recognized by name, whatever library declares them, but they must be Flutter widgets. The class name is reported.</p>
+<p>The rule looks at the same code as <code>prefer-icon-button-tooltip</code>: what the walk through a function, method or getter declared to return widgets reaches (see that rule for which statements the walk skips). An <code>ExcludeSemantics</code> or an <code>IconButton</code> around the icon (the class by name, through a type alias too) exempts it, at any depth and across closures; an icon button&#39;s tooltip already names it. A <code>Semantics</code> widget doesn&#39;t count. Field initializers and top-level variables are not checked.</p>
+<p>Icons kept in local variables follow the walk in two more ways:</p>
+<ul>
+<li>An icon in a local variable&#39;s initializer is not reported when the function wraps the variable later in an <code>ExcludeSemantics</code> or <code>IconButton</code>: the wrapper&#39;s arguments mention the variable, or a local variable built from it. As for <code>prefer-gestures-semantics-role</code>, the wrapper must be in a statement of the function&#39;s body (in a nested block, a loop, a <code>switch</code> or a <code>try</code>, or in both branches of an <code>if</code> with braces), or in a <code>return</code> statement directly in that body; closures with a block body that return widgets are not looked into.</li>
+<li>One issue is kept for each local variable&#39;s initializer, and one for all the assignments to a local variable: the last one. A closure with a block body inside it, and each block in that closure, keep their own last issue. Icons that are wrapped or labelled are not issues, so they don&#39;t hide an earlier icon. Outside local variables, every icon is reported.</li>
+</ul>
+<p>An icon assigned to a local variable in a nested block that the walk skips is still reported when a function that doesn&#39;t return widgets, holding a block-bodied closure that returns widgets, follows it in that block, as for <code>prefer-gestures-semantics-role</code>.</p>
+<p>An icon is reported once, even in a local widget function. <code>fvet fix</code> has no fix for this rule.</p>
+<h2 id="options"><a class="anchor" href="#options" aria-hidden="true">#</a>Options</h2><div class="table"><table class="options"><thead><tr><th>Option</th><th>Type</th><th>Default</th><th>Meaning</th></tr></thead><tbody><tr><td><code>allow-empty</code></td><td>boolean</td><td><code>true</code></td><td>When <code>false</code>, a <code>semanticLabel</code> that is an empty string literal is reported too.</td></tr></tbody></table></div><p class="note">Every rule also takes the <a href="../../configuration/#rule-options">common options</a> <code>severity</code>, <code>exclude</code> and <code>include</code>.</p><h2 id="examples"><a class="anchor" href="#examples" aria-hidden="true">#</a>Examples</h2><figure class="example bad"><figcaption>Reported</figcaption><pre class="lang-dart"><code>
+  <span class="a">@override</span>
+  Widget build(BuildContext context) {
+    <span class="k">return</span> Column(
+      children: [
+<span class="hit">        <span class="k">const</span> <mark title="Provide a semantic label to icons.">Icon</mark>(Icons.add),</span>
+<span class="hit">        <span class="k">const</span> <mark title="Provide a semantic label to icons.">m.Icon</mark>(Icons.add),</span>
+<span class="hit">        <span class="k">const</span> <mark title="Provide a semantic label to icons.">MyIcon</mark>(Icons.add),</span>
+<span class="hit">        <span class="k">new</span> <mark title="Provide a semantic label to icons.">Icon</mark>(Icons.add),</span>
+<span class="hit">        <mark title="Provide a semantic label to icons.">Icon</mark>.<span class="k">new</span>(Icons.add),</span>
+<span class="hit">        <span class="k">const</span> <mark title="Provide a semantic label to icons.">Icon</mark>(Icons.add, size: <span class="n">12</span>, applyTextScaling: <span class="k">true</span>),</span>
+<span class="hit">        <span class="k">const</span> <mark title="Provide a semantic label to icons.">ImageIcon</mark>(AssetImage(<span class="s">&#39;a.png&#39;</span>)),</span></code></pre><ul class="messages"><li>Provide a semantic label to icons.</li></ul></figure><figure class="example good"><figcaption>Not reported</figcaption><pre class="lang-dart"><code><span class="c">// Closures with a block body that return widgets are not looked into;</span>
+<span class="c">// other closures are, their return statements included.</span>
+Widget nonWidgetClosure() {
+  <span class="k">final</span> w = Icon(Icons.add);
+  print(() {
+    <span class="k">final</span> s = ExcludeSemantics(child: w);
+    <span class="k">return</span> <span class="n">1</span>;
+  });
+  <span class="k">return</span> w;
+}</code></pre></figure><h2 id="configuration"><a class="anchor" href="#configuration" aria-hidden="true">#</a>Configuration</h2><p>Enable it in the <code>fvet:</code> section of <code>analysis_options.yaml</code>, shown with its options' defaults:</p><pre class="lang-yaml"><code><span class="a">fvet</span>:
+  <span class="a">rules</span>:
+    - <span class="a">provide-icon-semantic-label</span>:
+        <span class="a">allow-empty</span>: <span class="k">true</span></code></pre>
+<p>To ignore an issue: <code>// ignore: provide-icon-semantic-label</code> on the line or the line before, or <code>// ignore_for_file: provide-icon-semantic-label</code> in the file (<a href="../../configuration/#ignore-comments">ignore comments</a>). Run only this rule with <code>fvet analyze --only-rules=provide-icon-semantic-label .</code></p>
+</article>
+</main>
+</div>
+<footer><span>fvet 1.0.0 · free for personal and commercial use · closed source</span><span><a href="../../feedback/">Feedback</a> · <a href="https://github.com/kem-labs/fvet/issues">Issues</a> · <a href="https://github.com/kem-labs/fvet/releases">Releases</a></span></footer>
+<script src="../../search-index.js" defer></script>
+<script src="../../assets/site.js" defer></script>
+</body>
+</html>

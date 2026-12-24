@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="en" data-root="../">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Configuration · fvet</title>
+<meta name="description" content="fvet reads its settings from the fvet: section of analysis_options.yaml, the file the Dart analyzer reads.">
+<link rel="canonical" href="https://kem-labs.github.io/fvet/configuration/">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/site.css">
+<script>try{var t=localStorage.getItem("fvet-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the content</a>
+<header class="top">
+<button class="menu" aria-label="Menu" aria-expanded="false"></button>
+<a class="brand" href="../"><svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="var(--brand)"/><path d="M9 16.5l4.5 4.5L23 11.5" fill="none" stroke="var(--brand-fg)" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>fvet</span></a>
+<nav class="main" aria-label="Sections"><a href="../rules/">Rules</a><a href="../metrics/">Metrics</a><a href="../commands/">Commands</a><a href="../configuration/">Configuration</a><a href="../ci/">CI</a></nav>
+<div class="search" role="search"><input type="search" id="q" placeholder="Search" aria-label="Search the documentation" autocomplete="off" spellcheck="false"><kbd>/</kbd><div class="results" id="results" role="listbox" hidden></div></div>
+<a class="gh" href="https://github.com/kem-labs/fvet" aria-label="fvet on GitHub" title="fvet on GitHub"><svg viewBox="0 0 16 16" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></a>
+<button class="theme" aria-label="Switch between light and dark" title="Light or dark"></button>
+</header>
+<div class="page">
+<nav class="side" aria-label="Documentation"><h2>Get started</h2><ul><li><a href="../">Overview</a></li><li><a href="../install/">Install</a></li><li><a href="../quick-start/">Quick start</a></li></ul><h2>Guides</h2><ul><li><a href="../configuration/" aria-current="page">Configuration</a></li><li><a href="../presets/">Presets</a></li><li><a href="../baselines/">Baselines</a></li><li><a href="../reporters/">Reporters</a></li><li><a href="../ci/">CI</a></li><li><a href="../custom-rules/">Custom rules</a></li></ul><h2>Reference</h2><ul><li><a href="../rules/">Rules</a></li><li><a href="../metrics/">Metrics</a></li><li><a href="../commands/">Commands</a></li></ul><h2>Help</h2><ul><li><a href="../feedback/">Feedback</a></li></ul></nav>
+<main id="main">
+<article>
+<h1 id="configuration"><a class="anchor" href="#configuration" aria-hidden="true">#</a>Configuration</h1>
+<p>fvet reads its settings from the <code>fvet:</code> section of <code>analysis_options.yaml</code>, the file the Dart analyzer reads. Other sections belong to other tools, and fvet leaves them alone; of the analyzer&#39;s own settings it reads <code>include:</code> and <code>analyzer: exclude:</code>.</p>
+<h2 id="the-fvet-section"><a class="anchor" href="#the-fvet-section" aria-hidden="true">#</a>The fvet section</h2>
+<pre class="lang-yaml"><code><span class="a">include</span>: package:flutter_lints/flutter.yaml
+
+<span class="a">analyzer</span>:
+  <span class="a">exclude</span>:
+    - lib/generated/**
+
+<span class="a">fvet</span>:
+  <span class="a">extends</span>:
+    - recommended
+  <span class="a">rules</span>:
+    - avoid-dynamic
+    - <span class="a">prefer-trailing-comma</span>:
+        <span class="a">severity</span>: warning
+    - <span class="a">avoid-banned-imports</span>:
+        <span class="a">entries</span>:
+          - <span class="a">paths</span>: [&#39;lib/ui/.*&#39;]
+            <span class="a">deny</span>: [&#39;package:http/.*&#39;]
+            <span class="a">message</span>: Use the ApiClient.
+  <span class="a">pubspec-rules</span>:
+    - prefer-caret-version-syntax
+  <span class="a">metrics</span>:
+    <span class="a">cyclomatic-complexity</span>: <span class="n">20</span>
+    <span class="a">maintainability-index</span>: <span class="n">0.5</span>
+  <span class="a">rules-exclude</span>:
+    - test/data/**
+  <span class="a">exclude</span>:
+    <span class="a">unused-code</span>:
+      - lib/main.dart</code></pre>
+<div class="table"><table>
+<thead><tr><th>Key</th><th>What it holds</th></tr></thead>
+<tbody>
+<tr><td><code>rules</code></td><td>The <a href="../rules/">rules</a> to run, with their options.</td></tr>
+<tr><td><code>pubspec-rules</code></td><td>The rules that check <code>pubspec.yaml</code> (the <a href="../rules/#pub">pub</a> category).</td></tr>
+<tr><td><code>metrics</code></td><td>The <a href="../metrics/">metrics</a> to measure, with their thresholds.</td></tr>
+<tr><td><code>extends</code></td><td><a href="../presets/">Presets</a> and other options files to build on.</td></tr>
+<tr><td><code>custom-rules</code></td><td>Your own <a href="../custom-rules/">pattern rules</a>.</td></tr>
+<tr><td><code>rules-exclude</code>, <code>metrics-exclude</code>, <code>exclude</code></td><td>Files to leave out: see <a href="#excluding-files">Excluding files</a>.</td></tr>
+<tr><td><code>exclude-public-api</code></td><td><code>true</code> to leave publicly exported code out of the unused code, parameters and unnecessarily public code checks, as <code>--exclude-public-api</code> does.</td></tr>
+</tbody></table></div>
+<p>fvet reports a key it does not know, and every other mistake it finds in the section, as a configuration problem: see <a href="#configuration-problems">Configuration problems</a>.</p>
+<h2 id="enabling-rules"><a class="anchor" href="#enabling-rules" aria-hidden="true">#</a>Enabling rules</h2>
+<p>Every rule is off until the configuration enables it, by name under <code>rules:</code> or through a preset in <code>extends:</code>. <code>rules:</code> is a list or a map:</p>
+<pre class="lang-yaml"><code><span class="a">fvet</span>:
+  <span class="a">rules</span>:
+    - avoid-dynamic                <span class="c"># on, with its defaults</span>
+    - <span class="a">prefer-trailing-comma</span>:       <span class="c"># on, with options</span>
+        <span class="a">severity</span>: warning</code></pre>
+<pre class="lang-yaml"><code><span class="a">fvet</span>:
+  <span class="a">rules</span>:
+    <span class="a">avoid-dynamic</span>: <span class="k">true</span>
+    <span class="a">prefer-trailing-comma</span>:
+      <span class="a">severity</span>: warning
+    <span class="a">no-empty-block</span>: false          <span class="c"># off, even if a preset enables it</span></code></pre>
+<p>A rule is on when it is named alone, set to <code>true</code> or given a map of options; <code>false</code> or an empty value turns it off. Each rule&#39;s page shows how to enable it, with every option and its default.</p>
+<h2 id="rule-options"><a class="anchor" href="#rule-options" aria-hidden="true">#</a>Rule options</h2>
+<p>Every rule takes these options, besides its own:</p>
+<div class="table"><table>
+<thead><tr><th>Option</th><th>Meaning</th></tr></thead>
+<tbody>
+<tr><td><code>severity</code></td><td><code>error</code>, <code>warning</code> or <code>style</code>: the severity of the rule&#39;s issues, instead of its default. Another value leaves the default (it does not turn the rule off).</td></tr>
+<tr><td><code>exclude</code></td><td>A list of globs, relative to the folder of the <code>analysis_options.yaml</code>: files the rule does not check.</td></tr>
+<tr><td><code>include</code></td><td>A list of globs: the only files the rule checks. Some rules check test files only, through a default <code>include</code>; a configured list replaces it.</td></tr>
+</tbody></table></div>
+<p>A rule&#39;s own options are listed on its page, with their types and defaults. A value of the wrong type keeps the default, and an option the rule does not have is reported. Some rules report nothing until they are configured (the <a href="../presets/#requires-config"><code>requires-config</code></a> tag): their pages say what to set.</p>
+<h2 id="presets-and-extends"><a class="anchor" href="#presets-and-extends" aria-hidden="true">#</a>Presets and extends</h2>
+<p><code>extends:</code> builds on presets and on other options files:</p>
+<pre class="lang-yaml"><code><span class="a">fvet</span>:
+  <span class="a">extends</span>:
+    - recommended                     <span class="c"># a preset</span>
+    - metrics-recommended
+    - package:my_team_lints/fvet.yaml <span class="c"># a file of a package</span>
+    - ../shared/analysis_options.yaml <span class="c"># a file, relative to this one</span></code></pre>
+<p>The built-in presets are <code>recommended</code>, <code>metrics-recommended</code> and one per rule tag (<code>security</code>, <code>performance</code>, <code>flutter</code>, ...): see <a href="../presets/">Presets</a>. An unknown preset or a file that does not exist is reported as <code>preset-not-found</code>.</p>
+<h2 id="including-and-merging"><a class="anchor" href="#including-and-merging" aria-hidden="true">#</a>Including and merging</h2>
+<p>A file&#39;s <code>include:</code> (the analyzer&#39;s key, a string or a list) and its <code>fvet: extends:</code> both name files merged under it, read the same way with their own includes first. <code>package:</code> URIs resolve through the package configuration; other paths are relative to the file that names them.</p>
+<ul>
+<li>The including file wins over what it includes, and <code>include:</code> entries win over <code>extends:</code> entries.</li>
+<li>In a list of includes, or of extends, the first entry wins.</li>
+<li>Maps merge key by key and lists add up, so a team&#39;s shared file can enable rules that a project then configures: written as maps in both files, a rule&#39;s options merge.</li>
+</ul>
+<p><code>fvet analyze --print-config</code> prints the configuration fvet ends up with, for each folder that has its own.</p>
+<h2 id="metrics"><a class="anchor" href="#metrics" aria-hidden="true">#</a>Metrics</h2>
+<p>Metrics are enabled under <code>metrics:</code> with their threshold (or <code>true</code> for the default threshold), and measured by <code>fvet calculate-metrics</code> (and <code>fvet run</code>):</p>
+<pre class="lang-yaml"><code><span class="a">fvet</span>:
+  <span class="a">metrics</span>:
+    <span class="a">cyclomatic-complexity</span>: <span class="n">20</span>
+    <span class="a">lines-of-code</span>: <span class="k">true</span>
+    <span class="a">maintainability-index</span>:
+      <span class="a">threshold</span>: <span class="n">0.5</span>
+      <span class="a">entries</span>:
+        - <span class="a">threshold</span>: <span class="n">0.3</span>
+          <span class="a">paths</span>: [&#39;lib/legacy/&#39;]</code></pre>
+<p>See <a href="../metrics/#configuring-metrics">Metrics</a> for thresholds, levels and the options every metric takes.</p>
+<h2 id="excluding-files"><a class="anchor" href="#excluding-files" aria-hidden="true">#</a>Excluding files</h2>
+<p>fvet never analyzes generated files (<code>.g.dart</code>, <code>.freezed.dart</code>, <code>.mapper.dart</code>) or hidden folders. To leave out more:</p>
+<div class="table"><table>
+<thead><tr><th>Where</th><th>Leaves out</th></tr></thead>
+<tbody>
+<tr><td><code>analyzer: exclude:</code></td><td>Files for every command, as for the analyzer.</td></tr>
+<tr><td><code>fvet: rules-exclude:</code></td><td>Files the rules do not check (<code>analyze</code>, <code>fix</code>).</td></tr>
+<tr><td><code>fvet: metrics-exclude:</code></td><td>Files the metrics do not measure.</td></tr>
+<tr><td><code>fvet: exclude:</code></td><td>Files by command: <code>all</code>, <code>rules</code>, <code>metrics</code>, <code>unused-code</code>, <code>unused-files</code>, <code>unnecessarily-public-code</code>, <code>unnecessarily-mutable-fields</code>, <code>parameters</code>, <code>dependencies</code>, <code>exports</code>, <code>code-duplication</code>, each a list of globs.</td></tr>
+<tr><td>A rule&#39;s <code>exclude:</code></td><td>Files that one rule does not check.</td></tr>
+<tr><td><code>--exclude</code></td><td>One glob, on the command line of every command that reads code.</td></tr>
+<tr><td><code>--root-exclude</code></td><td>Folders, relative to the root folder: nothing under them is read.</td></tr>
+</tbody></table></div>
+<p>Globs are relative to the folder of the <code>analysis_options.yaml</code> that holds them (<code>--exclude</code> to the folder of the nearest one), with <code>**</code>, <code>*</code>, <code>{a,b}</code> and <code>[a-z]</code>:</p>
+<pre class="lang-yaml"><code><span class="a">fvet</span>:
+  <span class="a">exclude</span>:
+    <span class="a">unused-code</span>:
+      - lib/main.dart
+      - test/**
+    <span class="a">code-duplication</span>:
+      - lib/l10n/**</code></pre>
+<p><code>fvet fix</code> changes no file these leave out, and <code>fvet init baseline</code> records no issue of one. The project-wide checks still read an excluded file to see what it uses, so code used only there is not reported as unused.</p>
+<h2 id="ignore-comments"><a class="anchor" href="#ignore-comments" aria-hidden="true">#</a>Ignore comments</h2>
+<p>An <code>// ignore:</code> comment silences rules on one line, and <code>// ignore_for_file:</code> in the whole file:</p>
+<pre class="lang-dart"><code><span class="c">// ignore_for_file: prefer-trailing-comma</span>
+
+<span class="c">// ignore: avoid-dynamic</span>
+<span class="k">dynamic</span> decode(String json) =&gt; jsonDecode(json);
+
+<span class="k">final</span> x = compute(); <span class="c">// ignore: avoid-late-keyword, no-magic-number</span></code></pre>
+<ul>
+<li><code>// ignore:</code> applies to its own line when code comes before it there, else to the next line.</li>
+<li>Rule names are separated by commas, in any case.</li>
+<li><code>// ignore: type=lint</code> or <code>// ignore_for_file: type=lint</code> silences every rule in the file.</li>
+<li>For metrics: <code>// ignore: cyclomatic-complexity</code> or <code>// ignore: metrics</code> above a declaration, and <code>// ignore_for_file: type=metrics</code> for the whole file.</li>
+<li>In <code>pubspec.yaml</code>, the same comments start with <code>#</code>: <code># ignore: prefer-caret-version-syntax</code>.</li>
+</ul>
+<p>fvet reports an ignore comment that silences nothing (<code>avoid-unused-ignores</code>) and a name given twice in one comment (<code>avoid-duplicate-ignores</code>), so that stale ignores do not pile up.</p>
+<h2 id="folders-with-their-own-options"><a class="anchor" href="#folders-with-their-own-options" aria-hidden="true">#</a>Folders with their own options</h2>
+<p>A project can have several <code>analysis_options.yaml</code> files: a package of a monorepo, or a folder with stricter rules. Each Dart file takes the nearest one at or above it; one that wants the settings above it includes them (<code>include: ../analysis_options.yaml</code>). Run fvet once from the root folder: it analyzes every package under the folders you give it, each with its own options and packages.</p>
+<h2 id="configuration-problems"><a class="anchor" href="#configuration-problems" aria-hidden="true">#</a>Configuration problems</h2>
+<p>fvet checks the <code>fvet:</code> section and reports what it cannot use, at its place in the file, after the issues: an unknown key (<code>unknown-config</code>), an unknown rule (<code>unknown-rule-config</code>) or option (<code>incorrect-rule-config</code>), a rule that needs options and has none (<code>requires-config</code>), an unknown preset (<code>preset-not-found</code>), a bad metric threshold (<code>incorrect-metric-threshold</code>), a mistake in a custom rule (<code>invalid-custom-rule</code>), and more. Each links to the page that explains the setting.</p>
+<h2 id="command-line"><a class="anchor" href="#command-line" aria-hidden="true">#</a>Command line</h2>
+<p>The commands that analyze code share these options:</p>
+<div class="table"><table>
+<thead><tr><th>Option</th><th>Meaning</th></tr></thead>
+<tbody>
+<tr><td><code>--only-rules</code>, <code>--include-rules</code>, <code>--exclude-rules</code></td><td>Run only the listed rules (with their configuration, or their defaults when the configuration does not enable them), add rules with their defaults, or drop rules. Comma-separated.</td></tr>
+<tr><td><code>-r</code>, <code>--reporter</code></td><td>The report: <code>console</code>, <code>html</code>, <code>json</code> and the machine-readable <a href="../reporters/">reporters</a>.</td></tr>
+<tr><td><code>--output-to</code></td><td>Write the report to a file.</td></tr>
+<tr><td><code>--print-config</code></td><td>Print the configuration fvet uses, and do nothing else.</td></tr>
+<tr><td><code>--root-folder</code></td><td>The project&#39;s root folder (the current folder by default).</td></tr>
+<tr><td><code>-s</code>, <code>--sdk-path</code></td><td>The Dart SDK to use (see <a href="../install/#the-dart-sdk">The Dart SDK</a>).</td></tr>
+<tr><td><code>-e</code>, <code>--exclude</code>, <code>--root-exclude</code></td><td>See <a href="#excluding-files">Excluding files</a>.</td></tr>
+<tr><td><code>--no-cache</code>, <code>--cache-dir</code></td><td>Run without the cache, or with another cache folder.</td></tr>
+<tr><td><code>--workers</code></td><td>How many files fvet works on at once (one per CPU by default).</td></tr>
+</tbody></table></div>
+<p>Each command&#39;s page lists all its options, as <code>fvet help &lt;command&gt;</code> prints them.</p>
+<h2 id="failing-a-run"><a class="anchor" href="#failing-a-run" aria-hidden="true">#</a>Failing a run</h2>
+<p>fvet exits with 0 when nothing is fatal, 2 when issues are, 1 when the run fails and 64 when the command line is wrong. What is fatal is each command&#39;s to decide:</p>
+<div class="table"><table>
+<thead><tr><th>Command</th><th>Fails on</th><th>Change it with</th></tr></thead>
+<tbody>
+<tr><td><code>analyze</code></td><td>errors and warnings</td><td><code>--fatal-style</code>, <code>--no-fatal-warnings</code></td></tr>
+<tr><td><code>calculate-metrics</code></td><td>nothing, until a level is set</td><td><code>--fatal-level=near</code>, <code>high</code> or <code>very-high</code></td></tr>
+<tr><td>the <code>check-*</code> commands</td><td>any issue</td><td><code>--no-fatal-found</code> (<code>--no-fatal-unused</code> for the unused-code checks)</td></tr>
+<tr><td><code>run</code></td><td>any issue of any command</td><td><code>--no-fatal-found</code>; <code>--fatal-level</code> for its analysis</td></tr>
+</tbody></table></div>
+<p>To report without failing, add <code>|| true</code> in a shell, or use the CI&#39;s own setting (see <a href="../ci/#failing-the-job">CI</a>).</p>
+
+</article>
+</main>
+</div>
+<footer><span>fvet 1.0.0 · free for personal and commercial use · closed source</span><span><a href="../feedback/">Feedback</a> · <a href="https://github.com/kem-labs/fvet/issues">Issues</a> · <a href="https://github.com/kem-labs/fvet/releases">Releases</a></span></footer>
+<script src="../search-index.js" defer></script>
+<script src="../assets/site.js" defer></script>
+</body>
+</html>

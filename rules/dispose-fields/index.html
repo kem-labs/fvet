@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en" data-root="../../">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>dispose-fields · fvet</title>
+<meta name="description" content="Reports a field of a Flutter State that holds something to be released (a controller, a notifier, a stream subscription, a focus node...) when the State&#39;s dispose method does not release it.">
+<link rel="canonical" href="https://kem-labs.github.io/fvet/rules/dispose-fields/">
+<link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/site.css">
+<script>try{var t=localStorage.getItem("fvet-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the content</a>
+<header class="top">
+<button class="menu" aria-label="Menu" aria-expanded="false"></button>
+<a class="brand" href="../../"><svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="var(--brand)"/><path d="M9 16.5l4.5 4.5L23 11.5" fill="none" stroke="var(--brand-fg)" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>fvet</span></a>
+<nav class="main" aria-label="Sections"><a href="../../rules/">Rules</a><a href="../../metrics/">Metrics</a><a href="../../commands/">Commands</a><a href="../../configuration/">Configuration</a><a href="../../ci/">CI</a></nav>
+<div class="search" role="search"><input type="search" id="q" placeholder="Search" aria-label="Search the documentation" autocomplete="off" spellcheck="false"><kbd>/</kbd><div class="results" id="results" role="listbox" hidden></div></div>
+<a class="gh" href="https://github.com/kem-labs/fvet" aria-label="fvet on GitHub" title="fvet on GitHub"><svg viewBox="0 0 16 16" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></a>
+<button class="theme" aria-label="Switch between light and dark" title="Light or dark"></button>
+</header>
+<div class="page">
+<nav class="side" aria-label="Documentation"><h2>Get started</h2><ul><li><a href="../../">Overview</a></li><li><a href="../../install/">Install</a></li><li><a href="../../quick-start/">Quick start</a></li></ul><h2>Guides</h2><ul><li><a href="../../configuration/">Configuration</a></li><li><a href="../../presets/">Presets</a></li><li><a href="../../baselines/">Baselines</a></li><li><a href="../../reporters/">Reporters</a></li><li><a href="../../ci/">CI</a></li><li><a href="../../custom-rules/">Custom rules</a></li></ul><h2>Reference</h2><ul><li><a href="../../rules/" aria-current="page">Rules</a></li><li><a href="../../metrics/">Metrics</a></li><li><a href="../../commands/">Commands</a></li></ul><h2>Help</h2><ul><li><a href="../../feedback/">Feedback</a></li></ul></nav>
+<main id="main">
+<article>
+<p class="crumbs"><a href="../../rules/">Rules</a> / <a href="../../rules/#flutter">flutter</a></p><h1 class="rule-id">dispose-fields</h1><dl class="facts"><div><dt>Category</dt><dd><a href="../../rules/#flutter">flutter</a></dd></div><div><dt>Severity</dt><dd><span class="sev sev-warning">warning</span></dd></div><div><dt>Fix</dt><dd>no</dd></div><div><dt>In <code>recommended</code></dt><dd><span class="badge rec">recommended</span></dd></div><div><dt>Tags</dt><dd><a class="tag" href="../../presets/#correctness">correctness</a> <a class="tag" href="../../presets/#memory-leak">memory-leak</a> <a class="tag" href="../../presets/#recommended">recommended</a></dd></div><div><dt>Effort</dt><dd>4 min</dd></div><div><dt>Since</dt><dd>fvet 1.0.0</dd></div></dl><p>Reports a field of a Flutter <code>State</code> that holds something to be released (a controller, a notifier, a stream subscription, a focus node...) when the <code>State</code>&#39;s <code>dispose</code> method does not release it. Such objects keep listeners and resources alive after the widget is gone. Call <code>dispose()</code>, <code>close()</code> or <code>cancel()</code> on the field in the <code>State</code>&#39;s <code>dispose</code> method.</p>
+<p>In detail:</p>
+<ul>
+<li>A field needs releasing when its type, or the element type of a <code>List</code> field, has an instance method named <code>dispose</code>, <code>close</code> or <code>cancel</code>, its own or inherited (<code>Timer</code> and extension types are the exceptions). Only the first variable of a declaration is checked, and the declaration is reported, from after its doc comment and annotations.</li>
+<li>A field counts as released when the <code>dispose</code> method, a closure in it, or a method of the class that <code>dispose</code> calls directly calls one of those methods on it by its bare name: <code>_c.dispose()</code>, <code>_c?.close()</code>, <code>_c!.cancel()</code>, <code>_c..dispose()</code>; <code>this._c.dispose()</code> and <code>(_c).dispose()</code> do not count. Setting the field to null in <code>dispose</code> itself (<code>_c = null</code>) counts too. A <code>List</code> field is released by a <code>for</code>-in loop or a <code>forEach</code> closure that releases each element.</li>
+<li>A field the class assigns a value it does not create is left alone: a value reached from a name (<code>_c = widget.controller</code>, <code>_s = _other</code>, <code>_sub = stream.listen(...)</code>, <code>Foo.instance</code>), or any value computed from a <code>BuildContext</code> (<code>PageController(initialPage: context.hashCode)</code>), directly or through the initializer of a local variable.</li>
+<li>A <code>State</code> that mixes something in (<code>with TickerProviderStateMixin</code>, <code>with RestorationMixin</code>...) and declares no <code>dispose</code> method of its own is not checked.</li>
+</ul>
+<h2 id="options"><a class="anchor" href="#options" aria-hidden="true">#</a>Options</h2><div class="table"><table class="options"><thead><tr><th>Option</th><th>Type</th><th>Default</th><th>Meaning</th></tr></thead><tbody><tr><td><code>ignore-blocs</code></td><td>boolean</td><td><code>false</code></td><td>Don&#39;t report fields of blocs and cubits: the field&#39;s type, or one of its supertypes, is a class named <code>Bloc</code> or <code>Cubit</code>. The name decides, whatever library declares the class; a <code>BlocBase</code> that is neither is still reported.</td></tr><tr><td><code>ignore-get-x</code></td><td>boolean</td><td><code>false</code></td><td>Don&#39;t report fields of GetX&#39;s reactive types: the field&#39;s type, or one of its supertypes, is GetX&#39;s <code>Rx</code> (<code>RxInt</code>, <code>RxBool</code>, <code>Rxn&lt;T&gt;</code>, <code>0.obs</code>...) or a class named <code>RxList</code>, <code>RxMap</code> or <code>RxSet</code> (by name). GetX&#39;s <code>RxNotifier</code>, <code>RxInterface</code>, <code>Worker</code>, <code>GetStream</code> and controllers are still reported.</td></tr></tbody></table></div><p class="note">Every rule also takes the <a href="../../configuration/#rule-options">common options</a> <code>severity</code>, <code>exclude</code> and <code>include</code>.</p><h2 id="examples"><a class="anchor" href="#examples" aria-hidden="true">#</a>Examples</h2><figure class="example bad"><figcaption>Reported</figcaption><pre class="lang-dart"><code><span class="k">class</span> _NoDisposeState <span class="k">extends</span> State&lt;Screen&gt; {
+<span class="hit">  <mark title="This field is not disposed, which can lead to a memory leak. Try disposing this field in the widget&#39;s &#39;dispose&#39; method."><span class="k">final</span></mark><mark title="This field is not disposed, which can lead to a memory leak. Try disposing this field in the widget&#39;s &#39;dispose&#39; method."> TextEditingController _text = TextEditingController();</mark></span>
+
+  <span class="a">@override</span>
+  Widget build(BuildContext context) =&gt; <span class="k">const</span> SizedBox();
+}</code></pre><ul class="messages"><li>This field is not disposed, which can lead to a memory leak. Try disposing this field in the widget&#39;s &#39;dispose&#39; method.</li></ul></figure><figure class="example good"><figcaption>Not reported</figcaption><pre class="lang-dart"><code><span class="k">class</span> Closable {
+  <span class="k">void</span> close() {}
+}</code></pre></figure><h2 id="configuration"><a class="anchor" href="#configuration" aria-hidden="true">#</a>Configuration</h2><p>Enable it in the <code>fvet:</code> section of <code>analysis_options.yaml</code>, shown with its options' defaults:</p><pre class="lang-yaml"><code><span class="a">fvet</span>:
+  <span class="a">rules</span>:
+    - <span class="a">dispose-fields</span>:
+        <span class="a">ignore-blocs</span>: <span class="k">false</span>
+        <span class="a">ignore-get-x</span>: <span class="k">false</span></code></pre>
+<p>To ignore an issue: <code>// ignore: dispose-fields</code> on the line or the line before, or <code>// ignore_for_file: dispose-fields</code> in the file (<a href="../../configuration/#ignore-comments">ignore comments</a>). Run only this rule with <code>fvet analyze --only-rules=dispose-fields .</code></p>
+</article>
+</main>
+</div>
+<footer><span>fvet 1.0.0 · free for personal and commercial use · closed source</span><span><a href="../../feedback/">Feedback</a> · <a href="https://github.com/kem-labs/fvet/issues">Issues</a> · <a href="https://github.com/kem-labs/fvet/releases">Releases</a></span></footer>
+<script src="../../search-index.js" defer></script>
+<script src="../../assets/site.js" defer></script>
+</body>
+</html>

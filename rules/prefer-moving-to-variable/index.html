@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en" data-root="../../">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>prefer-moving-to-variable · fvet</title>
+<meta name="description" content="Reports a method call or a property chain written again where the value written before is still at hand, such as theme.colors.primary read twice in a row.">
+<link rel="canonical" href="https://kem-labs.github.io/fvet/rules/prefer-moving-to-variable/">
+<link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/site.css">
+<script>try{var t=localStorage.getItem("fvet-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the content</a>
+<header class="top">
+<button class="menu" aria-label="Menu" aria-expanded="false"></button>
+<a class="brand" href="../../"><svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="var(--brand)"/><path d="M9 16.5l4.5 4.5L23 11.5" fill="none" stroke="var(--brand-fg)" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>fvet</span></a>
+<nav class="main" aria-label="Sections"><a href="../../rules/">Rules</a><a href="../../metrics/">Metrics</a><a href="../../commands/">Commands</a><a href="../../configuration/">Configuration</a><a href="../../ci/">CI</a></nav>
+<div class="search" role="search"><input type="search" id="q" placeholder="Search" aria-label="Search the documentation" autocomplete="off" spellcheck="false"><kbd>/</kbd><div class="results" id="results" role="listbox" hidden></div></div>
+<a class="gh" href="https://github.com/kem-labs/fvet" aria-label="fvet on GitHub" title="fvet on GitHub"><svg viewBox="0 0 16 16" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></a>
+<button class="theme" aria-label="Switch between light and dark" title="Light or dark"></button>
+</header>
+<div class="page">
+<nav class="side" aria-label="Documentation"><h2>Get started</h2><ul><li><a href="../../">Overview</a></li><li><a href="../../install/">Install</a></li><li><a href="../../quick-start/">Quick start</a></li></ul><h2>Guides</h2><ul><li><a href="../../configuration/">Configuration</a></li><li><a href="../../presets/">Presets</a></li><li><a href="../../baselines/">Baselines</a></li><li><a href="../../reporters/">Reporters</a></li><li><a href="../../ci/">CI</a></li><li><a href="../../custom-rules/">Custom rules</a></li></ul><h2>Reference</h2><ul><li><a href="../../rules/" aria-current="page">Rules</a></li><li><a href="../../metrics/">Metrics</a></li><li><a href="../../commands/">Commands</a></li></ul><h2>Help</h2><ul><li><a href="../../feedback/">Feedback</a></li></ul></nav>
+<main id="main">
+<article>
+<p class="crumbs"><a href="../../rules/">Rules</a> / <a href="../../rules/#common">common</a></p><h1 class="rule-id">prefer-moving-to-variable</h1><dl class="facts"><div><dt>Category</dt><dd><a href="../../rules/#common">common</a></dd></div><div><dt>Severity</dt><dd><span class="sev sev-warning">warning</span></dd></div><div><dt>Fix</dt><dd>no</dd></div><div><dt>In <code>recommended</code></dt><dd>no</dd></div><div><dt>Tags</dt><dd><a class="tag" href="../../presets/#maintainability">maintainability</a></dd></div><div><dt>Effort</dt><dd>4 min</dd></div><div><dt>Since</dt><dd>fvet 1.0.0</dd></div></dl><p>Reports a method call or a property chain written again where the value written before is still at hand, such as <code>theme.colors.primary</code> read twice in a row. Keeping the value in a local variable runs it once, and the variable&#39;s name says what it is. Every repeat is reported, the first one too.</p>
+<p>Block bodies of top-level functions, methods and constructors (primary constructor bodies too) are checked; arrow bodies and field initializers are not. What is looked at:</p>
+<ul>
+<li>calls on a target (<code>a.f()</code>, <code>A.f()</code>, <code>a.b.f()</code>) and reads of a property of something more than a name (<code>a.b.c</code>, <code>f().x</code>, <code>(a).b</code>). Reads of a name&#39;s property (<code>a.b</code>, <code>this.a</code>, <code>super.a</code>, <code>a?.b</code>, <code>a!.b</code>), of an enum value, and of a static member of a class or an enum (<code>prefix.Class.x</code> too) are not;</li>
+<li>a getter (or field) of a function type that is called (<code>a.onTap(1)</code>), with its arguments, reported on the getter.</li>
+</ul>
+<p>Two occurrences match when their sources are the same token for token (trailing commas aside) and:</p>
+<ul>
+<li>the earlier one is in a block (or switch case, for loop, <code>while</code> statement, closure, <code>if (x case ...)</code> statement or element) that holds the later one. Each closure is a scope of its own: nothing in it matches what is outside;</li>
+<li>both are in the same kind of place: arguments or operands for parameters of the same type, operands of the same prefix operator, or anywhere else;</li>
+<li>the chain doesn&#39;t start from a variable assigned before it (final ones aside), or from a variable whose type was tested before it in the same <code>&amp;&amp;</code> or <code>||</code>.</li>
+</ul>
+<p>A repeat is not looked for:</p>
+<ul>
+<li>in a cascade, in the cases of a switch expression, and in a conditional expression whose condition is an <code>is</code> test;</li>
+<li>in a call that gives no value (<code>void</code>, <code>dynamic</code>, <code>Null</code>, <code>Never</code>, or a <code>Future</code> of one of them), a <code>toList()</code> or <code>toSet()</code>, a call given a collection literal, a variable that is neither final nor const, or a variable holding a list, set or map (all of which may give another value each time); what is in them is still looked at;</li>
+<li>in the whole initializer of a variable or the whole right side of an assignment (what is in it is looked at);</li>
+<li>in a field of a record, unless the record is what a call returns right there (<code>f().$1</code>, not <code>(f()).$1</code>).</li>
+</ul>
+<p>When the members a repeated source runs are declared to give values of different classes in different parts of the body (two variables of the same name in two closures, say), none of its repeats in the body are reported.</p>
+<h2 id="options"><a class="anchor" href="#options" aria-hidden="true">#</a>Options</h2><div class="table"><table class="options"><thead><tr><th>Option</th><th>Type</th><th>Default</th><th>Meaning</th></tr></thead><tbody><tr><td><code>allowed-duplicated-chains</code></td><td>integer</td><td><code>null</code></td><td>A source is reported only when it is repeated at least this many times in a body (its scopes counted together); up to 2 changes nothing.</td></tr><tr><td><code>ignore-conditions</code></td><td>boolean</td><td><code>false</code></td><td>Skip calls and property chains inside a <code>&amp;&amp;</code> or <code>||</code>.</td></tr><tr><td><code>ignored-invocations</code></td><td>list of strings</td><td><code>[]</code></td><td>Method names whose calls are skipped (their targets are still looked at). Getters are not matched.</td></tr><tr><td><code>ignored-targets</code></td><td>list of strings</td><td><code>[]</code></td><td>Names of classes, enums, mixins, extensions, extension types or type aliases: chains that start from one of them (<code>Config.of(context)</code>, <code>Config.current.value</code>) are skipped. Names of variables are not matched.</td></tr></tbody></table></div><p class="note">Every rule also takes the <a href="../../configuration/#rule-options">common options</a> <code>severity</code>, <code>exclude</code> and <code>include</code>.</p><h2 id="examples"><a class="anchor" href="#examples" aria-hidden="true">#</a>Examples</h2><figure class="example bad"><figcaption>Reported</figcaption><pre class="lang-dart"><code><span class="k">void</span> basics(A a, A b) {
+<span class="hit">  <mark title="Prefer moving repeated invocations to a variable and use it instead.">a.f()</mark>; <span class="c">// reported</span></span>
+<span class="hit">  <mark title="Prefer moving repeated invocations to a variable and use it instead.">a.f()</mark>; <span class="c">// reported</span></span>
+<span class="hit">  <mark title="Prefer moving repeated invocations to a variable and use it instead.">a.next.v</mark>; <span class="c">// reported</span></span>
+<span class="hit">  <mark title="Prefer moving repeated invocations to a variable and use it instead.">a.next.v</mark>; <span class="c">// reported</span></span>
+  a.g();
+  a.g();
+  a.v;
+  a.v;
+  b..f()..f();
+<span class="hit">  <mark title="Prefer moving repeated invocations to a variable and use it instead.">a.next.next.f()</mark>; <span class="c">// reported</span></span>
+<span class="hit">  <mark title="Prefer moving repeated invocations to a variable and use it instead.">a.next.next.f()</mark>; <span class="c">// reported</span></span>
+}</code></pre><ul class="messages"><li>Prefer moving repeated invocations to a variable and use it instead.</li></ul></figure><figure class="example good"><figcaption>Not reported</figcaption><pre class="lang-dart"><code><span class="c">// Names given as arguments: a variable that holds a list, set or map is</span>
+<span class="c">// not looked at, even final or const.</span>
+<span class="k">class</span> C {}</code></pre></figure><h2 id="configuration"><a class="anchor" href="#configuration" aria-hidden="true">#</a>Configuration</h2><p>Enable it in the <code>fvet:</code> section of <code>analysis_options.yaml</code>, shown with its options' defaults:</p><pre class="lang-yaml"><code><span class="a">fvet</span>:
+  <span class="a">rules</span>:
+    - <span class="a">prefer-moving-to-variable</span>:
+        <span class="a">ignore-conditions</span>: <span class="k">false</span>
+        <span class="a">ignored-invocations</span>: []
+        <span class="a">ignored-targets</span>: []</code></pre>
+<p>To ignore an issue: <code>// ignore: prefer-moving-to-variable</code> on the line or the line before, or <code>// ignore_for_file: prefer-moving-to-variable</code> in the file (<a href="../../configuration/#ignore-comments">ignore comments</a>). Run only this rule with <code>fvet analyze --only-rules=prefer-moving-to-variable .</code></p>
+</article>
+</main>
+</div>
+<footer><span>fvet 1.0.0 · free for personal and commercial use · closed source</span><span><a href="../../feedback/">Feedback</a> · <a href="https://github.com/kem-labs/fvet/issues">Issues</a> · <a href="https://github.com/kem-labs/fvet/releases">Releases</a></span></footer>
+<script src="../../search-index.js" defer></script>
+<script src="../../assets/site.js" defer></script>
+</body>
+</html>
