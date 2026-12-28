@@ -1,0 +1,299 @@
+<!doctype html>
+<html lang="en" data-root="./">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>fvet: a fast analyzer for Dart and Flutter</title>
+<meta name="description" content="fvet is a fast analyzer for Dart and Flutter: 552 lint rules, 22 code metrics, project-wide checks, fixes and formatting, in one executable. Free for personal and commercial use.">
+<link rel="canonical" href="https://kem-labs.github.io/fvet/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="fvet: a fast analyzer for Dart and Flutter">
+<meta property="og:description" content="fvet is a fast analyzer for Dart and Flutter: 552 lint rules, 22 code metrics, project-wide checks, fixes and formatting, in one executable. Free for personal and commercial use.">
+<meta property="og:url" content="https://kem-labs.github.io/fvet/">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/site.css">
+<link rel="stylesheet" href="assets/landing.css">
+<script>try{var t=localStorage.getItem("fvet-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+</head>
+<body class="landing">
+<a class="skip" href="#main">Skip to the content</a>
+<header class="ltop"><div class="wrap">
+<a class="brand" href="./"><svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="var(--brand)"/><path d="M9 16.5l4.5 4.5L23 11.5" fill="none" stroke="var(--brand-fg)" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>fvet</span></a>
+<nav class="lnav" aria-label="Sections"><a class="keep" href="docs/">Docs</a><a href="rules/">Rules</a><a href="metrics/">Metrics</a><a href="commands/">Commands</a><a href="ci/">CI</a></nav>
+<div class="lacts"><a class="gh" href="https://github.com/kem-labs/fvet" aria-label="fvet on GitHub" title="fvet on GitHub"><svg viewBox="0 0 16 16" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></a><button class="theme" type="button" aria-label="Switch between light and dark" title="Light or dark"></button><a class="btn btn-primary btn-sm" href="install/">Install</a></div>
+</div></header>
+<main id="main">
+<section class="hero">
+<div class="wrap">
+<a class="pill" href="https://github.com/kem-labs/fvet/releases/tag/v1.0.0"><b>New</b>fvet 1.0.0 is out<span aria-hidden="true">→</span></a>
+<h1 class="display">Lint, measure and fix Dart &amp; Flutter code. <span class="grad">Fast.</span></h1>
+<p class="lead">fvet is one executable with 552 lint rules, 22 code metrics, project-wide checks, fixes and formatting. There's nothing to add to your project, and it's free for personal and commercial use.</p>
+<div class="ctas"><a class="btn btn-primary" href="install/">Get started</a><a class="btn btn-secondary" href="rules/">Browse the 552 rules</a></div>
+<div class="cmd"><span class="p" aria-hidden="true">$</span><code>brew install kem-labs/tap/fvet</code><button class="copy" type="button" aria-label="Copy the command" data-copy="brew install kem-labs/tap/fvet"></button></div>
+
+<div class="window" data-tabs>
+<div class="bar"><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span><div role="tablist" aria-label="fvet in a terminal">
+<button role="tab" type="button" id="t-analyze" aria-controls="p-analyze" aria-selected="true">analyze</button>
+<button role="tab" type="button" id="t-fix" aria-controls="p-fix" aria-selected="false" tabindex="-1">fix</button>
+<button role="tab" type="button" id="t-metrics" aria-controls="p-metrics" aria-selected="false" tabindex="-1">calculate-metrics</button>
+<button role="tab" type="button" id="t-unused" aria-controls="p-unused" aria-selected="false" tabindex="-1">check-unused-code</button>
+</div></div>
+<pre role="tabpanel" id="p-analyze" aria-labelledby="t-analyze" tabindex="0"><span class="t-p">~/shop $</span> <span class="t-c">fvet analyze lib</span>
+<span class="t-ok">✔</span> Analysis is completed. Preparing the results: 0.1s
+
+lib/cart.dart (10 issues):
+<span class="t-m">⋮</span>
+<span class="t-s">STYLE</span>     Prefer '.first' instead of accessing the element at zero index.
+          <span class="t-m">at lib/cart.dart:23:12</span>
+          prefer-first : <a href="rules/prefer-first/">https://kem-labs.github.io/fvet/rules/prefer-first/</a>
+<span class="t-m">⋮</span>
+<span class="t-w">WARNING</span>   Avoid 'dynamic' types. Try replacing it with a different type.
+          <span class="t-m">at lib/cart.dart:26:17</span>
+          avoid-dynamic : <a href="rules/avoid-dynamic/">https://kem-labs.github.io/fvet/rules/avoid-dynamic/</a>
+
+<span class="t-w">WARNING</span>   Both sides of this comparison are equal. Try checking it for a potential mistake.
+          <span class="t-m">at lib/cart.dart:27:32</span>
+          avoid-self-compare : <a href="rules/avoid-self-compare/">https://kem-labs.github.io/fvet/rules/avoid-self-compare/</a>
+
+
+Scanned files: 4
+<span class="t-e">✖</span> total lint issues - 10 (warning issues: 6, style issues: 4)
+
+<span class="t-p">~/shop $</span> <span class="t-c">fvet analyze lib</span>   <span class="t-m"># again: nothing changed, so the cache answers</span>
+<span class="t-ok">✔</span> Analysis is completed. Preparing the results: 3ms</pre>
+<pre role="tabpanel" id="p-fix" aria-labelledby="t-fix" tabindex="0" hidden><span class="t-p">~/shop $</span> <span class="t-c">fvet fix lib</span>   <span class="t-m"># apply the fixes of the enabled rules</span>
+<span class="t-ok">✔</span> Calculation is completed. Applying the results. 26ms
+
+<span class="t-p">~/shop $</span> <span class="t-c">fvet analyze lib -c</span>
+<span class="t-ok">✔</span> Analysis is completed. Preparing the results: 3ms
+
+• lib/cart.dart:1:7 The first class name does not match the file name. Try renaming it.
+• lib/cart.dart:28:17 Parameter is not used. Try removing it, renaming to _ or referencing it in code.
+• lib/cart.dart:28:17 Avoid 'dynamic' types. Try replacing it with a different type.
+• lib/cart.dart:29:32 Both sides of this comparison are equal. Try checking it for a potential mistake.
+
+Scanned files: 4
+<span class="t-e">✖</span> total lint issues - 4 (warning issues: 4)   <span class="t-m"># 10 before the fix</span></pre>
+<pre role="tabpanel" id="p-metrics" aria-labelledby="t-metrics" tabindex="0" hidden><span class="t-p">~/shop $</span> <span class="t-c">fvet calculate-metrics lib</span>
+<span class="t-ok">✔</span> Calculation is completed. Preparing the results: 9ms
+
+lib/shipping.dart:
+    • function shippingCost (2 entries):
+      <span class="t-e">HIGH</span>      This function has cyclomatic complexity of 9, which exceeds the threshold of 6.
+                cyclomatic-complexity : <a href="metrics/cyclomatic-complexity/">https://kem-labs.github.io/fvet/metrics/cyclomatic-complexity/</a>
+      <span class="t-e">HIGH</span>      This function has 4 parameters, which exceeds the threshold of 3.
+                number-of-parameters : <a href="metrics/number-of-parameters/">https://kem-labs.github.io/fvet/metrics/number-of-parameters/</a>
+
+Scanned files: 4
+Scanned classes: 2
+
+<span class="t-m">Name                      Min  Max  Avg  Sum</span>
+number-of-parameters   1  0.0  4.0  1.0    -
+cyclomatic-complexity  1  1.0  9.0  2.8    -
+maximum-nesting-level  0  0.0  2.0  0.5    -</pre>
+<pre role="tabpanel" id="p-unused" aria-labelledby="t-unused" tabindex="0" hidden><span class="t-p">~/shop $</span> <span class="t-c">fvet check-unused-code lib</span>
+<span class="t-ok">✔</span> Analysis is completed. Preparing the results: 9ms
+
+lib/cart.dart (1 issue):
+    <span class="t-e">✖</span> unused method 'contains'
+      <span class="t-m">at lib/cart.dart:26:3</span>
+
+lib/legacy.dart (1 issue):
+    <span class="t-e">✖</span> unused function 'formatPrice'
+      <span class="t-m">at lib/legacy.dart:1:1</span>
+
+<span class="t-e">✖</span> total unused code (top-level declarations and class members) - 2</pre>
+</div>
+
+<div class="stats">
+<div class="stat"><b>552</b><span>lint rules for Dart, Flutter, Bloc, Riverpod, Provider, GetX and more</span></div>
+<div class="stat"><b>166</b><span>rules with a fix that <code>fvet fix</code> applies</span></div>
+<div class="stat"><b>22</b><span>code metrics with thresholds and technical debt</span></div>
+<div class="stat"><b>41 ms</b><span>to check a 966-file app again when nothing changed</span></div>
+</div>
+</div>
+</section>
+
+<section class="band" id="features">
+<div class="wrap">
+<div class="center">
+<span class="eyebrow">Everything in one executable</span>
+<h2 class="title">What you check before a review, done before it starts</h2>
+<p class="sub">Rules, metrics and whole-project checks share one analysis of your code, so running them together costs little more than running one.</p>
+</div>
+<div class="grid">
+<a class="card" href="rules/"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M10 6h10M10 12h10M10 18h10"/><path d="M3.5 6l1.5 1.5L7.5 5M3.5 12l1.5 1.5L7.5 11M3.5 18l1.5 1.5L7.5 17"/></svg></span><h3>Lint rules</h3><p>552 rules in 18 categories: Dart, Flutter, Bloc, Riverpod, Provider, GetX, pubspec and more. Each issue links to its rule's page, with examples.</p><span class="more">Browse the rules →</span></a>
+<a class="card" href="quick-start/"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.6 2.6-2.4-.6-.6-2.4z"/></svg></span><h3>Fixes and formatting</h3><p><code>fvet fix</code> applies the fixes of 166 rules and keeps each one only when the code still compiles. <code>fvet format</code> formats it.</p><span class="more">Quick start →</span></a>
+<a class="card" href="metrics/"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 21h18M6 17V11M11 17V5M16 17v-8M21 17v-3"/></svg></span><h3>Code metrics</h3><p>22 metrics: cyclomatic complexity, lines of code, maintainability index, coupling, cohesion, widget nesting and more, with thresholds and levels.</p><span class="more">The metrics →</span></a>
+<a class="card" href="commands/"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.5-4.5M8 11h6"/></svg></span><h3>Project-wide checks</h3><p>Unused code, files and localizations, duplicated code, dependencies, parameters, exports, and code that is public or mutable for no reason.</p><span class="more">The commands →</span></a>
+<a class="card" href="configuration/"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1"/><circle cx="15" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="18" r="2"/></svg></span><h3>Presets and custom rules</h3><p>Start from a preset such as <code>recommended</code> (181 rules), share one configuration across packages, and write your own pattern rules.</p><span class="more">Configuration →</span></a>
+<a class="card" href="baselines/"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3l9 5-9 5-9-5 9-5z"/><path d="M3 13l9 5 9-5"/></svg></span><h3>Baselines</h3><p>Adopt fvet on an existing project: record the issues it has today, and every run reports only the ones that come after.</p><span class="more">Baselines →</span></a>
+</div>
+</div>
+</section>
+
+<section class="band">
+<div class="wrap split">
+<div>
+<span class="eyebrow">Fixes</span>
+<h2 class="title">Fixes that keep your code compiling</h2>
+<p class="sub"><code>fvet fix</code> applies the fixes in rounds and keeps a fix only when the code still compiles. It fixed 6 of the 10 issues above in 26 ms.</p>
+<ul class="checks">
+<li><code>--dry-run</code> shows the fixed code first</li>
+<li><code>--unsafe</code> adds the fixes that may change what the code does, for you to review</li>
+<li>With <code>--type</code>, it also removes unused code and files and fixes dependencies</li>
+</ul>
+</div>
+<figure class="code">
+<div class="bar"><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="name">lib/cart.dart</span></div>
+<div class="diff" role="img" aria-label="The changes fvet fix made to lib/cart.dart"><div class="ln hunk">@@ -1,5 +1,5 @@</div><div class="ln"> <span class="dk">class</span> <span class="dt">CartItem</span> {</div><div class="ln del">-  <span class="dt">CartItem</span>(<span class="dk">this</span>.name, <span class="dk">this</span>.price, <span class="dk">this</span>.quantity);</div><div class="ln add">+  <span class="dk">const</span> <span class="dt">CartItem</span>(<span class="dk">this</span>.name, <span class="dk">this</span>.price, <span class="dk">this</span>.quantity);</div><div class="ln hunk">@@ -14,13 +14,15 @@</div><div class="ln">     <span class="dk">for</span> (<span class="dk">final</span> item <span class="dk">in</span> items) {</div><div class="ln">       sum += item.price * item.quantity;</div><div class="ln">     }</div><div class="ln add">+</div><div class="ln">     <span class="dk">return</span> sum;</div><div class="ln">   }</div><div class="ln"> </div><div class="ln">   <span class="dt">CartItem</span>? cheapest() {</div><div class="ln del">-    <span class="dk">if</span> (items.isEmpty == <span class="dk">true</span>) <span class="dk">return</span> <span class="dk">null</span>;</div><div class="ln add">+    <span class="dk">if</span> (items.isEmpty) <span class="dk">return</span> <span class="dk">null</span>;</div><div class="ln">     <span class="dk">final</span> sorted = [...items]..sort((a, b) =&gt; a.price.compareTo(b.price));</div><div class="ln del">-    <span class="dk">return</span> sorted[<span class="dn">0</span>];</div><div class="ln add">+</div><div class="ln add">+    <span class="dk">return</span> sorted.firstOrNull;</div><div class="ln">   }</div></div>
+<figcaption class="foot"><span>fvet fix lib</span><span><span class="t-e">10</span> → <span class="t-ok">4</span> issues</span></figcaption>
+</figure>
+</div>
+</section>
+
+<section class="band">
+<div class="wrap split rev">
+<div>
+<span class="eyebrow">Metrics</span>
+<h2 class="title">See where complexity grows</h2>
+<p class="sub">Set a threshold for any of the 22 metrics and fvet reports what exceeds it, with the technical debt it adds. <code>--reporter=html</code> writes a report to browse.</p>
+<ul class="checks">
+<li>Functions, methods, classes and files, from complexity to widget nesting</li>
+<li>Each value rated near, high or very high against its threshold</li>
+<li><code>fvet init metrics-preview</code> shows the values your code has before you pick thresholds</li>
+</ul>
+</div>
+<figure class="meters">
+<figcaption><span class="mono">lib/shipping.dart</span><b>function shippingCost</b></figcaption>
+<div class="meter high"><div class="mh"><span>Cyclomatic complexity</span><span class="mv">9 <small>/ 6</small></span></div><div class="track"><div class="fill" style="width:94%"></div><i class="limit" title="Threshold"></i></div></div>
+<div class="meter high"><div class="mh"><span>Number of parameters</span><span class="mv">4 <small>/ 3</small></span></div><div class="track"><div class="fill" style="width:83%"></div><i class="limit" title="Threshold"></i></div></div>
+<div class="meter"><div class="mh"><span>Maximum nesting level</span><span class="mv">2 <small>/ 3</small></span></div><div class="track"><div class="fill" style="width:42%"></div><i class="limit" title="Threshold"></i></div></div>
+<p class="legend"><span class="sw high"></span>exceeds its threshold <span class="sw"></span>within it <span class="sw limit"></span>threshold</p>
+</figure>
+</div>
+</section>
+
+<section class="band">
+<div class="wrap split">
+<div>
+<span class="eyebrow">Project-wide checks</span>
+<h2 class="title">Find what nobody uses</h2>
+<p class="sub">Some problems only show when you look at every file at once. fvet's check commands do, over the same analysis as the rules, and <code>fvet run --all</code> runs them all in one pass.</p>
+</div>
+<ul class="cmdlist">
+<li><a href="commands/check-unused-code/"><code>check-unused-code</code><span>Declarations nothing uses</span></a></li>
+<li><a href="commands/check-unused-files/"><code>check-unused-files</code><span>Files nothing imports</span></a></li>
+<li><a href="commands/check-unused-l10n/"><code>check-unused-l10n</code><span>Localizations nothing uses</span></a></li>
+<li><a href="commands/check-code-duplication/"><code>check-code-duplication</code><span>Duplicated functions, methods and tests</span></a></li>
+<li><a href="commands/check-dependencies/"><code>check-dependencies</code><span>Missing, misplaced and unused dependencies</span></a></li>
+<li><a href="commands/check-parameters/"><code>check-parameters</code><span>Parameters never passed, or needlessly nullable or optional</span></a></li>
+<li><a href="commands/check-unnecessarily-public-code/"><code>check-unnecessarily-public-code</code><span>Public code nothing outside its file uses</span></a></li>
+<li><a href="commands/run/"><code>run --all</code><span>Every command, in one pass</span></a></li>
+</ul>
+</div>
+</section>
+
+<section class="band" id="performance">
+<div class="wrap split rev">
+<div>
+<span class="eyebrow">Performance</span>
+<h2 class="title">Fast on the first run. Faster after.</h2>
+<p class="sub">fvet keeps a cache: a run over unchanged code takes a few dozen milliseconds, and after an edit it analyzes again only what the edit affects.</p>
+<p class="small"><code>fvet analyze</code> with the 181 <code>recommended</code> rules on eight open-source projects, on an Apple M4 Max; the median of 5 runs. Your times depend on your machine and project. <a href="https://github.com/kem-labs/fvet#performance">All the numbers</a></p>
+</div>
+<figure class="perf">
+<div class="row head"><span class="pn">Project</span><span class="pb">First run</span><span class="pc">Unchanged</span><span class="pe">One edit</span></div>
+<div class="row"><span class="pn"><b>immich</b><small>966 files</small></span><span class="pb"><span class="fill" style="width:100%">2.2 s</span></span><span class="pc num fast">41 ms</span><span class="pe num">123 ms</span></div>
+<div class="row"><span class="pn"><b>lichess</b><small>770 files</small></span><span class="pb"><span class="fill" style="width:82%">1.8 s</span></span><span class="pc num fast">35 ms</span><span class="pe num">281 ms</span></div>
+<div class="row"><span class="pn"><b>flame</b><small>2,122 files</small></span><span class="pb"><span class="fill" style="width:73%">1.6 s</span></span><span class="pc num fast">48 ms</span><span class="pe num">301 ms</span></div>
+<div class="row"><span class="pn"><b>riverpod</b><small>1,564 files</small></span><span class="pb"><span class="fill" style="width:64%">1.4 s</span></span><span class="pc num fast">37 ms</span><span class="pe num">223 ms</span></div>
+<div class="row"><span class="pn"><b>localsend</b><small>261 files</small></span><span class="pb"><span class="fill" style="width:40%">0.89 s</span></span><span class="pc num fast">18 ms</span><span class="pe num">142 ms</span></div>
+<div class="row"><span class="pn"><b>wonderous</b><small>194 files</small></span><span class="pb"><span class="fill" style="width:37%">0.81 s</span></span><span class="pc num fast">16 ms</span><span class="pe num">132 ms</span></div>
+<div class="row"><span class="pn"><b>go_router</b><small>124 files</small></span><span class="pb"><span class="fill" style="width:40%">0.87 s</span></span><span class="pc num fast">16 ms</span><span class="pe num">174 ms</span></div>
+<div class="row"><span class="pn"><b>flutter_bloc</b><small>24 files</small></span><span class="pb"><span class="fill" style="width:20%">0.44 s</span></span><span class="pc num fast">12 ms</span><span class="pe num">82 ms</span></div>
+</figure>
+</div>
+</section>
+
+<section class="band">
+<div class="wrap split">
+<div>
+<span class="eyebrow">CI and code review</span>
+<h2 class="title">Issues where you review the code</h2>
+<p class="sub">A GitHub Action installs fvet, keeps its cache, shows issues as annotations on the pull request and uploads them to code scanning. Templates cover GitLab, Bitbucket, Azure Pipelines and Jenkins.</p>
+<div class="chips" aria-label="Report formats"><span class="chip">Console</span><span class="chip">HTML</span><span class="chip">JSON</span><span class="chip">SARIF</span><span class="chip">JUnit</span><span class="chip">Code Climate</span><span class="chip">GitLab</span><span class="chip">Checkstyle</span><span class="chip">Sonar</span><span class="chip">GitHub annotations</span></div>
+<p class="small"><a href="ci/">Set up CI →</a></p>
+</div>
+<figure class="code">
+<div class="bar"><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="name">.github/workflows/fvet.yml</span></div>
+<pre class="yaml"><span class="yk">name</span>: fvet
+<span class="yk">on</span>: [push, pull_request]
+<span class="yk">permissions</span>:
+  <span class="yk">contents</span>: read
+  <span class="yk">security-events</span>: write   <span class="t-m"># only for upload-sarif</span>
+<span class="yk">jobs</span>:
+  <span class="yk">fvet</span>:
+    <span class="yk">runs-on</span>: ubuntu-latest
+    <span class="yk">steps</span>:
+      - <span class="yk">uses</span>: actions/checkout@v6
+      - <span class="yk">uses</span>: subosito/flutter-action@v2
+        <span class="yk">with</span>: {<span class="yk">channel</span>: stable}
+      - <span class="yk">run</span>: flutter pub get
+      - <span class="yk">uses</span>: <span class="yh">kem-labs/fvet@v1</span>
+        <span class="yk">with</span>:
+          <span class="yk">command</span>: run
+          <span class="yk">args</span>: --all
+          <span class="yk">upload-sarif</span>: <span class="ys">'true'</span></pre>
+</figure>
+</div>
+</section>
+
+<section class="band" id="install">
+<div class="wrap">
+<div class="center">
+<span class="eyebrow">Install</span>
+<h2 class="title">Up and running in a minute</h2>
+<p class="sub">One executable for macOS and Linux, on x86-64 and ARM64. It reads your packages with the Dart or Flutter SDK your project already uses.</p>
+</div>
+<div class="install" data-tabs>
+<div role="tablist" aria-label="Ways to install fvet">
+<button role="tab" type="button" id="t-brew" aria-controls="p-brew" aria-selected="true">Homebrew</button>
+<button role="tab" type="button" id="t-script" aria-controls="p-script" aria-selected="false" tabindex="-1">Install script</button>
+<button role="tab" type="button" id="t-action" aria-controls="p-action" aria-selected="false" tabindex="-1">GitHub Action</button>
+<button role="tab" type="button" id="t-download" aria-controls="p-download" aria-selected="false" tabindex="-1">Download</button>
+</div>
+<div role="tabpanel" id="p-brew" aria-labelledby="t-brew"><div class="cmd"><span class="p" aria-hidden="true">$</span><code>brew install kem-labs/tap/fvet</code><button class="copy" type="button" aria-label="Copy the command" data-copy="brew install kem-labs/tap/fvet"></button></div><p>On macOS and Linux. <code>brew upgrade fvet</code> updates it.</p></div>
+<div role="tabpanel" id="p-script" aria-labelledby="t-script" hidden><div class="cmd"><span class="p" aria-hidden="true">$</span><code>curl -fsSL https://raw.githubusercontent.com/kem-labs/fvet/main/install.sh | sh</code><button class="copy" type="button" aria-label="Copy the command" data-copy="curl -fsSL https://raw.githubusercontent.com/kem-labs/fvet/main/install.sh | sh"></button></div><p>Downloads the release for your system, checks its SHA-256 and puts <code>fvet</code> in <code>~/.local/bin</code>.</p></div>
+<div role="tabpanel" id="p-action" aria-labelledby="t-action" hidden><div class="cmd"><span class="p" aria-hidden="true">-</span><code>uses: kem-labs/fvet@v1</code><button class="copy" type="button" aria-label="Copy the step" data-copy="uses: kem-labs/fvet@v1"></button></div><p>Installs fvet in a GitHub Actions job and runs it. <a href="ci/">The Action's inputs</a></p></div>
+<div role="tabpanel" id="p-download" aria-labelledby="t-download" hidden><p class="first">Archives for macOS (Apple silicon and Intel) and Linux (x86-64 and ARM64) are on the <a href="https://github.com/kem-labs/fvet/releases">releases page</a>, with their SHA-256 checksums. The macOS executables are signed and notarized.</p></div>
+<p class="next">Then run <code>fvet analyze lib</code>, or follow the <a href="quick-start/">quick start</a>.</p>
+</div>
+</div>
+</section>
+
+<section class="band">
+<div class="wrap">
+<div class="cta">
+<h2 class="title">Free for personal and commercial use</h2>
+<p class="sub">No account and no licence key. Install it and run it on your code.</p>
+<div class="ctas"><a class="btn btn-primary" href="install/">Install fvet</a><a class="btn btn-ghost" href="docs/">Read the docs</a></div>
+</div>
+</div>
+</section>
+
+</main>
+<footer class="lfoot"><div class="wrap">
+<div class="fcols">
+<div class="fbrand"><a class="brand" href="./"><svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="var(--brand)"/><path d="M9 16.5l4.5 4.5L23 11.5" fill="none" stroke="var(--brand-fg)" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>fvet</span></a><p>A fast analyzer for Dart and Flutter.</p></div>
+<div><h2>Product</h2><ul><li><a href="docs/">Overview</a></li><li><a href="rules/">Rules</a></li><li><a href="metrics/">Metrics</a></li><li><a href="commands/">Commands</a></li></ul></div>
+<div><h2>Guides</h2><ul><li><a href="install/">Install</a></li><li><a href="quick-start/">Quick start</a></li><li><a href="configuration/">Configuration</a></li><li><a href="ci/">CI</a></li></ul></div>
+<div><h2>Help</h2><ul><li><a href="feedback/">Feedback</a></li><li><a href="https://github.com/kem-labs/fvet/issues">Issues</a></li><li><a href="https://github.com/kem-labs/fvet/releases">Releases</a></li><li><a href="https://github.com/kem-labs/fvet/blob/main/LICENSE">Licence</a></li></ul></div>
+</div>
+<div class="fbottom"><span>fvet 1.0.0 · free for personal and commercial use · closed source</span></div>
+</div></footer>
+<script src="assets/site.js" defer></script>
+<script src="assets/landing.js" defer></script>
+</body>
+</html>
